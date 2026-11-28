@@ -81,3 +81,22 @@
 }
 .hero2-photo .zoom-btn{top:auto;bottom:14px;right:14px}
 .hero2 h1{font-size:clamp(46px,6.2vw,92px)}
+
+/* ---------- Pricing cards: 3 hours by default, tap for more ---------- */
+.compact .starting-price{margin:16px 0 12px}
+.hours-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:1px solid currentColor;border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer;opacity:.92;transition:opacity .2s,background .2s}
+.hours-toggle:hover{opacity:1;background:#ffffff14}
+.hours-toggle span{font-weight:700}
+.hours-toggle em{margin-left:auto;font-style:normal;font-size:12px;opacity:.75}
+.hours-toggle svg{flex-shrink:0;transition:transform .2s}
+.hours-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.hours-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 0}
+.hours-list button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border:1px solid #d6bd94;border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.hours-list button span{font-size:13px;font-weight:700}
+.hours-list button b{font-size:13px;font-weight:600;opacity:.85}
+.hours-list button:hover{border-color:var(--gold)}
+.hours-list button.on{background:var(--wine);border-color:var(--wine);color:var(--cream)}
+.price-dark .hours-list button.on{background:#fbefd6;border-color:#fbefd6;color:var(--wine)}
+.compact .starting-price{display:flex}
+.compact .price-card ul{align-content:start}
+.hours-toggle em{font-family:var(--sans)}
