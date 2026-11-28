@@ -93,7 +93,9 @@
   .bk-card strong{font-size:14px}
   .bk-total{flex-direction:column;align-items:flex-start}
   .bk-total small{max-width:none;text-align:left}
-  .why-points{grid-template-columns:1fr}
+  .why-points{grid-template-columns:1fr 1fr;gap:18px 14px}
+  .why-points li{gap:9px}
+  .why-points p{font-size:12px}
   .why-quote{font-size:22px}
   .why-photo figcaption{font-size:18px;padding:10px 22px}
 }
