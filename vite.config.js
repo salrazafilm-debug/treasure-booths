@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? '/treasure-booths/' : '/',
-});
+// The site is served from the root of treasurebooths.com (and Vercel), so assets live at '/'.
+export default defineConfig({ base: '/' });
