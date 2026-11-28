@@ -8,8 +8,9 @@ test('layout, pricing and the booking form on desktop and mobile',async({page})=
  await expect(page.locator('#packages')).toContainText('5+ hours');await expect(page.locator('#packages')).toContainText('$550');
  await expect(page.locator('.calendar')).toHaveCount(0);
  await page.locator('#book').scrollIntoViewIfNeeded();
- await page.getByText('Prints',{exact:true}).click();await page.getByText('5+ hours',{exact:true}).last().click();
- await expect(page.locator('.bk-sum-total dd')).toHaveText('$550');
+ await page.getByText('Prints',{exact:true}).click();await page.getByText("5+ hours",{exact:true}).last().click();
+ await page.getByText('2 hours',{exact:true}).last().click();await expect(page.locator('.bk-sum-total dd')).toHaveText('$345');
+ await page.getByText('5+ hours',{exact:true}).last().click();await expect(page.locator('.bk-sum-total dd')).toHaveText('$550');
  await page.getByText('Custom',{exact:true}).click();await page.getByLabel('Tell us about it').fill('Sage green');
  await page.getByLabel('Your name').fill('Browser Test Guest');await page.getByLabel('Email address').fill('browser@example.com');await page.getByLabel('Phone number').fill('2025550123');
  await page.getByLabel('Event date').fill('2090-12-20');await page.getByLabel('Event location (address)').fill('Example Hall, 100 Main St, Washington DC 20001');
