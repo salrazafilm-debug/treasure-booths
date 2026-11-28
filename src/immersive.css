@@ -9,9 +9,9 @@
 .immersive-hero .hero-location{font-size:24px}.immersive-hero .hero-description{font-size:24px;line-height:1.45}
 .immersive-hero .hero-quick-links{position:absolute;bottom:0;left:0;right:0;background:#fff8edeb;backdrop-filter:blur(10px);padding:16px max(6vw,24px);border-top:1px solid #c6a26b66;font-size:11px;letter-spacing:.3px}
 .immersive-hero .visualization-label{bottom:65px;left:12px;right:auto;color:#5f4a36;font-size:7px;writing-mode:horizontal-tb;text-shadow:0 0 3px #fff4dc}
-.event-art{height:100%;width:100%;background-image:url('/event-scenes.webp');background-size:500% auto;background-repeat:no-repeat;transition:transform .5s}
+
 .art-wedding{background-position:0% 50%}.art-party{background-position:25% 50%}.art-birthday{background-position:50% 50%}.art-graduation{background-position:75% 50%}.art-corporate{background-position:100% 50%}
-.event-card:hover .event-art{transform:scale(1.04)}
+.event-card:hover 
 #occasions .event-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}#occasions .event-image{aspect-ratio:.76;border-radius:70px 70px 10px 10px;border-width:1px}#occasions .event-title{font-size:13px}#occasions .event-card h3{font-size:17px;line-height:1.4}#occasions .event-card>p{font-size:11px;line-height:1.7}#occasions .inspiration-note{font-size:8px}
 .site-header{border-bottom:2px solid #a9814c}.header-inner{padding-block:15px}.site-header .brand>span{font-size:30px;line-height:.9}.site-header .brand>span>span{font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:30px;letter-spacing:-1.5px;margin-top:3px}.site-header .brand small{display:none}.site-header .brand-mark{height:58px;width:45px}.site-header .header-icon-logo{height:58px;width:58px;object-fit:contain}.site-header .uploaded-logo{width:190px;max-height:70px;object-fit:contain;object-position:left center}
 .section-heading h2,.center-heading h2{line-height:1.16}.price-card{box-shadow:0 7px 20px #5a281b0d}.features{gap:38px}.about{gap:70px}.booking-layout{box-shadow:0 8px 24px #4f301308}
@@ -31,4 +31,4 @@
  #occasions{padding-block:26px 22px}#occasions .section-heading h2{font-size:24px}#occasions .event-grid{display:grid;grid-template-columns:repeat(5,95px);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 0 10px;scrollbar-width:thin;scrollbar-color:#d7b36c #692036}#occasions .event-card{scroll-snap-align:start}#occasions .event-image{aspect-ratio:.76;border-radius:34px 34px 8px 8px}#occasions .event-title{font-size:10px;padding-top:10px;line-height:1.4;white-space:normal}#occasions .inspiration-note{font-size:7px;line-height:1.7;margin-top:9px}
  #packages{padding-top:34px}.price-card{border-radius:18px}.price-card .package-type{letter-spacing:1.5px}.features{gap:25px}.about{gap:30px}
 }
-@media(prefers-reduced-motion:reduce){.event-art{transition:none}}
+@media(prefers-reduced-motion:reduce){}
