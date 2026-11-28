@@ -90,5 +90,5 @@
 #occasions .event-image{border:1px solid #d9b57059;box-shadow:none}
 @keyframes eventLoop{to{transform:translateX(calc(-50% - var(--gap) / 2))}}
 @media(max-width:900px){.event-track{--gap:14px}.event-track .event-card{width:200px}}
-@media(max-width:560px){.event-track{--gap:12px;animation-duration:45s}.event-track .event-card{width:140px}}
+@media(max-width:560px){.event-track{--gap:12px;animation-duration:45s}.event-track .event-card{width:125px}}
 @media(prefers-reduced-motion:reduce){.event-marquee{overflow-x:auto;pointer-events:auto}.event-track{animation:none}.event-track .event-card[aria-hidden]{display:none}}
