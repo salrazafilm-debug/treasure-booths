@@ -4,9 +4,9 @@ Marketing and booking-request website for Treasure Booths, a photo booth company
 
 ## How booking works
 
-There is no calendar, database or admin area. A visitor picks Prints or Digital Only, 3 / 4 / 5+ hours and a backdrop (white is included; custom is by request), fills in their event details, and the form is **emailed to the business** through [Web3Forms](https://web3forms.com) (free tier). Dates and details are then settled by conversation.
+There is no calendar, database or admin area. A visitor picks Prints or Digital Only, 2 / 3 / 4 / 5+ hours and a backdrop (white is included; custom is by request), fills in their event details, and the form is **emailed to the business** through [Web3Forms](https://web3forms.com) (free tier). Dates and details are then settled by conversation.
 
-Prices (`defaultPricing` in `src/main.jsx`): Digital 3h $275, 4h $325, 5+h $375. Prints 3h $390, 4h $465, 5+h $550. The 5+ hour tier is unlimited time.
+Prices (`defaultPricing` in `src/main.jsx`): Digital 2h $250, 3h $290, 4h $345, 5+h $400. Prints 2h $345, 3h $395, 4h $450, 5+h $550. The 5+ hour tier is unlimited time.
 
 ### Turning on the email form
 
