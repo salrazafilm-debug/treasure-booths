@@ -7,12 +7,6 @@
 .bk-live{position:absolute;top:12px;left:12px;z-index:1;display:flex;align-items:center;gap:7px;background:#2b0710cc;backdrop-filter:blur(6px);color:var(--cream);font-size:11px;font-weight:600;padding:6px 12px;border-radius:99px}
 .bk-live i{width:8px;height:8px;border-radius:50%;background:#5fd068;box-shadow:0 0 8px #5fd068}
 .bk-photo-note{position:absolute;left:12px;right:12px;bottom:12px;font-size:10px;line-height:1.4;color:var(--cream);background:#2b0710cc;padding:7px 11px;border-radius:10px}
-.bk-summary{margin:0;border:1px solid #c6a26b66;border-radius:16px;padding:6px 18px;background:#00000026}
-.bk-summary>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #c6a26b33;font-size:13px}
-.bk-summary>div:last-child{border:0}
-.bk-summary dt{margin:0;color:#dfc28b}
-.bk-summary dd{margin:0;font-weight:600;text-align:right}
-.bk-sum-total dd{font-family:var(--display);font-size:24px;letter-spacing:-1px}
 
 .bk-form{padding:30px 34px 28px 8px;min-width:0}
 .bk-group{border:0;padding:0;margin:0 0 24px;min-width:0}
@@ -112,3 +106,8 @@
 .bk-select svg{flex-shrink:0;color:#dfc28b;transition:transform .2s}
 .bk-select[aria-expanded="true"] svg{transform:rotate(180deg)}
 .bk-select+.bk-cards{margin-top:12px}
+
+.bk-date{position:relative}
+.bk-date:not(.has-date) input{color:transparent}
+.bk-date-hint{position:absolute;left:46px;top:50%;transform:translateY(-50%);pointer-events:none;color:#e7d5b4;font-size:14px}
+.bk-date:not(.has-date) input::-webkit-datetime-edit{opacity:0}
