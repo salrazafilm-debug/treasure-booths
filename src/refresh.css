@@ -112,3 +112,9 @@
   .immersive-hero .hero-actions .text-link{font-size:17px}
   .immersive-hero .hero-quick-links{font-size:15px;padding:20px max(6vw,24px)}
 }
+
+/* ---------- Desktop hero: star sits right under the title; Book now moves up ---------- */
+@media(min-width:901px){
+  .immersive-hero .hero-divider{margin:14px 0 10px}
+  .immersive-hero .hero-actions{margin-top:-14px}
+}
