@@ -7,14 +7,14 @@ test('layout, pricing and the booking form on desktop and mobile',async({page})=
  await expect(page.locator('#why')).toContainText('Bruce & Elena');
  await expect(page.locator('#packages .price-card').first()).toContainText('$395');await expect(page.locator('#packages .price-card').nth(1)).toContainText('$290');await expect(page.locator('#packages .hours-list')).toHaveCount(0);await page.locator('#packages .hours-toggle').first().click();await expect(page.locator('#packages .hours-list')).toContainText('$345');await page.locator('#packages .hours-list button',{hasText:'4 hours'}).click();await expect(page.locator('#packages .price-card').first()).toContainText('$450');await expect(page.locator('#packages .price-card').nth(1)).toContainText('$345');await expect(page.locator('#packages .price-card').first()).toContainText('Forever Treasures');
  await expect(page.getByRole('link',{name:/book now/i}).first()).toBeVisible();await expect(page.getByRole('heading',{name:'We keep things simple for you'})).toBeVisible();await expect(page.locator('#faq')).not.toContainText('past bookings');await expect(page.locator('#book')).not.toContainText('SAVE THE DATE');
- await page.getByRole('button',{name:'View full booth'}).first().click();await expect(page.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
+ const fullBtn=page.getByRole('button',{name:'View full booth'}).first();await fullBtn.evaluate(el=>el.scrollIntoView({block:'center'}));await fullBtn.click();await expect(page.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
  await expect(page.locator('.calendar')).toHaveCount(0);
  await page.locator('#book').scrollIntoViewIfNeeded();
  await page.getByText('Prints',{exact:true}).click();
  await expect(page.locator('.bk-select')).toContainText('4 hours');await page.locator('.bk-select').click();await page.getByText('2 hours',{exact:true}).last().click();await expect(page.locator('.bk-sum-total dd')).toHaveText('$345');await expect(page.locator('.bk-cards.four')).toHaveCount(0);
  await page.locator('.bk-select').click();await page.getByText('5+ hours',{exact:true}).last().click();await expect(page.locator('.bk-sum-total dd')).toHaveText('$550');
  await page.getByText('Custom',{exact:true}).click();await page.getByLabel('Tell us about it').fill('Sage green');
- await page.getByLabel('Your name').fill('Browser Test Guest');await page.getByLabel('Email address').fill('browser@example.com');await page.getByLabel('Phone number').fill('2025550123');
+ await page.getByLabel('Your name').fill('Browser Test Guest');await expect(page.locator('.bk-photo .screen-mask')).toContainText('Browser Test Guest');await page.getByLabel('Email address').fill('browser@example.com');await page.getByLabel('Phone number').fill('2025550123');
  await page.getByLabel('Event date').fill('2090-12-20');await page.getByLabel('Event location (address)').fill('Example Hall, 100 Main St, Washington DC 20001');
  await page.locator('.consent input').check();
  await page.getByRole('button',{name:/send form/i}).click();
