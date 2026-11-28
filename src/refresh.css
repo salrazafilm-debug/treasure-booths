@@ -1,15 +1,9 @@
-/* ---------- Header: burgundy banner matched to the logo ---------- */
-.site-header{background:#3b0101;border-bottom:2px solid #a9814c;backdrop-filter:none}
-.site-header .header-inner{padding-block:12px}
-.brand{gap:14px}
-.brand-mark-img{display:block;height:62px;width:auto}
-.brand-wordmark{display:block;height:50px;width:auto}
-.site-header nav{color:#f6ead2}
-.site-header nav>a:hover{color:#e9cf9d}
-.site-header .nav-book{border-color:#c6a26b;color:#f6ead2}
-.site-header .nav-book:hover{background:#ffffff14}
-.menu-button{color:#f6ead2}
-.legal .brand{display:inline-flex;margin-bottom:60px;padding:12px 22px;border-radius:14px;background:#3b0101}
+/* ---------- Header ---------- */
+.site-header{background:#fffdf7}
+.site-header .header-inner{padding-block:10px}
+.brand{gap:12px}
+.brand-mark-img{display:block;height:64px;width:auto}
+.brand-wordmark{display:block;height:48px;width:auto}
 
 /* ---------- Bigger, glowing "Book now" ---------- */
 .book-now{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:20px 40px;border:2px solid #f6e2b5;border-radius:99px;background:linear-gradient(180deg,#8f1d38,#560f21);color:#fff7e6;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 0 14px #ffe7b3b0;box-shadow:0 0 0 4px #f3dcae40,0 0 22px #f3c97a99,0 0 56px #f3c97a66,0 12px 26px #3d0d1755;animation:bookGlow 2.2s ease-in-out infinite;transition:transform .2s}
@@ -29,9 +23,9 @@
 .lightbox-stage{width:min(94vw,640px,calc(92vh * .6549));cursor:default}
 .lightbox-stage>img{border-radius:14px;background:#fff;box-shadow:0 30px 80px #000a;cursor:default}
 .lightbox-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;border:1px solid #c6a26b;border-radius:50%;background:#fffdf7;color:var(--wine);cursor:pointer}
-.screen-mask{position:absolute;left:43.7%;top:36.8%;width:12.6%;height:11.25%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7cqw;padding:.8cqw;text-align:center;color:#fff;border-radius:.5cqw;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 85% 8%,#c6e3f6 0,transparent 55%),linear-gradient(165deg,#63d0f7 0%,#a4e0e4 42%,#a9e46a 78%,#b8e91c 100%)}
-.screen-mask strong{font-family:var(--display);font-weight:700;line-height:1.05;overflow-wrap:anywhere;text-shadow:0 .1cqw .5cqw #0003}
-.screen-mask small{font-size:1.5cqw;line-height:1;opacity:.85;font-family:var(--sans)}
+.screen-mask{position:absolute;left:43.7%;top:36.8%;width:12.6%;height:11.25%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1.2cqw;padding:1.6cqw .8cqw .8cqw;text-align:center;color:#fff;border-radius:.5cqw;overflow:hidden;pointer-events:none;background-size:cover;background-position:center}
+.screen-mask strong{font-family:var(--display);font-weight:700;line-height:1.05;overflow-wrap:anywhere;text-shadow:0 .1cqw .6cqw #0009}
+.screen-welcome{font-family:Georgia,serif;font-style:italic;font-size:2.4cqw;line-height:1;text-shadow:0 .1cqw .6cqw #0009}
 
 /* ---------- Pricing cards: 3 hours by default, tap for more ---------- */
 .packages.compact{padding-block:68px 60px}
@@ -73,9 +67,7 @@
   .immersive-hero .book-now{font-size:18px;padding:16px 28px}
   .brand-mark-img{height:54px}
   .brand-wordmark{height:44px}
-  .site-header nav{background:#3b0101;border-bottom:1px solid #a9814c}
-  .site-header nav a{color:#f6ead2}
-  .bk-photo{width:100%;max-width:300px;margin-inline:auto}
+  .bk-photo{width:100%;max-width:340px;margin-inline:auto}
 }
 @media(max-width:560px){
   .immersive-hero .book-now{font-size:13px;padding:12px 18px;gap:8px;letter-spacing:.05em}
@@ -86,3 +78,6 @@
   .brand-wordmark{height:36px}
   .site-header .header-inner{padding:9px 16px}
 }
+
+/* booking preview: cropped by default, full booth via "View full booth" */
+.bk-photo{aspect-ratio:1/1}

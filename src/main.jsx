@@ -16,7 +16,6 @@ const localDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const prettyDate=v=>new Date(v+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
 const asset=path=>`${import.meta.env.BASE_URL}${path.replace(/^\//,'')}`;
-function Mark(){return <svg className="brand-mark" viewBox="0 0 48 64" fill="none" aria-hidden="true"><circle cx="24" cy="13" r="10" stroke="currentColor" strokeWidth="2.5"/><circle cx="24" cy="13" r="7" stroke="currentColor"/><rect x="14" y="27" width="20" height="23" rx="5" stroke="currentColor" strokeWidth="2"/><circle cx="24" cy="33" r="2.5" stroke="currentColor"/><rect x="19" y="39" width="10" height="7" rx="1" stroke="currentColor"/><path d="M24 50v10m-9 1h18M9 26l-6 3 5 22 6-2m25-23 6 3-5 22-6-2M7 36l4-1m-2 8 4-1m24-7 4 1m-6 6 4 1" stroke="currentColor" strokeWidth="2"/><path d="m39 15 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="currentColor"/></svg>}
 function Brand(){return <a href={asset('/')} className="brand" aria-label="Treasure Booths home"><img className="brand-mark-img" src={asset('/logo-mark.webp')} alt=""/><img className="brand-wordmark" src={asset('/treasure-booths-logo.webp')} alt="Treasure Booths"/></a>}
 function Button({children,href='#book',className='',...props}){return href?<a className={'button '+className} href={href} {...props}>{children}<ArrowUpRight size={18}/></a>:<button className={'button '+className} {...props}>{children}<ArrowUpRight size={18}/></button>}
 const defaultPricing={digital:{name:'Digital Treasures',tiers:[250,290,345,400]},prints:{name:'Forever Treasures',tiers:[345,395,450,550]}};
@@ -27,7 +26,7 @@ const occasions=[
 {key:'graduation',name:'Here’s to your next chapter.',label:'Graduations',num:'04',text:'Celebrate every milestone worth remembering.'},
 {key:'corporate',name:'Everyone, together again.',label:'Reunions & more',num:'05',text:'Reunions, work parties, and every reason to gather.'}
 ];
-function EventImage({item,media}){return <div className={'event-image event-'+item.key}>{(media[item.key]||asset('/events/'+item.key+'.webp'))?<img src={media[item.key]||asset('/events/'+item.key+'.webp')} alt={item.label+' event inspiration'} loading="lazy"/>:<div className={'event-art art-'+item.key} role="img" aria-label={item.label+' — generated still-life event illustration without people'}/>}<span className="image-label">EVENT INSPIRATION</span></div>}
+function EventImage({item}){return <div className={'event-image event-'+item.key}><img src={asset('/events/'+item.key+'.webp')} alt={item.label+' event inspiration'} loading="lazy"/><span className="image-label">EVENT INSPIRATION</span></div>}
 const PHONE='240-601-9451',PHONE_TEL='+12406019451',INSTAGRAM='treasurebooths';
 const FORM_KEY=import.meta.env.VITE_WEB3FORMS_KEY||'';
 const eventTypes=['Wedding','Birthday','Graduation','Corporate event','Baby shower','Holiday party','Other celebration'];
@@ -38,9 +37,9 @@ function ZoomImage({src,alt,className='',loading,fetchPriority,children,overlay}
   useEffect(()=>{if(!open)return;const onKey=e=>{if(e.key==='Escape')setOpen(false);};document.addEventListener('keydown',onKey);const prev=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.removeEventListener('keydown',onKey);document.body.style.overflow=prev;};},[open]);
   return <><div className={'zoomable '+className}><div className="zoom-stage"><img src={src} alt={alt} loading={loading} fetchPriority={fetchPriority} onClick={()=>setOpen(true)}/>{overlay}</div>{children}<button type="button" className="zoom-btn" onClick={()=>setOpen(true)}><Maximize2 size={15} aria-hidden="true"/> View full booth</button></div>{open&&createPortal(<div className="lightbox" role="dialog" aria-modal="true" aria-label="Full photo booth preview" onClick={()=>setOpen(false)}><button type="button" className="lightbox-close" aria-label="Close preview" autoFocus onClick={()=>setOpen(false)}><X size={22}/></button><div className="zoom-stage lightbox-stage" onClick={e=>e.stopPropagation()}><img src={src} alt={alt}/>{overlay}</div></div>,document.body)}</>}
 function BoothScreen({name}){
-  const t=name.trim();if(!t)return null;
-  const longest=Math.max(...t.split(/\s+/).map(w=>w.length));
-  return <div className="screen-mask" aria-hidden="true"><strong style={{fontSize:Math.min(4.2,18/longest)+'cqw'}}>{t}</strong><small>Tap To Start</small></div>}
+  const t=name.trim();
+  const longest=t?Math.max(...t.split(/\s+/).map(w=>w.length)):1;
+  return <div className="screen-mask" aria-hidden="true" style={{backgroundImage:`url(${asset('/booth-screen.webp')})`}}><span className="screen-welcome">Welcome</span>{t&&<strong style={{fontSize:Math.min(3.6,17/longest)+'cqw'}}>{t}</strong>}</div>}
 function Field({icon:Icon,label,className='',children}){return <label className={'bk-field '+className}><Icon size={18} aria-hidden="true"/><span className="sr-only">{label}</span>{children}</label>}
 function Booking({pricing,choice,setChoice,hours,setHours}){
   const [backdrop,setBackdrop]=useState('white');

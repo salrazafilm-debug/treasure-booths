@@ -20,11 +20,10 @@ Until a key is set, the Send button falls back to opening a pre-filled text mess
 
 ```sh
 npm ci
-npx vite          # dev server
+npm run dev       # dev server
 npm run build     # production build into dist/
+npm test          # Playwright browser tests (set CHROMIUM_PATH if needed)
 ```
-
-Node 24 or later. `GITHUB_ACTIONS=true npm run build` builds for the `/treasure-booths/` GitHub Pages path.
 
 ## Deploy
 
@@ -34,10 +33,6 @@ Node 24 or later. `GITHUB_ACTIONS=true npm run build` builds for the `/treasure-
 ## Contact details on the site
 
 Phone 240-601-9451 · Instagram @treasurebooths
-
-## Legacy backend
-
-`server/` (Express + SQLite booking and admin API) and `tests/store.test.js` are from an earlier design and are no longer used by the website. They can be removed.
 
 ## Images
 
