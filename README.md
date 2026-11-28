@@ -41,4 +41,4 @@ Phone 240-601-9451 · Instagram @treasurebooths
 
 ## Images
 
-`public/booth-hero.png` and `public/booth-preview.webp` are AI-generated booth visualizations (labeled on the site). Occasion photos in `public/events/` are inspiration images, not from past Treasure Booths events. The wordmark and icon are provisional.
+`public/booth-full.webp` is the booth image used in the hero and booking preview; `public/treasure-booths-logo.webp` is the gold wordmark used as the signature at the bottom. Occasion photos in `public/events/` are inspiration images, not from past Treasure Booths events. The wordmark and icon are provisional.

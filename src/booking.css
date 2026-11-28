@@ -106,3 +106,12 @@
   .why-quote{font-size:22px}
   .why-photo figcaption{font-size:18px;padding:10px 22px}
 }
+
+.bk-select{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border:1.5px solid #c6a26b88;border-radius:16px;background:#ffffff0d;color:var(--cream);font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.bk-select:hover,.bk-select[aria-expanded="true"]{border-color:#e9cf9d;background:#ffffff14}
+.bk-select>span{display:flex;align-items:baseline;gap:14px}
+.bk-select strong{font-size:17px}
+.bk-select b{font-size:15px;font-weight:600;color:#dfc28b}
+.bk-select svg{flex-shrink:0;color:#dfc28b;transition:transform .2s}
+.bk-select[aria-expanded="true"] svg{transform:rotate(180deg)}
+.bk-select+.bk-cards{margin-top:12px}
