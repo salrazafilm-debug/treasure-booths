@@ -92,3 +92,8 @@
 @media(max-width:900px){.event-track{--gap:14px}.event-track .event-card{width:200px}}
 @media(max-width:560px){.event-track{--gap:12px;animation-duration:30s}.event-track .event-card{width:125px}}
 @media(prefers-reduced-motion:reduce){.event-marquee{overflow-x:auto;pointer-events:auto}.event-track{animation:none}.event-track .event-card[aria-hidden]{display:none}}
+
+/* ---------- Desktop hero: fills the screen so the next section waits below the fold ---------- */
+@media(min-width:901px){
+  .immersive-hero{height:calc(100svh - 84px);min-height:660px;padding-top:0;padding-bottom:80px}
+}
