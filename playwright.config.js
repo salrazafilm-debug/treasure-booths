@@ -1,2 +1,7 @@
 import { defineConfig } from '@playwright/test';
-export default defineConfig({testDir:'./e2e',fullyParallel:false,workers:1,use:{baseURL:'http://127.0.0.1:3001',launchOptions:{executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']},trace:'retain-on-failure'},webServer:{command:'npm start',url:'http://127.0.0.1:3001/api/health',reuseExistingServer:false,env:{PORT:'3001',DATA_DIR:'/tmp/treasure-e2e-'+process.pid,ADMIN_PASSWORD:'test-only-password-123456'},timeout:30000}});
+export default defineConfig({
+  testDir: './e2e', fullyParallel: false, workers: 1,
+  use: { baseURL: 'http://127.0.0.1:3001', launchOptions: { executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args: ['--no-sandbox'] }, trace: 'retain-on-failure' },
+  // Static production build, served like GitHub Pages / Vercel (no server code involved).
+  webServer: { command: 'npm run build && npx vite preview --host 127.0.0.1 --port 3001 --strictPort', url: 'http://127.0.0.1:3001/', reuseExistingServer: false, env: { VITE_WEB3FORMS_KEY: 'test-key' }, timeout: 90000 },
+});
