@@ -27,6 +27,8 @@ npm test          # Playwright browser tests (set CHROMIUM_PATH if needed)
 
 ## Deploy
 
+The live site is https://treasurebooths.com (GitHub Pages custom domain; DNS: four A records to GitHub Pages IPs and a `www` CNAME to `salrazafilm-debug.github.io`).
+
 - **GitHub Pages:** `.github/workflows/pages.yml` builds and deploys on every push to `main` (Settings → Pages → Source: GitHub Actions).
 - **Vercel:** `vercel.json` builds the same static site at the domain root.
 
