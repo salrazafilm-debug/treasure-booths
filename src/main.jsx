@@ -28,7 +28,7 @@ const occasions=[
 ];
 function EventImage({item}){return <div className={'event-image event-'+item.key}><img src={asset('/events/'+item.key+'.webp')} alt={item.label+' event inspiration'} loading="lazy"/></div>}
 const PHONE='240-601-9451',PHONE_TEL='+12406019451',INSTAGRAM='treasurebooths';
-const FORM_KEY=import.meta.env.VITE_WEB3FORMS_KEY||'';
+const FORM_KEY=import.meta.env.VITE_WEB3FORMS_KEY||'b0c8a8d8-454a-447a-b8b1-610ebb494a5a'; // public Web3Forms access key (safe to publish; it only sends to the owner's inbox)
 const eventTypes=['Wedding','Birthday','Graduation','Corporate event','Baby shower','Holiday party','Other celebration'];
 const hourLabel=h=>h===5?'5+ hours':h+' hours';
 const timeSlots=Array.from({length:32},(_,i)=>{const m=8*60+i*30,h=Math.floor(m/60),mm=m%60;return {value:`${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`,label:`${h%12||12}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`};});
