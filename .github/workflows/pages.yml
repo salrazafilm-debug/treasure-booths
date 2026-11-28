@@ -26,7 +26,10 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_STATIC_SITE: 'true'
+          # Public form key from web3forms.com (set under Settings > Secrets and variables > Actions > Variables)
+          VITE_WEB3FORMS_KEY: ${{ vars.WEB3FORMS_KEY }}
+      # Lets /privacy and /terms load when opened directly on GitHub Pages
+      - run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
