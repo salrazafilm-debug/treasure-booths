@@ -100,14 +100,14 @@
 
 /* ---------- Desktop hero: larger type and button, copy reads as one block ---------- */
 @media(min-width:901px){
-  .immersive-hero .hero-copy{width:50%;margin-left:45%;text-align:center}
+  .immersive-hero .hero-copy{width:46%;margin-left:52%;padding:0;text-align:center;display:flex;flex-direction:column;align-items:center}
   .immersive-hero .eyebrow{font-size:13px;letter-spacing:.22em;margin-bottom:16px}
   .immersive-hero h1{font-size:clamp(56px,5.4vw,80px);line-height:.95;white-space:nowrap}
   .immersive-hero .hero-copy{padding-top:40px}
   .immersive-hero .hero-divider{margin:22px 0 18px;font-size:24px}
   .immersive-hero .hero-location{font-size:clamp(28px,2.6vw,38px);margin:0 0 12px}
   .immersive-hero .hero-description{font-size:clamp(26px,2.4vw,34px);line-height:1.35;margin:0 0 34px}
-  .immersive-hero .hero-actions{display:flex;justify-content:center;align-items:center;gap:30px}
+  .immersive-hero .hero-actions{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;width:100%}
   .immersive-hero .book-now{font-size:30px;padding:28px 60px;gap:16px}
   .immersive-hero .hero-actions .text-link{font-size:17px}
   .immersive-hero .hero-quick-links{font-size:15px;padding:20px max(6vw,24px)}
