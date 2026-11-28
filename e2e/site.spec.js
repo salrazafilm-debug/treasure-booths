@@ -5,7 +5,9 @@ test('layout, pricing and the booking form on desktop and mobile',async({page})=
  await page.goto('/');await expect(page.getByRole('heading',{level:1})).toContainText('Photo BoothRentals');
  for(const vp of [{width:1440,height:1000},{width:390,height:844}]){await page.setViewportSize(vp);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();}
  await expect(page.locator('#why')).toContainText('Bruce & Elena');
- await expect(page.locator('#packages')).toContainText('5+ hours');await expect(page.locator('#packages')).toContainText('$550');
+ await expect(page.locator('#packages')).toContainText('Starting at');await expect(page.locator('#packages')).toContainText('$345');await expect(page.locator('#packages')).toContainText('$250');await expect(page.locator('#packages .price-card').first()).toContainText('Forever Treasures');
+ await expect(page.getByRole('link',{name:/book now/i}).first()).toBeVisible();await expect(page.getByRole('heading',{name:'We keep things simple for you'})).toBeVisible();await expect(page.locator('#faq')).not.toContainText('past bookings');
+ await page.getByRole('button',{name:'View full booth'}).first().click();await expect(page.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
  await expect(page.locator('.calendar')).toHaveCount(0);
  await page.locator('#book').scrollIntoViewIfNeeded();
  await page.getByText('Prints',{exact:true}).click();await page.getByText("5+ hours",{exact:true}).last().click();
