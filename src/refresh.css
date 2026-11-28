@@ -82,11 +82,13 @@
 /* booking preview: cropped by default, full booth via "View full booth" */
 .bk-photo{aspect-ratio:1/1}
 
-/* ---------- Occasions: slow looping carousel (untouchable, so it never stops or traps scrolling) ---------- */
-.event-marquee{overflow:hidden;pointer-events:none}
-.event-track{--gap:22px;display:flex;gap:var(--gap);width:max-content;animation:eventLoop 55s linear infinite}
-.event-track .event-card{flex:none;width:230px}
+/* ---------- Occasions: slow looping carousel, edge to edge (untouchable, so it never stops or traps scrolling) ---------- */
+#occasions{overflow-x:clip}
+.event-marquee{width:100vw;margin-left:calc(50% - 50vw);overflow:hidden;pointer-events:none}
+.event-track{--gap:22px;display:flex;gap:var(--gap);width:max-content;animation:eventLoop 60s linear infinite}
+.event-track .event-card{flex:none;width:300px}
+#occasions .event-image{border:1px solid #d9b57059;box-shadow:none}
 @keyframes eventLoop{to{transform:translateX(calc(-50% - var(--gap) / 2))}}
-@media(max-width:900px){.event-track{--gap:13px}.event-track .event-card{width:160px}}
-@media(max-width:560px){.event-track{--gap:12px;animation-duration:40s}.event-track .event-card{width:95px}}
+@media(max-width:900px){.event-track{--gap:14px}.event-track .event-card{width:200px}}
+@media(max-width:560px){.event-track{--gap:12px;animation-duration:45s}.event-track .event-card{width:140px}}
 @media(prefers-reduced-motion:reduce){.event-marquee{overflow-x:auto;pointer-events:auto}.event-track{animation:none}.event-track .event-card[aria-hidden]{display:none}}
