@@ -41,7 +41,7 @@ test('prerendered pages carry SEO tags, structured data and working internal lin
   const og = await request.get('/og-image.jpg'); expect(og.status()).toBe(200); expect(og.headers()['content-type']).toContain('image/jpeg');
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('https://treasurebooths.com/photo-booth-rental-bethesda-md/');
-  expect((sitemap.match(/<loc>/g) || []).length).toBeGreaterThan(25);
+  expect((sitemap.match(/<loc>/g) || []).length).toBeGreaterThan(30);
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://treasurebooths.com/sitemap.xml');
   const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/photo-booth-rental-bethesda-md/');
@@ -50,8 +50,11 @@ test('prerendered pages carry SEO tags, structured data and working internal lin
   await page.getByRole('link', { name: 'Rockville, MD' }).first().click();
   await expect(page).toHaveURL(/photo-booth-rental-rockville-md\/$/);
   await page.goto('/service-areas/');
-  expect(await page.locator('.chips a').count()).toBeGreaterThan(14);
+  expect(await page.locator('.chips li').count()).toBeGreaterThan(70);
+  await expect(page.locator('.chips .chip-static', { hasText: 'Laurel' })).toBeVisible();
+  expect(await page.locator('a[href*="photo-booth-rental-laurel"]').count()).toBe(0);
+  expect(await page.locator('a[href="/photo-booth-rental-bowie-md/"]').count()).toBeGreaterThan(0);
   await page.goto('/');
-  expect(await page.locator('#areas .chips a').count()).toBeGreaterThan(14);
+  expect(await page.locator('#areas .chips li').count()).toBeGreaterThan(70);
   expect(errors).toEqual([]);
 });

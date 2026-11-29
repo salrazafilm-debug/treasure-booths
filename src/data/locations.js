@@ -1,5 +1,5 @@
-// Service areas: the 15 largest cities on the original list (by 2020 census population), plus Washington, DC.
-// Keeping this list short on purpose: each city gets its own page, so only add places with real events behind them.
+// Service areas. Every place we serve is named on the site, but only the largest cities get a dedicated page
+// (a page per tiny town would be thin content). Add a name to PAGE_CITIES to give a place its own page.
 export const SITE_URL = 'https://treasurebooths.com';
 
 export const STATES = {
@@ -9,23 +9,86 @@ export const STATES = {
 };
 export const STATE_ORDER = ['DC', 'MD', 'VA'];
 
+export const PAGE_CITIES = new Set(['Baltimore', 'Arlington', 'Alexandria', 'Columbia', 'Waldorf', 'Silver Spring', 'Frederick', 'Ellicott City', 'Glen Burnie', 'Gaithersburg', 'Bethesda', 'Dundalk', 'Rockville', 'Reston', 'Towson', 'Bowie', 'Annapolis', 'Severn', 'Pasadena', 'Severna Park']);
+
 // [city, state, county]. Independent Virginia cities are listed as "City of X".
 const RAW = [
+  ['Accokeek', 'MD', "Prince George's County"],
   ['Alexandria', 'VA', 'City of Alexandria'],
+  ['Annapolis', 'MD', 'Anne Arundel County'],
   ['Arlington', 'VA', 'Arlington County'],
+  ['Arnold', 'MD', 'Anne Arundel County'],
   ['Baltimore', 'MD', 'Baltimore City'],
+  ['Bel Air', 'MD', 'Harford County'],
+  ['Beltsville', 'MD', "Prince George's County"],
   ['Bethesda', 'MD', 'Montgomery County'],
+  ['Bowie', 'MD', "Prince George's County"],
+  ['Brandywine', 'MD', "Prince George's County"],
+  ['California', 'MD', "St. Mary's County"],
+  ['Cambridge', 'MD', 'Dorchester County'],
+  ['Catonsville', 'MD', 'Baltimore County'],
+  ['Centreville', 'MD', "Queen Anne's County"],
+  ['Chesapeake Beach', 'MD', 'Calvert County'],
+  ['Chestertown', 'MD', 'Kent County'],
+  ['Chevy Chase', 'MD', 'Montgomery County'],
+  ['Clinton', 'MD', "Prince George's County"],
+  ['College Park', 'MD', "Prince George's County"],
   ['Columbia', 'MD', 'Howard County'],
+  ['Crofton', 'MD', 'Anne Arundel County'],
+  ['Davidsonville', 'MD', 'Anne Arundel County'],
+  ['Denton', 'MD', 'Caroline County'],
   ['Dundalk', 'MD', 'Baltimore County'],
+  ['Dunkirk', 'MD', 'Calvert County'],
+  ['Easton', 'MD', 'Talbot County'],
+  ['Edgewater', 'MD', 'Anne Arundel County'],
+  ['Elkridge', 'MD', 'Howard County'],
   ['Ellicott City', 'MD', 'Howard County'],
+  ['Essex', 'MD', 'Baltimore County'],
+  ['Fairfax', 'VA', 'Fairfax County'],
+  ['Falls Church', 'VA', 'City of Falls Church'],
+  ['Fort Washington', 'MD', "Prince George's County"],
   ['Frederick', 'MD', 'Frederick County'],
   ['Gaithersburg', 'MD', 'Montgomery County'],
   ['Glen Burnie', 'MD', 'Anne Arundel County'],
+  ['Greenbelt', 'MD', "Prince George's County"],
+  ['Herndon', 'VA', 'Fairfax County'],
+  ['Huntingtown', 'MD', 'Calvert County'],
+  ['Hyattsville', 'MD', "Prince George's County"],
+  ['La Plata', 'MD', 'Charles County'],
+  ['Landover', 'MD', "Prince George's County"],
+  ['Largo', 'MD', "Prince George's County"],
+  ['Laurel', 'MD', "Prince George's County"],
+  ['Leonardtown', 'MD', "St. Mary's County"],
+  ['Lexington Park', 'MD', "St. Mary's County"],
+  ['Lusby', 'MD', 'Calvert County'],
+  ['Manassas', 'VA', 'City of Manassas'],
+  ['McLean', 'VA', 'Fairfax County'],
+  ['Mitchellville', 'MD', "Prince George's County"],
+  ['North Beach', 'MD', 'Calvert County'],
+  ['Odenton', 'MD', 'Anne Arundel County'],
+  ['Olney', 'MD', 'Montgomery County'],
+  ['Owings', 'MD', 'Calvert County'],
+  ['Oxon Hill', 'MD', "Prince George's County"],
+  ['Pasadena', 'MD', 'Anne Arundel County'],
+  ['Potomac', 'MD', 'Montgomery County'],
+  ['Prince Frederick', 'MD', 'Calvert County'],
   ['Reston', 'VA', 'Fairfax County'],
   ['Rockville', 'MD', 'Montgomery County'],
+  ['Severn', 'MD', 'Anne Arundel County'],
+  ['Severna Park', 'MD', 'Anne Arundel County'],
   ['Silver Spring', 'MD', 'Montgomery County'],
+  ['Solomons', 'MD', 'Calvert County'],
+  ['Springfield', 'VA', 'Fairfax County'],
+  ['St. Michaels', 'MD', 'Talbot County'],
+  ['Stevensville', 'MD', "Queen Anne's County"],
+  ['Suitland', 'MD', "Prince George's County"],
+  ['Takoma Park', 'MD', 'Montgomery County'],
   ['Towson', 'MD', 'Baltimore County'],
+  ['Upper Marlboro', 'MD', "Prince George's County"],
+  ['Vienna', 'VA', 'Fairfax County'],
   ['Waldorf', 'MD', 'Charles County'],
+  ['Wheaton', 'MD', 'Montgomery County'],
+  ['Woodbridge', 'VA', 'Prince William County'],
 ];
 
 export const slugify = (s) => s.toLowerCase().replace(/[.'’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -33,7 +96,7 @@ export const slugify = (s) => s.toLowerCase().replace(/[.'’]/g, '').replace(/[
 export const REGION_BY_COUNTY = {
   'Montgomery County': 'the Maryland suburbs of Washington, DC',
   "Prince George's County": 'the Maryland suburbs of Washington, DC',
-  'Anne Arundel County': 'the Baltimore area',
+  'Anne Arundel County': 'the Anne Arundel County area',
   'Baltimore City': 'the Baltimore area',
   'Baltimore County': 'the Baltimore area',
   'Howard County': 'the Baltimore area',
@@ -49,13 +112,15 @@ export const REGION_BY_COUNTY = {
   'Kent County': "Maryland's Eastern Shore",
 };
 
-export const CITIES = RAW.map(([name, state, county]) => {
+export const ALL_PLACES = RAW.map(([name, state, county]) => {
   const slug = `${slugify(name)}-${state.toLowerCase()}`;
   let region = REGION_BY_COUNTY[county];
   if (state === 'VA') region = 'Northern Virginia';
   if (state === 'MD' && county === 'Kent County') region = "Maryland's Eastern Shore";
-  return { name, state, county, slug, path: `/photo-booth-rental-${slug}/`, region };
+  return { name, state, county, slug, path: `/photo-booth-rental-${slug}/`, region, page: PAGE_CITIES.has(name) };
 });
+// Cities with their own page.
+export const CITIES = ALL_PLACES.filter((c) => c.page);
 
 // Washington, DC is the one city that is also its own hub page.
 export const DC = {
@@ -70,7 +135,7 @@ export const DC_NEIGHBORHOODS = [
 export const cityLabel = (c) => (c.state === 'DC' ? 'Washington, DC' : `${c.name}, ${c.state}`);
 
 export function citiesByState(code) {
-  return CITIES.filter((c) => c.state === code);
+  return ALL_PLACES.filter((c) => c.state === code);
 }
 
 // Cities grouped by county, counties sorted by how many cities we serve in them (then A–Z).
