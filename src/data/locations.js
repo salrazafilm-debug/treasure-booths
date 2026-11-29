@@ -1,5 +1,5 @@
-// Service areas. Every place we serve is named on the site, but only the largest cities get a dedicated page
-// (a page per tiny town would be thin content). Add a name to PAGE_CITIES to give a place its own page.
+// Service areas: the 20 largest cities we serve each get a page. Everything else is covered by naming the
+// ten biggest counties in the DC–Baltimore area and saying "and many more". Add a city to RAW and PAGE_CITIES for a new page.
 export const SITE_URL = 'https://treasurebooths.com';
 
 export const STATES = {
@@ -9,86 +9,44 @@ export const STATES = {
 };
 export const STATE_ORDER = ['DC', 'MD', 'VA'];
 
+// The ten biggest counties in the DC–Baltimore area (2020 census), named on the site instead of long city lists.
+export const TOP_COUNTIES = [
+  { name: 'Fairfax County', state: 'VA' },
+  { name: 'Montgomery County', state: 'MD' },
+  { name: "Prince George's County", state: 'MD' },
+  { name: 'Baltimore County', state: 'MD' },
+  { name: 'Anne Arundel County', state: 'MD' },
+  { name: 'Prince William County', state: 'VA' },
+  { name: 'Loudoun County', state: 'VA' },
+  { name: 'Howard County', state: 'MD' },
+  { name: 'Frederick County', state: 'MD' },
+  { name: 'Arlington County', state: 'VA' },
+];
+
 export const PAGE_CITIES = new Set(['Baltimore', 'Arlington', 'Alexandria', 'Columbia', 'Waldorf', 'Silver Spring', 'Frederick', 'Ellicott City', 'Glen Burnie', 'Gaithersburg', 'Bethesda', 'Dundalk', 'Rockville', 'Reston', 'Towson', 'Bowie', 'Annapolis', 'Severn', 'Pasadena', 'Severna Park']);
 
 // [city, state, county]. Independent Virginia cities are listed as "City of X".
 const RAW = [
-  ['Accokeek', 'MD', "Prince George's County"],
   ['Alexandria', 'VA', 'City of Alexandria'],
   ['Annapolis', 'MD', 'Anne Arundel County'],
   ['Arlington', 'VA', 'Arlington County'],
-  ['Arnold', 'MD', 'Anne Arundel County'],
   ['Baltimore', 'MD', 'Baltimore City'],
-  ['Bel Air', 'MD', 'Harford County'],
-  ['Beltsville', 'MD', "Prince George's County"],
   ['Bethesda', 'MD', 'Montgomery County'],
   ['Bowie', 'MD', "Prince George's County"],
-  ['Brandywine', 'MD', "Prince George's County"],
-  ['California', 'MD', "St. Mary's County"],
-  ['Cambridge', 'MD', 'Dorchester County'],
-  ['Catonsville', 'MD', 'Baltimore County'],
-  ['Centreville', 'MD', "Queen Anne's County"],
-  ['Chesapeake Beach', 'MD', 'Calvert County'],
-  ['Chestertown', 'MD', 'Kent County'],
-  ['Chevy Chase', 'MD', 'Montgomery County'],
-  ['Clinton', 'MD', "Prince George's County"],
-  ['College Park', 'MD', "Prince George's County"],
   ['Columbia', 'MD', 'Howard County'],
-  ['Crofton', 'MD', 'Anne Arundel County'],
-  ['Davidsonville', 'MD', 'Anne Arundel County'],
-  ['Denton', 'MD', 'Caroline County'],
   ['Dundalk', 'MD', 'Baltimore County'],
-  ['Dunkirk', 'MD', 'Calvert County'],
-  ['Easton', 'MD', 'Talbot County'],
-  ['Edgewater', 'MD', 'Anne Arundel County'],
-  ['Elkridge', 'MD', 'Howard County'],
   ['Ellicott City', 'MD', 'Howard County'],
-  ['Essex', 'MD', 'Baltimore County'],
-  ['Fairfax', 'VA', 'Fairfax County'],
-  ['Falls Church', 'VA', 'City of Falls Church'],
-  ['Fort Washington', 'MD', "Prince George's County"],
   ['Frederick', 'MD', 'Frederick County'],
   ['Gaithersburg', 'MD', 'Montgomery County'],
   ['Glen Burnie', 'MD', 'Anne Arundel County'],
-  ['Greenbelt', 'MD', "Prince George's County"],
-  ['Herndon', 'VA', 'Fairfax County'],
-  ['Huntingtown', 'MD', 'Calvert County'],
-  ['Hyattsville', 'MD', "Prince George's County"],
-  ['La Plata', 'MD', 'Charles County'],
-  ['Landover', 'MD', "Prince George's County"],
-  ['Largo', 'MD', "Prince George's County"],
-  ['Laurel', 'MD', "Prince George's County"],
-  ['Leonardtown', 'MD', "St. Mary's County"],
-  ['Lexington Park', 'MD', "St. Mary's County"],
-  ['Lusby', 'MD', 'Calvert County'],
-  ['Manassas', 'VA', 'City of Manassas'],
-  ['McLean', 'VA', 'Fairfax County'],
-  ['Mitchellville', 'MD', "Prince George's County"],
-  ['North Beach', 'MD', 'Calvert County'],
-  ['Odenton', 'MD', 'Anne Arundel County'],
-  ['Olney', 'MD', 'Montgomery County'],
-  ['Owings', 'MD', 'Calvert County'],
-  ['Oxon Hill', 'MD', "Prince George's County"],
   ['Pasadena', 'MD', 'Anne Arundel County'],
-  ['Potomac', 'MD', 'Montgomery County'],
-  ['Prince Frederick', 'MD', 'Calvert County'],
   ['Reston', 'VA', 'Fairfax County'],
   ['Rockville', 'MD', 'Montgomery County'],
   ['Severn', 'MD', 'Anne Arundel County'],
   ['Severna Park', 'MD', 'Anne Arundel County'],
   ['Silver Spring', 'MD', 'Montgomery County'],
-  ['Solomons', 'MD', 'Calvert County'],
-  ['Springfield', 'VA', 'Fairfax County'],
-  ['St. Michaels', 'MD', 'Talbot County'],
-  ['Stevensville', 'MD', "Queen Anne's County"],
-  ['Suitland', 'MD', "Prince George's County"],
-  ['Takoma Park', 'MD', 'Montgomery County'],
   ['Towson', 'MD', 'Baltimore County'],
-  ['Upper Marlboro', 'MD', "Prince George's County"],
-  ['Vienna', 'VA', 'Fairfax County'],
   ['Waldorf', 'MD', 'Charles County'],
-  ['Wheaton', 'MD', 'Montgomery County'],
-  ['Woodbridge', 'VA', 'Prince William County'],
 ];
 
 export const slugify = (s) => s.toLowerCase().replace(/[.'’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

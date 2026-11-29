@@ -1,5 +1,5 @@
 import { SITE, PRICING } from './data/site.js';
-import { SITE_URL, STATES, STATE_ORDER, ALL_PLACES, cityLabel } from './data/locations.js';
+import { SITE_URL, STATES, STATE_ORDER, ALL_PLACES, TOP_COUNTIES, cityLabel } from './data/locations.js';
 import { allRoutes } from './data/routes.js';
 import { ALL_FAQS } from './data/content.js';
 
@@ -33,6 +33,7 @@ function businessNode(full) {
       { '@type': 'AdministrativeArea', name: 'Washington, DC' },
       { '@type': 'State', name: 'Maryland' },
       { '@type': 'State', name: 'Virginia' },
+      ...TOP_COUNTIES.map((c) => ({ '@type': 'AdministrativeArea', name: `${c.name}, ${c.state}` })),
       ...ALL_PLACES.map((c) => ({ '@type': 'City', name: cityLabel(c) })),
     ];
     node.makesOffer = offers();
