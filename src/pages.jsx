@@ -132,7 +132,7 @@ export function AreasPage({ route }) {
   return (
     <PageShell hasBook>
       <main>
-        <PageHero crumbs={route.crumbs} h1="Photo Booth Rental Service Areas" intro={`Treasure Booths serves ${CITIES.length + 1} cities and towns across Washington, DC, Maryland, Virginia and nearby Delaware. Find your city below, or share your venue address in the booking form and we’ll confirm.`} />
+        <PageHero crumbs={route.crumbs} h1="Photo Booth Rental Service Areas" intro={`Treasure Booths serves Washington, DC and the largest cities across Maryland and Virginia. Find your city below, or share your venue address in the booking form and we’ll confirm.`} />
         <section className="page-section areas-block section">
           <div className="wrap">
             {STATE_ORDER.map((code) => (
