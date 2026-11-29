@@ -140,7 +140,7 @@ export function cityFaqs(c) {
 
 export function hubIntro(code) {
   if (code === 'DC') return 'Treasure Booths brings photo booth rentals to events all over Washington, DC. From rowhouse parties to ballrooms and rooftops, our booth comes to you with a ring light, a white backdrop, unlimited sessions and your choice of instant sharing or printed strips.';
-  if (code === 'MD') return 'Treasure Booths serves events across Maryland, including Baltimore, Columbia, Silver Spring, Bethesda, Rockville, Gaithersburg, Frederick and more. Find your city below, or book directly.';
+  if (code === 'MD') return 'Treasure Booths serves events across Maryland, including Baltimore, Annapolis, Columbia, Silver Spring, Bethesda, Rockville, Bowie, Frederick and more. Find your city below, or book directly.';
   if (code === 'VA') return 'Treasure Booths serves events across Northern Virginia, including Alexandria, Arlington and Reston. Find your city below, or book directly.';
 }
 
