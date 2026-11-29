@@ -6,3 +6,4 @@ artifacts/
 playwright-report/
 .env
 *.log
+dist-server/
