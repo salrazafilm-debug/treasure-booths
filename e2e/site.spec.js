@@ -35,6 +35,11 @@ test('prerendered pages carry SEO tags, structured data and working internal lin
   expect(html).toContain('name="twitter:card" content="summary_large_image"');
   expect(html).toContain('"@type":"Service"');
   expect(html).toContain('<h1>Photo Booth Rental in Bethesda, MD</h1>');
+  const tysons = await (await request.get('/photo-booth-rental-tysons-va/')).text();
+  expect(tysons).toContain('<h1>Photo Booth Rental in Tysons, VA</h1>');
+  expect(tysons).toContain('Tysons Corner');
+  const va = await (await request.get('/photo-booth-rental-virginia/')).text();
+  expect(va).toContain('Northern Virginia (NOVA)');
   const home = await (await request.get('/')).text();
   expect(home).toContain('property="og:image" content="https://treasurebooths.com/og-image.jpg"');
   expect(home).toContain('"@type":"LocalBusiness"');
@@ -50,13 +55,13 @@ test('prerendered pages carry SEO tags, structured data and working internal lin
   await page.getByRole('link', { name: 'Rockville, MD' }).first().click();
   await expect(page).toHaveURL(/photo-booth-rental-rockville-md\/$/);
   await page.goto('/service-areas/');
-  expect(await page.locator('.chips a').count()).toBeGreaterThan(18);
+  expect(await page.locator('.chips a').count()).toBeGreaterThan(19);
   await expect(page.locator('.chips .chip-static', { hasText: 'Fairfax County, VA' })).toBeVisible();
   await expect(page.getByText('and many more!').first()).toBeVisible();
   expect(await page.locator('.chips .chip-static').count()).toBe(10);
   expect(await page.locator('a[href="/photo-booth-rental-bowie-md/"]').count()).toBeGreaterThan(0);
   await page.goto('/');
-  expect(await page.locator('#areas .chips a').count()).toBeGreaterThan(18);
+  expect(await page.locator('#areas .chips a').count()).toBeGreaterThan(19);
   await expect(page.locator('#areas').getByText('and many more!')).toBeVisible();
   expect(errors).toEqual([]);
 });
