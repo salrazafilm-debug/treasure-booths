@@ -18,7 +18,7 @@ Until a key is set, the Send button falls back to opening a pre-filled text mess
 
 ## SEO and static pages
 
-`npm run build` builds the app, then prerenders every page (home, pricing, about, FAQs, service areas, booking, 5 occasion pages, Washington DC, Maryland / Virginia / Delaware hubs and one page per city) to static HTML in `dist/` with its own title, description, canonical URL, Open Graph / Twitter preview tags (`public/og-image.jpg`, 1200×630) and JSON-LD structured data. It also writes `sitemap.xml`, `robots.txt` and `404.html`.
+`npm run build` builds the app, then prerenders every page (home, pricing, about, FAQs, service areas, booking, 5 occasion pages, Washington DC, Maryland and Virginia hubs, and one page for each of the 15 largest cities served) to static HTML in `dist/` with its own title, description, canonical URL, Open Graph / Twitter preview tags (`public/og-image.jpg`, 1200×630) and JSON-LD structured data. It also writes `sitemap.xml`, `robots.txt` and `404.html`.
 
 - Add or edit cities and counties in `src/data/locations.js`, page copy in `src/data/content.js`, and the page list/meta in `src/data/routes.js`.
 - Prices live in `src/data/site.js` and flow into the pages, the structured data and the booking form.

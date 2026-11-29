@@ -33,7 +33,6 @@ function businessNode(full) {
       { '@type': 'AdministrativeArea', name: 'Washington, DC' },
       { '@type': 'State', name: 'Maryland' },
       { '@type': 'State', name: 'Virginia' },
-      { '@type': 'State', name: 'Delaware' },
       ...CITIES.map((c) => ({ '@type': 'City', name: cityLabel(c) })),
     ];
     node.makesOffer = offers();
@@ -80,7 +79,7 @@ export function jsonLd(route) {
   if (route.type === 'city') graph.push(serviceNode(route, { '@type': 'City', name: cityLabel(route.city) }, `Photo booth rental in ${cityLabel(route.city)}`));
   if (route.type === 'dc') graph.push(serviceNode(route, { '@type': 'AdministrativeArea', name: 'Washington, DC' }, 'Photo booth rental in Washington, DC'));
   if (route.type === 'hub') graph.push(serviceNode(route, { '@type': 'State', name: STATES[route.code].name }, `Photo booth rental in ${STATES[route.code].name}`));
-  if (route.type === 'occasion') graph.push(serviceNode(route, STATE_ORDER.filter((c) => c !== 'DE').map((c) => ({ '@type': c === 'DC' ? 'AdministrativeArea' : 'State', name: STATES[c].name })), `${route.occasion.short} photo booth rental`));
+  if (route.type === 'occasion') graph.push(serviceNode(route, STATE_ORDER.map((c) => ({ '@type': c === 'DC' ? 'AdministrativeArea' : 'State', name: STATES[c].name })), `${route.occasion.short} photo booth rental`));
   if (route.type === 'pricing') graph.push({ '@type': 'Service', '@id': abs(route.path) + '#service', name: 'Photo booth rental', serviceType: 'Photo booth rental', provider: { '@id': BUSINESS_ID }, url: abs(route.path), hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Photo booth rental packages', itemListElement: offers() } });
   if (route.type === 'faq') graph.push(faqNode(ALL_FAQS));
   else if (route.faqs && ['city', 'dc', 'hub', 'occasion'].includes(route.type)) graph.push(faqNode(route.faqs));

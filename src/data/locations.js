@@ -1,97 +1,31 @@
-// Service areas: every city Treasure Booths serves, grouped by state and county.
+// Service areas: the 15 largest cities on the original list (by 2020 census population), plus Washington, DC.
+// Keeping this list short on purpose: each city gets its own page, so only add places with real events behind them.
 export const SITE_URL = 'https://treasurebooths.com';
 
 export const STATES = {
   DC: { code: 'DC', name: 'Washington, DC', label: 'Washington, DC', path: '/photo-booth-rental-washington-dc/' },
   MD: { code: 'MD', name: 'Maryland', label: 'Maryland', path: '/photo-booth-rental-maryland/' },
   VA: { code: 'VA', name: 'Virginia', label: 'Virginia', path: '/photo-booth-rental-virginia/' },
-  DE: { code: 'DE', name: 'Delaware', label: 'Delaware', path: '/photo-booth-rental-delaware/' },
 };
-export const STATE_ORDER = ['DC', 'MD', 'VA', 'DE'];
+export const STATE_ORDER = ['DC', 'MD', 'VA'];
 
 // [city, state, county]. Independent Virginia cities are listed as "City of X".
 const RAW = [
-  ['Accokeek', 'MD', "Prince George's County"],
   ['Alexandria', 'VA', 'City of Alexandria'],
-  ['Annapolis', 'MD', 'Anne Arundel County'],
   ['Arlington', 'VA', 'Arlington County'],
-  ['Arnold', 'MD', 'Anne Arundel County'],
   ['Baltimore', 'MD', 'Baltimore City'],
-  ['Bel Air', 'MD', 'Harford County'],
-  ['Beltsville', 'MD', "Prince George's County"],
   ['Bethesda', 'MD', 'Montgomery County'],
-  ['Bowie', 'MD', "Prince George's County"],
-  ['Brandywine', 'MD', "Prince George's County"],
-  ['California', 'MD', "St. Mary's County"],
-  ['Cambridge', 'MD', 'Dorchester County'],
-  ['Catonsville', 'MD', 'Baltimore County'],
-  ['Centreville', 'MD', "Queen Anne's County"],
-  ['Chesapeake Beach', 'MD', 'Calvert County'],
-  ['Chestertown', 'MD', 'Kent County'],
-  ['Chevy Chase', 'MD', 'Montgomery County'],
-  ['Clinton', 'MD', "Prince George's County"],
-  ['College Park', 'MD', "Prince George's County"],
   ['Columbia', 'MD', 'Howard County'],
-  ['Crofton', 'MD', 'Anne Arundel County'],
-  ['Davidsonville', 'MD', 'Anne Arundel County'],
-  ['Denton', 'MD', 'Caroline County'],
   ['Dundalk', 'MD', 'Baltimore County'],
-  ['Dunkirk', 'MD', 'Calvert County'],
-  ['Easton', 'MD', 'Talbot County'],
-  ['Edgewater', 'MD', 'Anne Arundel County'],
-  ['Elkridge', 'MD', 'Howard County'],
   ['Ellicott City', 'MD', 'Howard County'],
-  ['Essex', 'MD', 'Baltimore County'],
-  ['Fairfax', 'VA', 'Fairfax County'],
-  ['Falls Church', 'VA', 'City of Falls Church'],
-  ['Fort Washington', 'MD', "Prince George's County"],
   ['Frederick', 'MD', 'Frederick County'],
   ['Gaithersburg', 'MD', 'Montgomery County'],
   ['Glen Burnie', 'MD', 'Anne Arundel County'],
-  ['Greenbelt', 'MD', "Prince George's County"],
-  ['Harrington', 'DE', 'Kent County'],
-  ['Herndon', 'VA', 'Fairfax County'],
-  ['Huntingtown', 'MD', 'Calvert County'],
-  ['Hyattsville', 'MD', "Prince George's County"],
-  ['La Plata', 'MD', 'Charles County'],
-  ['Landover', 'MD', "Prince George's County"],
-  ['Largo', 'MD', "Prince George's County"],
-  ['Laurel', 'MD', "Prince George's County"],
-  ['Leonardtown', 'MD', "St. Mary's County"],
-  ['Lexington Park', 'MD', "St. Mary's County"],
-  ['Lusby', 'MD', 'Calvert County'],
-  ['Manassas', 'VA', 'City of Manassas'],
-  ['McLean', 'VA', 'Fairfax County'],
-  ['Middletown', 'DE', 'New Castle County'],
-  ['Milford', 'DE', 'Kent County'],
-  ['Mitchellville', 'MD', "Prince George's County"],
-  ['North Beach', 'MD', 'Calvert County'],
-  ['Odenton', 'MD', 'Anne Arundel County'],
-  ['Olney', 'MD', 'Montgomery County'],
-  ['Owings', 'MD', 'Calvert County'],
-  ['Oxon Hill', 'MD', "Prince George's County"],
-  ['Pasadena', 'MD', 'Anne Arundel County'],
-  ['Potomac', 'MD', 'Montgomery County'],
-  ['Prince Frederick', 'MD', 'Calvert County'],
   ['Reston', 'VA', 'Fairfax County'],
   ['Rockville', 'MD', 'Montgomery County'],
-  ['Seaford', 'DE', 'Sussex County'],
-  ['Severn', 'MD', 'Anne Arundel County'],
-  ['Severna Park', 'MD', 'Anne Arundel County'],
   ['Silver Spring', 'MD', 'Montgomery County'],
-  ['Smyrna', 'DE', 'Kent County'],
-  ['Solomons', 'MD', 'Calvert County'],
-  ['Springfield', 'VA', 'Fairfax County'],
-  ['St. Michaels', 'MD', 'Talbot County'],
-  ['Stevensville', 'MD', "Queen Anne's County"],
-  ['Suitland', 'MD', "Prince George's County"],
-  ['Takoma Park', 'MD', 'Montgomery County'],
   ['Towson', 'MD', 'Baltimore County'],
-  ['Upper Marlboro', 'MD', "Prince George's County"],
-  ['Vienna', 'VA', 'Fairfax County'],
   ['Waldorf', 'MD', 'Charles County'],
-  ['Wheaton', 'MD', 'Montgomery County'],
-  ['Woodbridge', 'VA', 'Prince William County'],
 ];
 
 export const slugify = (s) => s.toLowerCase().replace(/[.'’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -99,11 +33,11 @@ export const slugify = (s) => s.toLowerCase().replace(/[.'’]/g, '').replace(/[
 export const REGION_BY_COUNTY = {
   'Montgomery County': 'the Maryland suburbs of Washington, DC',
   "Prince George's County": 'the Maryland suburbs of Washington, DC',
-  'Anne Arundel County': 'the Baltimore–Annapolis area',
-  'Baltimore City': 'the Baltimore–Annapolis area',
-  'Baltimore County': 'the Baltimore–Annapolis area',
-  'Howard County': 'the Baltimore–Annapolis area',
-  'Harford County': 'the Baltimore–Annapolis area',
+  'Anne Arundel County': 'the Baltimore area',
+  'Baltimore City': 'the Baltimore area',
+  'Baltimore County': 'the Baltimore area',
+  'Howard County': 'the Baltimore area',
+  'Harford County': 'the Baltimore area',
   'Frederick County': 'Frederick County and Western Maryland',
   'Calvert County': 'Southern Maryland',
   'Charles County': 'Southern Maryland',
@@ -119,7 +53,6 @@ export const CITIES = RAW.map(([name, state, county]) => {
   const slug = `${slugify(name)}-${state.toLowerCase()}`;
   let region = REGION_BY_COUNTY[county];
   if (state === 'VA') region = 'Northern Virginia';
-  if (state === 'DE') region = 'Delaware';
   if (state === 'MD' && county === 'Kent County') region = "Maryland's Eastern Shore";
   return { name, state, county, slug, path: `/photo-booth-rental-${slug}/`, region };
 });

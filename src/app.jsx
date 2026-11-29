@@ -152,7 +152,7 @@ const NAV=[['Occasions','/#occasions'],['Pricing','/pricing/'],['Service areas',
 function SiteHeader({bookHref='/#book'}){
   const [menu,setMenu]=useState(false);
   return <header className="site-header"><div className="header-inner"><Brand/><nav className={menu?'open':''} aria-label="Main navigation">{NAV.map(([name,href])=><a key={name} href={href} onClick={()=>setMenu(false)}>{name}</a>)}<a className="nav-book" href={bookHref} onClick={()=>setMenu(false)}>Book now <ArrowUpRight size={16}/></a></nav><button className="menu-button" aria-expanded={menu} aria-label={menu?'Close menu':'Open menu'} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></header>}
-const POPULAR=['bethesda-md','silver-spring-md','rockville-md','alexandria-va','arlington-va','fairfax-va','baltimore-md','annapolis-md'].map(slug=>CITIES.find(c=>c.slug===slug)).filter(Boolean);
+const POPULAR=['baltimore-md','columbia-md','silver-spring-md','bethesda-md','rockville-md','frederick-md','alexandria-va','arlington-va'].map(slug=>CITIES.find(c=>c.slug===slug)).filter(Boolean);
 function SiteFooter({bookHref='/#book'}){
   return <><footer className="wrap site-footer"><div className="footer-top"><p>{SITE.tagline}<br/>Serving Washington, DC, Maryland & Virginia.</p><a href={bookHref} className="text-link">Let’s celebrate <ArrowUpRight size={18}/></a></div>
     <nav className="footer-cols" aria-label="Footer">

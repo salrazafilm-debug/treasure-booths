@@ -14,7 +14,7 @@ export function allRoutes() {
   routes.push({ path: '/pricing/', type: 'pricing', title: 'Photo Booth Rental Prices in DC, MD & VA' + brand, description: `Simple photo booth rental pricing: prints from ${P0}, digital from ${D0}. 2, 3, 4 or 5+ hours with a white backdrop included. Serving DC, Maryland & Virginia.`, crumbs: [home, ['Pricing']] });
   routes.push({ path: '/about/', type: 'about', title: 'About Treasure Booths | Photo Booths in DC, MD & VA', description: 'Meet Bruce & Elena, the soulmates behind Treasure Booths. Honest pricing, clear communication and people-first photo booth rentals in DC, Maryland & Virginia.', crumbs: [home, ['About']] });
   routes.push({ path: '/faq/', type: 'faq', title: 'Photo Booth Rental FAQs' + brand, description: 'Answers about booking, pricing, prints vs digital, backdrops and travel for Treasure Booths photo booth rentals in DC, Maryland & Virginia.', crumbs: [home, ['FAQs']], faqs: ALL_FAQS });
-  routes.push({ path: '/service-areas/', type: 'areas', title: 'Photo Booth Rental Service Areas: DC, MD & VA' + brand, description: 'Treasure Booths provides photo booth rentals in Washington DC, Maryland, Virginia and nearby Delaware. Find your city or county and book your date.', crumbs: [home, ['Service areas']] });
+  routes.push({ path: '/service-areas/', type: 'areas', title: 'Photo Booth Rental Service Areas: DC, MD & VA' + brand, description: 'Treasure Booths provides photo booth rentals in Washington DC, Maryland and Virginia. Find your city and book your date.', crumbs: [home, ['Service areas']] });
   routes.push({ path: '/book/', type: 'book', title: 'Book a Photo Booth Rental in DC, MD & VA' + brand, description: 'Request your date with Treasure Booths. Choose prints or digital, 2 to 5+ hours and your backdrop. No payment is due when you send the form.', crumbs: [home, ['Book']] });
 
   OCCASION_PAGES.forEach((o) => routes.push({
@@ -28,7 +28,7 @@ export function allRoutes() {
     description: `Photo booth rental in Washington, DC for weddings, birthdays, graduations & parties. Prints from ${P0}, digital from ${D0}. Book Treasure Booths today.`,
     crumbs: [home, ['Service areas', '/service-areas/'], ['Washington, DC']], faqs: cityFaqs({ name: 'Washington', state: 'DC', county: 'Washington, DC' }),
   });
-  ['MD', 'VA', 'DE'].forEach((code) => routes.push({
+  ['MD', 'VA'].forEach((code) => routes.push({
     path: STATES[code].path, type: 'hub', code, title: `Photo Booth Rental in ${STATES[code].name}` + brand,
     description: `Photo booth rental in ${STATES[code].name}: weddings, birthdays, graduations & parties. Find your city, then book Treasure Booths. Prints from ${P0}, digital from ${D0}.`,
     crumbs: [home, ['Service areas', '/service-areas/'], [STATES[code].name]], faqs: hubFaqs(code),
