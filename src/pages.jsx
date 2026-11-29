@@ -94,7 +94,6 @@ export function CityPage({ route }) {
       <main>
         <PageHero crumbs={route.crumbs} h1={`Photo Booth Rental in ${place}`} intro={isDC ? 'Treasure Booths brings photo booth rentals to events all over Washington, DC. From rowhouse parties to ballrooms and rooftops, our booth comes to you with a ring light, a white backdrop, unlimited sessions and your choice of instant sharing or printed strips.' : cityIntro(c, route.index)} />
         <PackageCards heading={`Photo booth packages in ${isDC ? 'DC' : c.name}`} lead="Every booking includes unlimited photo sessions and a white backdrop." />
-        <OccasionLinks place={isDC ? 'DC' : c.name} />
         <section className="page-section areas-block section">
           <div className="wrap">
             <div className="center-heading" data-reveal><h2>{isDC ? 'Serving all of Washington, DC' : `Serving ${countyPhrase(c)} and nearby`}</h2></div>
@@ -116,6 +115,7 @@ export function CityPage({ route }) {
         </section>
         <FaqBlock items={route.faqs} eyebrow="GOOD TO KNOW" title={<>Questions about<br /><em>{isDC ? 'DC events' : c.name + ' events'}.</em></>} />
         <BookingSection title={<>Book your {isDC ? 'DC' : c.name}<br /><em>photo booth.</em></>}><p>Send your details and we’ll reply by email or text. No payment due now.</p></BookingSection>
+        <OccasionLinks place={isDC ? 'DC' : c.name} />
       </main>
     </PageShell>
   );
@@ -141,9 +141,9 @@ export function HubPage({ route }) {
           </div>
         </section>
         <PackageCards heading={`Photo booth packages in ${st.name}`} lead="Every booking includes unlimited photo sessions and a white backdrop." />
-        <OccasionLinks place={st.name} />
         <FaqBlock items={route.faqs} eyebrow="GOOD TO KNOW" title={<>Questions about<br /><em>{st.name}.</em></>} />
         <BookingSection title={<>Book your {st.name}<br /><em>photo booth.</em></>}><p>Send your details and we’ll reply by email or text. No payment due now.</p></BookingSection>
+        <OccasionLinks place={st.name} />
       </main>
     </PageShell>
   );
@@ -238,8 +238,8 @@ export function AboutPage({ route }) {
             </div>
           </div>
         </section>
-        <OccasionLinks />
         <BookingSection title={<>Let’s make your event<br /><em>one to treasure.</em></>}><p>Send your details and we’ll reply by email or text. No payment due now.</p></BookingSection>
+        <OccasionLinks />
       </main>
     </PageShell>
   );
