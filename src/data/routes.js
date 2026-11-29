@@ -10,7 +10,7 @@ const D0 = money(PRICING.digital.tiers[0]);
 // Every page on the site. `indexable: false` pages are left out of the sitemap and marked noindex.
 export function allRoutes() {
   const routes = [];
-  routes.push({ path: '/', type: 'home', title: 'Photo Booth Rental in DC, MD & VA' + brand, description: `Photo booth rentals for weddings, birthdays, graduations & parties in DC, Maryland & Virginia. Prints from ${P0}, digital from ${D0}. Book online.`, crumbs: [] });
+  routes.push({ path: '/', type: 'home', title: 'Photo Booth Rental in DC, MD & VA' + brand, description: `Photo booth rentals for weddings, birthdays, graduations & parties in DC, Maryland & Northern Virginia (NOVA). Prints from ${P0}, digital from ${D0}. Book online.`, crumbs: [] });
   routes.push({ path: '/pricing/', type: 'pricing', title: 'Photo Booth Rental Prices in DC, MD & VA' + brand, description: `Simple photo booth rental pricing: prints from ${P0}, digital from ${D0}. 2, 3, 4 or 5+ hours with a white backdrop included. Serving DC, Maryland & Virginia.`, crumbs: [home, ['Pricing']] });
   routes.push({ path: '/about/', type: 'about', title: 'About Treasure Booths | Photo Booths in DC, MD & VA', description: 'Meet Bruce & Elena, the soulmates behind Treasure Booths. Honest pricing, clear communication and people-first photo booth rentals in DC, Maryland & Virginia.', crumbs: [home, ['About']] });
   routes.push({ path: '/faq/', type: 'faq', title: 'Photo Booth Rental FAQs' + brand, description: 'Answers about booking, pricing, prints vs digital, backdrops and travel for Treasure Booths photo booth rentals in DC, Maryland & Virginia.', crumbs: [home, ['FAQs']], faqs: ALL_FAQS });
@@ -29,14 +29,15 @@ export function allRoutes() {
     crumbs: [home, ['Service areas', '/service-areas/'], ['Washington, DC']], faqs: cityFaqs({ name: 'Washington', state: 'DC', county: 'Washington, DC' }),
   });
   ['MD', 'VA'].forEach((code) => routes.push({
-    path: STATES[code].path, type: 'hub', code, title: `Photo Booth Rental in ${STATES[code].name}` + brand,
-    description: `Photo booth rental in ${STATES[code].name}: weddings, birthdays, graduations & parties. Find your city, then book Treasure Booths. Prints from ${P0}, digital from ${D0}.`,
+    path: STATES[code].path, type: 'hub', code,
+    title: (code === 'VA' ? 'Photo Booth Rental in Northern Virginia (NOVA) & VA' : `Photo Booth Rental in ${STATES[code].name}`) + brand,
+    description: code === 'VA' ? `Photo booth rental in Northern Virginia (NOVA) and Virginia: Tysons, Reston, Arlington, Alexandria & more. Prints from ${P0}, digital from ${D0}. Book online.` : `Photo booth rental in ${STATES[code].name}: weddings, birthdays, graduations & parties. Find your city, then book Treasure Booths. Prints from ${P0}, digital from ${D0}.`,
     crumbs: [home, ['Service areas', '/service-areas/'], [STATES[code].name]], faqs: hubFaqs(code),
   }));
   CITIES.forEach((city, index) => routes.push({
     path: city.path, type: 'city', city, index,
     title: `Photo Booth Rental in ${cityLabel(city)}` + brand,
-    description: `Photo booth rental in ${cityLabel(city)} for weddings, birthdays, graduations & parties. Prints from ${P0}, digital from ${D0}. Book Treasure Booths today.`,
+    description: `Photo booth rental in ${cityLabel(city)}${city.aka ? ` (${city.aka})` : ''} for weddings, birthdays, graduations & parties. Prints from ${P0}, digital from ${D0}. Book Treasure Booths today.`,
     crumbs: [home, ['Service areas', '/service-areas/'], [STATES[city.state].name, STATES[city.state].path], [city.name]],
     faqs: cityFaqs(city),
   }));

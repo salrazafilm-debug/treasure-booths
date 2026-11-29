@@ -23,7 +23,8 @@ export const TOP_COUNTIES = [
   { name: 'Arlington County', state: 'VA' },
 ];
 
-export const PAGE_CITIES = new Set(['Baltimore', 'Arlington', 'Alexandria', 'Columbia', 'Waldorf', 'Silver Spring', 'Frederick', 'Ellicott City', 'Glen Burnie', 'Gaithersburg', 'Bethesda', 'Dundalk', 'Rockville', 'Reston', 'Towson', 'Bowie', 'Annapolis', 'Severn', 'Pasadena', 'Severna Park']);
+export const PAGE_CITIES = new Set(['Baltimore', 'Arlington', 'Alexandria', 'Columbia', 'Waldorf', 'Silver Spring', 'Frederick', 'Ellicott City', 'Glen Burnie', 'Gaithersburg', 'Bethesda', 'Dundalk', 'Rockville', 'Reston', 'Towson', 'Bowie', 'Annapolis', 'Severn', 'Pasadena', 'Severna Park', 'Tysons']);
+export const AKA = { Tysons: 'Tysons Corner' };
 
 // [city, state, county]. Independent Virginia cities are listed as "City of X".
 const RAW = [
@@ -46,6 +47,7 @@ const RAW = [
   ['Severna Park', 'MD', 'Anne Arundel County'],
   ['Silver Spring', 'MD', 'Montgomery County'],
   ['Towson', 'MD', 'Baltimore County'],
+  ['Tysons', 'VA', 'Fairfax County'],
   ['Waldorf', 'MD', 'Charles County'],
 ];
 
@@ -73,9 +75,9 @@ export const REGION_BY_COUNTY = {
 export const ALL_PLACES = RAW.map(([name, state, county]) => {
   const slug = `${slugify(name)}-${state.toLowerCase()}`;
   let region = REGION_BY_COUNTY[county];
-  if (state === 'VA') region = 'Northern Virginia';
+  if (state === 'VA') region = 'Northern Virginia (NOVA)';
   if (state === 'MD' && county === 'Kent County') region = "Maryland's Eastern Shore";
-  return { name, state, county, slug, path: `/photo-booth-rental-${slug}/`, region, page: PAGE_CITIES.has(name) };
+  return { name, state, county, slug, path: `/photo-booth-rental-${slug}/`, region, page: PAGE_CITIES.has(name), aka: AKA[name] };
 });
 // Cities with their own page.
 export const CITIES = ALL_PLACES.filter((c) => c.page);

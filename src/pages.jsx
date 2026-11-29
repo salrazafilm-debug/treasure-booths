@@ -127,7 +127,7 @@ export function HubPage({ route }) {
   return (
     <PageShell hasBook>
       <main>
-        <PageHero crumbs={route.crumbs} h1={`Photo Booth Rental in ${st.name}`} intro={hubIntro(code)} />
+        <PageHero crumbs={route.crumbs} h1={code === 'VA' ? 'Photo Booth Rental in Northern Virginia (NOVA) & Virginia' : `Photo Booth Rental in ${st.name}`} intro={hubIntro(code)} />
         <section className="page-section areas-block section">
           <div className="wrap">
             <div className="center-heading" data-reveal><h2>Where we serve in {st.name}</h2><p>{citiesByState(code).length} cities across {counties.length} {code === 'VA' ? 'counties and cities' : 'counties'}.</p></div>

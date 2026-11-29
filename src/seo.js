@@ -33,6 +33,7 @@ function businessNode(full) {
       { '@type': 'AdministrativeArea', name: 'Washington, DC' },
       { '@type': 'State', name: 'Maryland' },
       { '@type': 'State', name: 'Virginia' },
+      { '@type': 'AdministrativeArea', name: 'Northern Virginia (NOVA)' },
       ...TOP_COUNTIES.map((c) => ({ '@type': 'AdministrativeArea', name: `${c.name}, ${c.state}` })),
       ...ALL_PLACES.map((c) => ({ '@type': 'City', name: cityLabel(c) })),
     ];
