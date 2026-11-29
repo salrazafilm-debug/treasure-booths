@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowRight, ArrowUpRight, Check, Heart, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import { PageShell, BookingSection, FaqBlock, asset, PHONE, PHONE_TEL, Legal } from './app.jsx';
 import { SITE, PRICING, HOURS, hourLabel, money, PRINTS_FEATURES, DIGITAL_FEATURES } from './data/site.js';
-import { STATES, STATE_ORDER, ALL_PLACES, DC, DC_NEIGHBORHOODS, citiesByState, countiesFor, nearbyCities, cityLabel, countyPhrase } from './data/locations.js';
+import { STATES, STATE_ORDER, TOP_COUNTIES, DC, DC_NEIGHBORHOODS, citiesByState, countiesFor, nearbyCities, cityLabel, countyPhrase } from './data/locations.js';
 import { OCCASION_PAGES, occasionPath, cityIntro, hubIntro, ALL_FAQS, HOME_FAQS, EXTRA_FAQS } from './data/content.js';
 
 function Crumbs({ items }) {
@@ -20,14 +20,14 @@ function Place({ c, withState = false }) {
   return <li>{c.page ? <a href={c.path}>{label}</a> : <span className="chip-static">{label}</span>}</li>;
 }
 
-function AlsoServing({ exclude }) {
+function CountiesServed({ heading = 'Counties we serve' }) {
   return (
     <div className="also-serving" data-reveal>
-      <h3>Also serving</h3>
-      {['MD', 'VA'].map((code) => (
-        <p key={code}><strong>{STATES[code].name}:</strong> {citiesByState(code).filter((c) => c.slug !== exclude).map((c, i) => <React.Fragment key={c.slug}>{i > 0 && ', '}{c.page ? <a href={c.path}>{c.name}</a> : c.name}</React.Fragment>)}.</p>
-      ))}
-      <p><strong>Washington, DC:</strong> <a href={DC.path}>all of the District</a>.</p>
+      <h3>{heading}</h3>
+      <ul className="chips">
+        {TOP_COUNTIES.map((c) => <li key={c.name}><span className="chip-static">{c.name}, {c.state}</span></li>)}
+        <li><span className="chip-more">and many more!</span></li>
+      </ul>
     </div>
   );
 }
@@ -102,13 +102,13 @@ export function CityPage({ route }) {
               <>
                 <p className="areas-lead" data-reveal>We work events across the District, including {DC_NEIGHBORHOODS.slice(0, -1).join(', ')} and {DC_NEIGHBORHOODS[DC_NEIGHBORHOODS.length - 1]}. Not sure we cover your venue? Share the address in the booking form and we’ll confirm.</p>
                 <p className="areas-lead" data-reveal>Nearby: <a href={STATES.MD.path}>Maryland</a> · <a href={STATES.VA.path}>Virginia</a> · <a href="/service-areas/">all service areas</a></p>
-                <AlsoServing exclude="" />
+                <CountiesServed />
               </>
             ) : (
               <>
                 <p className="areas-lead" data-reveal>{c.name} is part of {c.region}, one of the areas Treasure Booths serves. We also work events in these nearby places:</p>
                 <ul className="chips" data-reveal>{near.map((n) => <li key={n.slug}><a href={n.path}>{n.name}, {n.state}</a></li>)}</ul>
-                <AlsoServing exclude={c.slug} />
+                <CountiesServed />
                 <p className="areas-lead" data-reveal><a href={STATES[c.state].path}>All {STATES[c.state].name} service areas</a> · <a href="/service-areas/">Every place we serve</a></p>
               </>
             )}
@@ -137,6 +137,7 @@ export function HubPage({ route }) {
                 <ul className="chips">{g.cities.map((c) => <Place key={c.slug} c={c} />)}</ul>
               </div>
             ))}
+            <CountiesServed />
           </div>
         </section>
         <PackageCards heading={`Photo booth packages in ${st.name}`} lead="Every booking includes unlimited photo sessions and a white backdrop." />
@@ -152,7 +153,7 @@ export function AreasPage({ route }) {
   return (
     <PageShell hasBook>
       <main>
-        <PageHero crumbs={route.crumbs} h1="Photo Booth Rental Service Areas" intro={`Treasure Booths serves Washington, DC and ${ALL_PLACES.length} cities and communities across Maryland and Virginia. Our biggest service areas have their own pages; find your city below, or share your venue address in the booking form and we’ll confirm.`} />
+        <PageHero crumbs={route.crumbs} h1="Photo Booth Rental Service Areas" intro="Treasure Booths serves Washington, DC, the biggest counties across Maryland and Virginia, and many more communities. Our largest cities have their own pages below. If you don’t see yours, share your venue address in the booking form and we’ll confirm." />
         <section className="page-section areas-block section">
           <div className="wrap">
             {STATE_ORDER.map((code) => (
@@ -166,6 +167,7 @@ export function AreasPage({ route }) {
                 ))}
               </div>
             ))}
+            <CountiesServed />
           </div>
         </section>
         <BookingSection title={<>Book your<br /><em>photo booth.</em></>}><p>Send your details and we’ll reply by email or text. No payment due now.</p></BookingSection>

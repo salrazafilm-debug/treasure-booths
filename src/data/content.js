@@ -16,7 +16,7 @@ export const HOME_FAQS = [
 ];
 export const EXTRA_FAQS = [
   ['How much does a photo booth rental cost?', priceLine],
-  ['Do you serve my city?', 'We serve Washington, DC, Maryland, and Virginia. See the cities we serve on our service areas page, or tell us your venue address in the booking form and we’ll confirm.'],
+  ['Do you serve my city?', 'We serve Washington, DC, Maryland and Virginia, including Fairfax, Montgomery, Prince George’s, Baltimore, Anne Arundel, Prince William, Loudoun, Howard, Frederick and Arlington counties, and many more places. Tell us your venue address in the booking form and we’ll confirm.'],
   ['Which events do you work?', 'Weddings, birthdays, graduations, holiday parties, baby showers, reunions, and corporate events. If you’re planning something else worth celebrating, send us the details.'],
   ['Can I get a custom backdrop color?', 'Yes. White is included. You can bring your own backdrop or ask us about a specific color in the booking form and we’ll let you know what’s possible.'],
 ];
@@ -140,8 +140,8 @@ export function cityFaqs(c) {
 
 export function hubIntro(code) {
   if (code === 'DC') return 'Treasure Booths brings photo booth rentals to events all over Washington, DC. From rowhouse parties to ballrooms and rooftops, our booth comes to you with a ring light, a white backdrop, unlimited sessions and your choice of instant sharing or printed strips.';
-  if (code === 'MD') return 'Treasure Booths serves events across Maryland, including Baltimore, Annapolis, Columbia, Silver Spring, Bethesda, Rockville, Bowie, Frederick and more. Find your city below, or book directly.';
-  if (code === 'VA') return 'Treasure Booths serves events across Northern Virginia, including Alexandria, Arlington and Reston. Find your city below, or book directly.';
+  if (code === 'MD') return 'Treasure Booths serves events across Maryland, including Montgomery, Prince George’s, Baltimore, Anne Arundel, Howard and Frederick counties, and many more places. Find your city below, or book directly.';
+  if (code === 'VA') return 'Treasure Booths serves events across Northern Virginia, including Fairfax, Prince William, Loudoun and Arlington counties, and many more places. Find your city below, or book directly.';
 }
 
 export function hubFaqs(code) {

@@ -50,11 +50,13 @@ test('prerendered pages carry SEO tags, structured data and working internal lin
   await page.getByRole('link', { name: 'Rockville, MD' }).first().click();
   await expect(page).toHaveURL(/photo-booth-rental-rockville-md\/$/);
   await page.goto('/service-areas/');
-  expect(await page.locator('.chips li').count()).toBeGreaterThan(70);
-  await expect(page.locator('.chips .chip-static', { hasText: 'Laurel' })).toBeVisible();
-  expect(await page.locator('a[href*="photo-booth-rental-laurel"]').count()).toBe(0);
+  expect(await page.locator('.chips a').count()).toBeGreaterThan(18);
+  await expect(page.locator('.chips .chip-static', { hasText: 'Fairfax County, VA' })).toBeVisible();
+  await expect(page.getByText('and many more!').first()).toBeVisible();
+  expect(await page.locator('.chips .chip-static').count()).toBe(10);
   expect(await page.locator('a[href="/photo-booth-rental-bowie-md/"]').count()).toBeGreaterThan(0);
   await page.goto('/');
-  expect(await page.locator('#areas .chips li').count()).toBeGreaterThan(70);
+  expect(await page.locator('#areas .chips a').count()).toBeGreaterThan(18);
+  await expect(page.locator('#areas').getByText('and many more!')).toBeVisible();
   expect(errors).toEqual([]);
 });

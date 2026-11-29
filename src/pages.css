@@ -84,3 +84,5 @@
 .also-serving h3{margin:0 0 10px;font-family:var(--display);font-size:18px;font-weight:700;color:var(--wine);text-align:center}
 .also-serving p{margin:0 0 8px;font-size:14px;line-height:1.75}
 .also-serving a{text-decoration:underline;text-underline-offset:3px}
+
+.chips .chip-more{display:inline-block;padding:9px 16px;border-radius:99px;background:var(--wine);color:var(--cream);font-size:14px;font-weight:600;line-height:1.3}
