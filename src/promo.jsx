@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Gift, Snowflake, X, PartyPopper, Mail, Camera } from 'lucide-react';
+import { ArrowRight, Check, Gift, Snowflake, X, PartyPopper, Mail, Camera, Heart } from 'lucide-react';
 import { PROMO, promoActiveAt, regularPrice, money } from './data/site.js';
 
 /* eslint-disable no-undef */
@@ -46,6 +46,7 @@ export function PromoPopup({ bookHref }) {
   const on = usePromo();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [thanks, setThanks] = useState(false);
   const left = useDaysLeft();
   const ctaRef = useRef(null);
   useEffect(() => {
@@ -61,6 +62,7 @@ export function PromoPopup({ bookHref }) {
     setClosing(true);
     setTimeout(() => { setOpen(false); setClosing(false); }, 320);
   };
+  const thankYou = () => { if (thanks) return; setThanks(true); setTimeout(close, 900); };
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => { if (e.key === 'Escape') close(); };
@@ -81,8 +83,10 @@ export function PromoPopup({ bookHref }) {
         <p className="promo-amount"><span>$</span>{PROMO.amount}<small>OFF</small></p>
         <p className="promo-lead">every booking. Our gift to you.</p>
         <p className="promo-ends"><Gift size={16} aria-hidden="true" /> Ends {PROMO.endsLong}{left ? <> · <b>{left} {left === 1 ? 'day' : 'days'} left</b></> : null}</p>
-        <a ref={ctaRef} className="promo-cta" href={bookHref} onClick={close}>Claim my ${PROMO.amount} off <ArrowRight size={18} /></a>
-        <button type="button" className="promo-later" onClick={close}>Maybe later</button>
+        <button type="button" ref={ctaRef} className={'promo-cta' + (thanks ? ' thanked' : '')} onClick={thankYou}>
+          <Heart size={18} aria-hidden="true" className="promo-heart" /> {thanks ? 'Happy holidays!' : 'Thank you!'}
+          {thanks && <span className="promo-burst" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--a': (i * 360 / 14) + 'deg', '--c': ['#f3d79c', '#ffffff', '#e2475a'][i % 3] }}>{i % 2 ? '✦' : '♥'}</i>)}</span>}
+        </button>
         <p className="promo-fine">The discount is already in our prices. Nothing to enter.</p>
       </div>
     </div>
@@ -149,4 +153,19 @@ export function BookingSuccess({ sent, d, total, pkgName, hoursText, screenImg, 
       </div>
     </div>
   );
+}
+
+// Thin gold line under the header that fills as the visitor scrolls.
+export function ScrollProgress() {
+  const ref = useRef(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => { raf = 0; const el = ref.current; if (!el) return; const max = document.documentElement.scrollHeight - window.innerHeight; el.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')'; };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  return <div className="scroll-progress" ref={ref} aria-hidden="true" />;
 }

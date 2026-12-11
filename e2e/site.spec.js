@@ -78,8 +78,10 @@ test('christmas sale: banner, welcome popup and crossed-out prices', async ({ br
   await expect(dialog).toBeVisible({ timeout: 5000 });
   await expect(dialog).toContainText('Welcome!');
   await expect(dialog).toContainText('December 31st');
-  await page.keyboard.press('Escape');
+  await expect(dialog.getByRole('button', { name: 'Thank you!' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Thank you!' }).click();
   await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0); // stays at the top of the homepage
   // regular price (+$125) crossed out next to the unchanged price
   const card = page.locator('#packages .price-card').first();
   await expect(card.locator('.starting-price .was')).toContainText('$520');
