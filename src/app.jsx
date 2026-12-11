@@ -4,6 +4,7 @@ import { ArrowUpRight, ArrowRight, Camera, CalendarDays, Check, ChevronLeft, Che
 import './style.css';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/figtree';
 import './fonts.css';
 import './refinements.css';
 import './immersive.css';
