@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+// The holiday welcome popup is tested on its own below; keep it out of the way elsewhere.
+test.beforeEach(async({page})=>{await page.addInitScript(()=>{try{sessionStorage.setItem('tb-xmas-popup-2026','1')}catch{}});});
 test('layout, pricing and the booking form on desktop and mobile',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://api.web3forms.com/submit',async route=>{const body=route.request().postDataJSON();expect(body.access_key).toBe('b0c8a8d8-454a-447a-b8b1-610ebb494a5a');expect(body.package).toContain('Forever Treasures');expect(body.hours).toBe('5+ hours');expect(body.total).toBe('$550');expect(body.event_date).toBe('2090-12-20');await route.fulfill({json:{success:true}});});
@@ -18,7 +20,7 @@ test('layout, pricing and the booking form on desktop and mobile',async({page})=
  await page.getByLabel('Event date').fill('2090-12-20');await page.getByLabel('Event location (address)').fill('Example Hall, 100 Main St, Washington DC 20001');
  await page.locator('.consent input').check();
  await page.getByRole('button',{name:/send form/i}).click();
- await expect(page.getByRole('heading',{name:'Your request is in.'})).toBeVisible();expect(errors).toEqual([]);
+ await expect(page.getByRole('heading',{name:/Your request is in\./})).toBeVisible();await expect(page.locator('.party-strip')).toContainText('Browser');expect(errors).toEqual([]);
 });
 test('legal pages and contact details',async({page})=>{
  await page.goto('/privacy/');await expect(page.getByRole('heading',{name:'Privacy notice'})).toBeVisible();
@@ -64,4 +66,30 @@ test('prerendered pages carry SEO tags, structured data and working internal lin
   expect(await page.locator('#areas .chips a').count()).toBeGreaterThan(19);
   await expect(page.locator('#areas').getByText('and many more!')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('christmas sale: banner, welcome popup and crossed-out prices', async ({ browser }) => {
+  const page = await browser.newPage();
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.locator('.promo-banner')).toContainText('CHRISTMAS SALE');
+  await expect(page.locator('.promo-banner')).toContainText('$125 OFF');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible({ timeout: 5000 });
+  await expect(dialog).toContainText('Welcome!');
+  await expect(dialog).toContainText('December 31st');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  // regular price (+$125) crossed out next to the unchanged price
+  const card = page.locator('#packages .price-card').first();
+  await expect(card.locator('.starting-price .was')).toContainText('$520');
+  await expect(card.locator('.starting-price strong')).toHaveText('$395');
+  await expect(card.locator('.sale-tag')).toContainText('Save $125');
+  await page.reload();
+  await page.waitForTimeout(2000);
+  await expect(page.getByRole('dialog')).toHaveCount(0); // only once per visit
+  await page.goto('/pricing/');
+  await expect(page.locator('.price-table tbody tr').first()).toContainText('$470');
+  expect(errors).toEqual([]);
+  await page.close();
 });

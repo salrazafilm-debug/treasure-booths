@@ -20,3 +20,15 @@ export const money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', 
 
 export const PRINTS_FEATURES = ['Unlimited photo sessions', 'Unlimited 2×6 printed photo strips', 'Personalized strip design', 'On-site attendant'];
 export const DIGITAL_FEATURES = ['Unlimited photo sessions', 'Digital downloads', 'Instant photo sharing'];
+
+// Holiday promotion. The prices above are already the sale prices; the "regular" price shown
+// crossed out is price + amount. It switches itself off at the end date (US Eastern).
+export const PROMO = {
+  name: 'Christmas Sale',
+  amount: 125,
+  endsLabel: 'Dec 31st',
+  endsLong: 'December 31st',
+  endsAt: Date.parse('2027-01-01T05:00:00Z'), // midnight Dec 31 → Jan 1, Eastern time
+};
+export const promoActiveAt = (time) => time < PROMO.endsAt;
+export const regularPrice = (n) => n + PROMO.amount;
