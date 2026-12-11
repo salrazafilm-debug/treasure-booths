@@ -145,3 +145,52 @@
 .hero-quick-links a:last-child{display:block}
 .hero-quick-links a:last-child .was{display:inline}
 .bk-sale{font-family:var(--sans);letter-spacing:0}
+
+/* ===== Little details, round 2 ===== */
+/* Popup "Thank you!" button: heart beat, then a burst of hearts and sparkles */
+.promo-cta{border:0;font:inherit;font-family:var(--display);font-weight:800;font-size:18px;cursor:pointer;overflow:visible}
+.promo-cta:after{border-radius:99px;overflow:hidden}
+.promo-heart{color:#c8414f;fill:#c8414f;animation:heartBeat 1.3s ease-in-out infinite}
+@keyframes heartBeat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.25)}28%{transform:scale(1.1)}}
+.promo-cta.thanked{background:linear-gradient(180deg,#ffe9ee,#f3b9c3);transform:scale(1.04)}
+.promo-burst{position:absolute;left:50%;top:50%;pointer-events:none}
+.promo-burst i{position:absolute;left:0;top:0;font-style:normal;font-size:18px;color:var(--c);text-shadow:0 0 8px #0004;animation:burst .85s cubic-bezier(.15,.8,.3,1) forwards}
+@keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) rotate(calc(-1 * var(--a))) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-120px) rotate(calc(-1 * var(--a))) scale(1.2)}}
+
+/* Gold reading-progress line under the sticky header */
+.scroll-progress{position:absolute;left:0;right:0;bottom:-2px;height:3px;background:linear-gradient(90deg,#b59053,#f3d79c,#c8414f);transform:scaleX(0);transform-origin:left;pointer-events:none;box-shadow:0 0 8px #e7c88a99}
+
+/* Prices give a little hop when they change */
+.price-pop{display:inline-block;animation:pricePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pricePop{from{transform:scale(.82) translateY(4px);opacity:.3}}
+
+/* Twinkling star under the hero headline */
+.immersive-hero .hero-divider{animation:twinkle 2.8s ease-in-out infinite}
+@keyframes twinkle{0%,100%{text-shadow:0 0 0 #f3d79c00}50%{text-shadow:0 0 14px #f3d79c,0 0 4px #fff}}
+
+/* Gold underline that draws in under italic headline words as sections appear */
+[data-reveal] h2 em{background-image:linear-gradient(90deg,#d9b26e,#f3d79c);background-repeat:no-repeat;background-position:0 92%;background-size:0 3px;transition:background-size 1.1s .35s cubic-bezier(.2,.8,.3,1)}
+[data-reveal].visible h2 em,html:not(.js) [data-reveal] h2 em{background-size:100% 3px}
+
+/* Nav links: gold underline grows on hover */
+.site-header nav>a:not(.nav-book){background-image:linear-gradient(#b59053,#b59053);background-repeat:no-repeat;background-position:0 100%;background-size:0 2px;transition:background-size .3s,color .2s;padding-bottom:3px}
+.site-header nav>a:not(.nav-book):hover{background-size:100% 2px}
+.nav-book{transition:transform .2s,box-shadow .2s}
+.nav-book:hover{transform:translateY(-2px);box-shadow:0 6px 16px #b5905340}
+.nav-book:hover svg{animation:nudge .5s ease}
+@keyframes nudge{50%{transform:translate(3px,-3px)}}
+
+/* FAQ answers slide in softly */
+.faq-items details[open] p{animation:faqIn .4s ease both}
+@keyframes faqIn{from{opacity:0;transform:translateY(-6px)}}
+.faq-items summary{transition:color .2s}
+.faq-items summary:hover{color:#b38842}
+
+@media(prefers-reduced-motion:reduce){
+  .promo-heart,.price-pop,.immersive-hero .hero-divider,.promo-burst{animation:none}
+  [data-reveal] h2 em{transition:none;background-size:100% 3px}
+}
+/* keep the button shine inside the pill now that the burst can overflow it */
+.promo-cta:after{transform:none;background:linear-gradient(105deg,transparent 40%,#ffffffb0 50%,transparent 60%) no-repeat;background-size:300% 100%;background-position:150% 0;animation:ctaShine 3s ease-in-out infinite}
+@keyframes ctaShine{0%,40%{background-position:150% 0}100%{background-position:-50% 0}}
+.promo-burst{z-index:3}

@@ -14,7 +14,7 @@ import './pages.css';
 import './design.css';
 import './promo.css';
 import { SITE, PRICING, PROMO, money, hourLabel, regularPrice, PRINTS_FEATURES, DIGITAL_FEATURES } from './data/site.js';
-import { usePromo, Was, PromoBanner, PromoPopup, HeroSnow, BookingSuccess } from './promo.jsx';
+import { usePromo, Was, PromoBanner, PromoPopup, HeroSnow, BookingSuccess, ScrollProgress } from './promo.jsx';
 import { HOME_FAQS, OCCASION_PAGES, occasionPath } from './data/content.js';
 import { STATES, STATE_ORDER, CITIES, DC, TOP_COUNTIES, citiesByState } from './data/locations.js';
 
@@ -122,7 +122,7 @@ function Booking({pricing,choice,setChoice,hours,setHours}){
         {backdrop==='custom'&&<label className="bk-plain">Tell us about it<input value={d.backdropNote} maxLength={200} onChange={e=>set('backdropNote',e.target.value)} placeholder="I’ll bring my own backdrop, or I’d love sage green…"/></label>}
       </fieldset>
       <label className="honeypot" aria-hidden="true">Leave this empty<input tabIndex="-1" autoComplete="off" value={d.botcheck} onChange={e=>set('botcheck',e.target.value)}/></label>
-      <div className="bk-total"><div><span>Your package total{promo&&<em className="bk-sale"> · Christmas sale, ${PROMO.amount} off</em>}</span><span className="bk-total-price"><Was value={total} on={promo}/><strong>{money(total)}</strong></span></div><small>{pkg.name} · {hourLabel(hours)} · {backdrop==='white'?'White backdrop':'Custom backdrop'}<br/>Travel or location fees, if any, are confirmed with you before you commit.</small></div>
+      <div className="bk-total"><div><span>Your package total{promo&&<em className="bk-sale"> · Christmas sale, ${PROMO.amount} off</em>}</span><span className="bk-total-price"><Was value={total} on={promo}/><strong key={choice+hours} className="price-pop">{money(total)}</strong></span></div><small>{pkg.name} · {hourLabel(hours)} · {backdrop==='white'?'White backdrop':'Custom backdrop'}<br/>Travel or location fees, if any, are confirmed with you before you commit.</small></div>
       <label className="consent"><input type="checkbox" required checked={d.consent} onChange={e=>set('consent',e.target.checked)}/><span>I agree to the <a href={asset('terms')} target="_blank" rel="noopener">booking terms</a> and <a href={asset('privacy')} target="_blank" rel="noopener">privacy notice</a>, and understand this is a request, not a confirmed reservation.</span></label>
       {error&&<p className="alert" role="alert">{error}</p>}
       <button type="submit" disabled={pending} className="bk-send"><Send size={20} aria-hidden="true"/> {pending?'Sending…':'Send form!'}</button>
@@ -140,7 +140,7 @@ function PriceCard({kind,pricing,hours,setHours,onBook}){
     <div className="price-top"><span className="package-type">{print?'A MEMORY YOU CAN HOLD':'CAPTURE. DOWNLOAD. SHARE.'}</span>{print?<Printer size={28} strokeWidth={1.2}/>:<Image size={28} strokeWidth={1.2}/>}</div>
     <h3>{p.name}</h3>
     <p>{print?'Digital moments. Tangible keepsakes.':'All the memories, straight to your phone.'}</p>
-    <div className="starting-price"><Was value={p.tiers[hours-2]} on={promo}/><strong>{money(p.tiers[hours-2])}</strong><span>/ {hourLabel(hours)}</span></div>
+    <div className="starting-price"><Was value={p.tiers[hours-2]} on={promo}/><strong key={hours} className="price-pop">{money(p.tiers[hours-2])}</strong><span>/ {hourLabel(hours)}</span></div>
     <button type="button" className="hours-toggle" aria-expanded={open} onClick={()=>setOpen(o=>!o)}><span>{hourLabel(hours)}</span><em>{open?'Close':'More hours'}</em><ChevronDown size={18} aria-hidden="true"/></button>
     {open&&<div className="hours-list" role="radiogroup" aria-label={p.name+' hours'}>{[2,3,4,5].map(h=><button type="button" role="radio" aria-checked={hours===h} className={hours===h?'on':''} key={h} onClick={()=>{setHours(h);setOpen(false);}}><span>{hourLabel(h)}</span><b><Was value={p.tiers[h-2]} on={promo}/>{money(p.tiers[h-2])}</b></button>)}</div>}
     <ul>{(print?['Unlimited photo sessions','Unlimited 2×6 printed photo strips','Personalized strip design','On-site attendant']:['Unlimited photo sessions','Digital downloads','Instant photo sharing']).map(f=><li key={f}><Check size={17}/>{f}</li>)}</ul>
@@ -158,7 +158,7 @@ function useReveal(){
 const NAV=[['Occasions','/#occasions'],['Pricing','/pricing/'],['Service areas','/service-areas/'],['About','/about/'],['FAQs','/faq/']];
 function SiteHeader({bookHref='/#book'}){
   const [menu,setMenu]=useState(false);
-  return <><PromoBanner bookHref={bookHref}/><header className="site-header"><div className="header-inner"><Brand/><nav className={menu?'open':''} aria-label="Main navigation">{NAV.map(([name,href])=><a key={name} href={href} onClick={()=>setMenu(false)}>{name}</a>)}<a className="nav-book" href={bookHref} onClick={()=>setMenu(false)}>Book now <ArrowUpRight size={16}/></a></nav><button className="menu-button" aria-expanded={menu} aria-label={menu?'Close menu':'Open menu'} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></header><PromoPopup bookHref={bookHref}/></>}
+  return <><PromoBanner bookHref={bookHref}/><header className="site-header"><div className="header-inner"><Brand/><nav className={menu?'open':''} aria-label="Main navigation">{NAV.map(([name,href])=><a key={name} href={href} onClick={()=>setMenu(false)}>{name}</a>)}<a className="nav-book" href={bookHref} onClick={()=>setMenu(false)}>Book now <ArrowUpRight size={16}/></a></nav><button className="menu-button" aria-expanded={menu} aria-label={menu?'Close menu':'Open menu'} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div><ScrollProgress/></header><PromoPopup bookHref={bookHref}/></>}
 const POPULAR=['baltimore-md','annapolis-md','silver-spring-md','bethesda-md','rockville-md','alexandria-va','arlington-va','tysons-va'].map(slug=>CITIES.find(c=>c.slug===slug)).filter(Boolean);
 function SiteFooter({bookHref='/#book'}){
   return <><footer className="wrap site-footer"><div className="footer-top"><p>{SITE.tagline}<br/>Serving Washington, DC, Maryland & Virginia.</p><a href={bookHref} className="text-link">Let’s celebrate <ArrowUpRight size={18}/></a></div>
