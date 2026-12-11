@@ -1,7 +1,8 @@
 import React from 'react';
 import { ArrowRight, ArrowUpRight, Check, Heart, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import { PageShell, BookingSection, FaqBlock, asset, PHONE, PHONE_TEL, Legal } from './app.jsx';
-import { SITE, PRICING, HOURS, hourLabel, money, PRINTS_FEATURES, DIGITAL_FEATURES } from './data/site.js';
+import { SITE, PRICING, PROMO, HOURS, hourLabel, money, PRINTS_FEATURES, DIGITAL_FEATURES } from './data/site.js';
+import { usePromo, Was } from './promo.jsx';
 import { STATES, STATE_ORDER, TOP_COUNTIES, DC, DC_NEIGHBORHOODS, citiesByState, countiesFor, nearbyCities, cityLabel, countyPhrase } from './data/locations.js';
 import { OCCASION_PAGES, occasionPath, cityIntro, hubIntro, ALL_FAQS, HOME_FAQS, EXTRA_FAQS } from './data/content.js';
 
@@ -46,6 +47,7 @@ function PageHero({ crumbs, h1, intro, cta = true }) {
 }
 
 function PackageCards({ heading = 'Photo booth packages', lead }) {
+  const promo = usePromo();
   return (
     <section className="packages compact wrap section">
       <div className="center-heading" data-reveal><h2>{heading}</h2>{lead && <p>{lead}</p>}</div>
@@ -53,11 +55,12 @@ function PackageCards({ heading = 'Photo booth packages', lead }) {
         {['prints', 'digital'].map((kind) => {
           const p = PRICING[kind]; const print = kind === 'prints';
           return (
-            <article key={kind} className={'price-card ' + (print ? 'price-dark' : '')}>
+            <article key={kind} className={'price-card ' + (print ? 'price-dark' : '') + (promo ? ' on-sale' : '')}>
+              {promo && <span className="sale-tag">Christmas sale · Save ${PROMO.amount}</span>}
               <div className="price-top"><span className="package-type">{print ? 'A MEMORY YOU CAN HOLD' : 'CAPTURE. DOWNLOAD. SHARE.'}</span></div>
               <h3>{p.name}</h3>
               <p>{print ? 'Digital moments. Tangible keepsakes.' : 'All the memories, straight to your phone.'}</p>
-              <div className="starting-price"><span className="from">Starting at</span><strong>{money(p.tiers[0])}</strong><span>/ {hourLabel(2)}</span></div>
+              <div className="starting-price"><span className="from">Starting at</span><Was value={p.tiers[0]} on={promo} /><strong>{money(p.tiers[0])}</strong><span>/ {hourLabel(2)}</span></div>
               <ul>{(print ? PRINTS_FEATURES : DIGITAL_FEATURES).map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul>
               <a className={'button ' + (print ? 'cream-button' : 'outline-button')} href="#book">Book {print ? 'prints' : 'digital'} <ArrowUpRight size={18} /></a>
             </article>
@@ -178,6 +181,7 @@ export function AreasPage({ route }) {
 
 export function PricingPage({ route }) {
   const P = PRICING.prints.tiers; const D = PRICING.digital.tiers;
+  const promo = usePromo();
   return (
     <PageShell hasBook>
       <main>
@@ -187,9 +191,9 @@ export function PricingPage({ route }) {
             <div className="center-heading" data-reveal><h2>Every package and hour</h2></div>
             <div className="table-wrap" data-reveal>
               <table className="price-table">
-                <caption>Photo booth rental prices by package and hours</caption>
+                <caption>Photo booth rental prices by package and hours{promo && <span className="table-sale"> · Christmas sale: ${PROMO.amount} off every booking through {PROMO.endsLong}</span>}</caption>
                 <thead><tr><th scope="col">Hours</th><th scope="col">Forever Treasures (prints)</th><th scope="col">Digital Treasures</th></tr></thead>
-                <tbody>{HOURS.map((h, i) => <tr key={h}><th scope="row">{hourLabel(h)}{h === 5 ? ' · unlimited' : ''}</th><td>{money(P[i])}</td><td>{money(D[i])}</td></tr>)}</tbody>
+                <tbody>{HOURS.map((h, i) => <tr key={h}><th scope="row">{hourLabel(h)}{h === 5 ? ' · unlimited' : ''}</th><td><Was value={P[i]} on={promo} />{money(P[i])}</td><td><Was value={D[i]} on={promo} />{money(D[i])}</td></tr>)}</tbody>
               </table>
             </div>
             <p className="areas-lead" data-reveal>5+ hours is one flat price with no cap: we stay as long as your event runs. Travel or location fees, if any, are confirmed with you before you commit.</p>

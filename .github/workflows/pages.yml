@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Rebuild just after midnight Eastern on Jan 1 so time-limited promos drop out of the prerendered pages.
+    - cron: '20 5 1 1 *'
 
 permissions:
   contents: read

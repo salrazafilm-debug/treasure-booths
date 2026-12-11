@@ -1,0 +1,147 @@
+/* ===== Christmas sale + celebration touches ===== */
+
+/* Crossed-out regular price */
+.was{font-family:var(--sans);font-weight:500;font-size:.62em;letter-spacing:0;opacity:.6;margin-right:.45em;text-decoration:none;position:relative;white-space:nowrap;display:inline-block}
+.was:after{content:'';position:absolute;left:-2px;right:-2px;top:52%;height:2px;background:#c8414f;transform:rotate(-8deg);border-radius:2px}
+.starting-price .was{font-size:22px;align-self:center;margin-right:10px}
+.price-dark .was:after,.bk .was:after{background:#f08f8f}
+.price-table .was{font-size:.85em}
+.hero-quick-links .was{font-size:.92em;margin-right:.3em}
+.ql-sale{color:#b3262f;font-weight:700}
+
+/* Top banner */
+.promo-banner{position:relative;z-index:41;display:flex;align-items:center;justify-content:center;gap:12px;padding:9px 16px;background:linear-gradient(90deg,#3d0d17,#6e1428 30%,#8a1c35 50%,#6e1428 70%,#3d0d17);color:#fbe9c4;font-size:14px;letter-spacing:.04em;text-align:center;overflow:hidden;line-height:1.3}
+.promo-banner:before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffe9b340 50%,transparent 65%);transform:translateX(-100%);animation:pbShine 4.5s ease-in-out infinite}
+.promo-banner strong{font-family:var(--display);font-weight:800;letter-spacing:.14em;color:#f3d79c}
+.promo-banner b{font-family:var(--display);font-weight:800;color:#fff;background:#c8414f;padding:2px 9px;border-radius:99px;margin-left:2px;letter-spacing:.05em;box-shadow:0 0 12px #ff8a8a66}
+.pb-dot{color:#dfc28b;margin:0 10px}
+.pb-left{color:#f3d79c;font-weight:600}
+.pb-flake{color:#f3d79c;flex-shrink:0;animation:pbSpin 6s linear infinite}
+.promo-banner:hover .pb-text{text-decoration:underline;text-underline-offset:3px}
+@keyframes pbShine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes pbSpin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.promo-banner{font-size:12px;gap:8px;padding:8px 10px}.pb-more,.pb-left{display:none}.pb-dot{margin:0 6px}.promo-banner strong{letter-spacing:.08em}}
+@media(max-width:380px){.pb-flake{display:none}.promo-banner{font-size:11px}}
+
+/* Sale tag on price cards */
+.price-card.on-sale{overflow:visible}
+.sale-tag{position:absolute;top:-15px;left:50%;transform:translateX(-50%);white-space:nowrap;background:linear-gradient(90deg,#b3262f,#d0464f);color:#fff;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.06em;padding:6px 16px;border-radius:99px;box-shadow:0 6px 16px #b3262f45,0 0 0 3px #fff7ea;z-index:2;animation:tagBob 3s ease-in-out infinite}
+@keyframes tagBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
+.pricing-grid{padding-top:12px}
+.table-sale{display:block;color:#b3262f;font-weight:700;margin-top:4px}
+
+/* Booking form */
+.bk-sale{font-style:normal;color:#f3a3a3;font-weight:700}
+.bk-total .bk-total-price{display:flex;align-items:baseline;color:inherit;font-size:inherit}
+.bk-total .bk-total-price .was{font-size:18px;color:#f0dcc0}
+.bk-select b .was,.bk-card b .was{font-size:.9em;color:#f0dcc0}
+
+/* Welcome popup */
+.promo-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:#2a0710a6;backdrop-filter:blur(4px);animation:ovIn .35s ease both}
+.promo-overlay.closing{animation:ovOut .3s ease both}
+.promo-overlay.closing .promo-card{animation:cardOut .3s ease both}
+.promo-card{position:relative;width:min(440px,100%);max-height:calc(100svh - 40px);overflow:hidden auto;text-align:center;color:#fbf1dc;padding:56px 32px 26px;border-radius:28px;background:radial-gradient(ellipse at 50% -10%,#a32a45 0,transparent 60%),radial-gradient(ellipse at 50% 120%,#2f0a13,transparent 60%),#5c1023;border:2px solid #d9b26e;box-shadow:0 0 0 6px #5c1023,0 0 0 7px #d9b26e88,0 30px 80px #1a030999;animation:cardIn .6s cubic-bezier(.2,1.4,.4,1) both}
+.promo-card:after{content:'';position:absolute;inset:10px;border:1px dashed #d9b26e55;border-radius:20px;pointer-events:none}
+.promo-ornament{position:absolute;top:0;left:50%;width:2px;height:30px;background:#d9b26e;transform-origin:top center;animation:swing 3s ease-in-out infinite}
+.promo-ornament i{position:absolute;bottom:-4px;left:50%;width:12px;height:8px;transform:translateX(-50%);background:#d9b26e;border-radius:2px}
+.promo-ornament span{position:absolute;top:32px;left:50%;width:30px;height:30px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7 0,#fff0 30%),radial-gradient(circle,#e2475a,#8d1426);box-shadow:0 4px 12px #0006}
+@keyframes swing{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
+.promo-snow i,.hero-snow i{position:absolute;top:-20px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.75;animation:snowFall var(--d) linear infinite;animation-delay:var(--delay);pointer-events:none}
+.promo-snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+@keyframes snowFall{0%{transform:translate3d(0,-10px,0)}50%{transform:translate3d(18px,50vh,0)}100%{transform:translate3d(-8px,110vh,0)}}
+.promo-close{position:absolute;top:16px;right:16px;z-index:2;display:flex;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;border:1px solid #d9b26e77;background:#ffffff10;color:#fbf1dc;transition:background .2s,transform .2s}
+.promo-close:hover{background:#ffffff22;transform:rotate(90deg)}
+.promo-card>p,.promo-card>h2,.promo-card>a,.promo-later{position:relative;z-index:1}
+.promo-eyebrow{font-size:11px;font-weight:700;letter-spacing:.22em;color:#e6c88f;margin-top:18px}
+.promo-card h2{font-size:58px;line-height:1;margin:8px 0 10px;letter-spacing:-.02em}
+.promo-card h2 em{font-family:Georgia,'Times New Roman',serif;font-style:italic;color:#fff;text-shadow:0 0 24px #ffd88a66}
+.promo-lead{font-size:17px;color:#f5e3c4;line-height:1.4}
+.promo-amount{display:flex;align-items:flex-start;justify-content:center;gap:4px;margin:6px 0 4px;font-family:'Figtree Variable',var(--display);font-weight:900;font-size:96px;line-height:.95;letter-spacing:-.04em;background:linear-gradient(100deg,#c99a4e 0%,#fff1c8 35%,#e0b465 55%,#fff1c8 75%,#c99a4e 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldShine 3.5s linear infinite;filter:drop-shadow(0 4px 14px #00000055)}
+.promo-amount span{font-size:.5em;margin-top:.12em}
+.promo-amount small{font-size:.32em;letter-spacing:.08em;align-self:flex-end;margin:0 0 .3em 6px}
+@keyframes goldShine{to{background-position:-220% 0}}
+.promo-ends{display:inline-flex;align-items:center;gap:8px;margin:18px 0 20px;padding:8px 16px;border-radius:99px;background:#ffffff12;border:1px solid #d9b26e66;font-size:14px;color:#f7e6c6}
+.promo-ends b{color:#fff}
+.promo-cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px 20px;border-radius:99px;background:linear-gradient(180deg,#fff4dc,#e9c98a);color:#540f20;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.03em;box-shadow:0 8px 24px #00000040,0 0 24px #ffd88a55;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.promo-cta:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffffb0 50%,transparent 70%);transform:translateX(-120%);animation:pbShine 3s ease-in-out infinite}
+.promo-cta:hover{transform:translateY(-2px) scale(1.02)}
+.promo-later{margin-top:10px;border:0;background:none;color:#e8d4b2;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px}
+.promo-fine{font-size:12px;color:#d9c3a0;opacity:.85;margin-top:4px}
+@keyframes ovIn{from{opacity:0}}
+@keyframes ovOut{to{opacity:0}}
+@keyframes cardIn{from{opacity:0;transform:translateY(40px) scale(.85) rotate(-2deg)}}
+@keyframes cardOut{to{opacity:0;transform:translateY(20px) scale(.94)}}
+@media(max-width:420px){.promo-card{padding:50px 22px 20px}.promo-card h2{font-size:48px}.promo-amount{font-size:80px}.promo-lead{font-size:15px}}
+
+/* Hero snowfall (gold-tinted so it shows on the white curtain) */
+.hero-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.hero-snow i{background:radial-gradient(circle,#e7c88a 0,#d4ad66 45%,#d4ad6600 70%);opacity:var(--o)}
+.immersive-hero .hero-copy,.immersive-hero .hero-quick-links{z-index:2}
+
+/* Livelier details across the site */
+.book-now{position:relative;overflow:hidden}
+.book-now:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-120%);animation:pbShine 3.8s ease-in-out infinite;pointer-events:none}
+.price-card{transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s}
+.price-card:hover{transform:translateY(-6px);box-shadow:0 22px 44px #5c1d2a22}
+.js [data-reveal]{filter:blur(6px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.3,1),filter .8s ease}
+.js [data-reveal].visible{filter:none}
+.why-points li{transition:transform .25s}
+.why-points li:hover{transform:translateY(-3px)}
+.why-points li:hover svg{animation:wiggle .5s ease}
+@keyframes wiggle{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+
+/* ===== "Request sent" celebration ===== */
+.booking-success.party{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:44px;align-items:center;text-align:left;max-width:900px;padding:48px 48px 40px;border:1px solid #d9b26e;border-radius:28px;background:radial-gradient(ellipse at 0 0,#fff3dc,transparent 60%),radial-gradient(ellipse at 100% 100%,#f6e4ea,transparent 55%),#fffaf1;box-shadow:0 26px 60px #5c1d2a1f;animation:partyIn .7s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes partyIn{from{opacity:0;transform:scale(.94) translateY(16px)}}
+.camera-flash{position:fixed;inset:0;background:#fff;z-index:300;pointer-events:none;animation:flash .8s ease-out both}
+@keyframes flash{0%{opacity:0}8%{opacity:.95}100%{opacity:0;visibility:hidden}}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.confetti i{position:absolute;top:-16px;left:var(--x);width:var(--w);height:calc(var(--w) * 1.6);background:var(--c);border-radius:2px;opacity:0;animation:confetti var(--d) cubic-bezier(.25,.6,.4,1) var(--delay) forwards}
+.confetti i:nth-child(3n){border-radius:50%;height:var(--w)}
+@keyframes confetti{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),640px,0) rotate(calc(var(--r) + 540deg))}}
+.party-strip-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+.party-printer{position:relative;z-index:2;width:100%;height:34px;border-radius:12px 12px 6px 6px;background:linear-gradient(180deg,#b0662c,#7c3f17);box-shadow:inset 0 2px 0 #ffffff40,0 6px 14px #3d0d1733}
+.party-slot{position:absolute;left:12%;right:12%;bottom:7px;height:6px;border-radius:4px;background:#2a1408}
+.party-light{position:absolute;right:12px;top:9px;width:8px;height:8px;border-radius:50%;background:#7bf08f;box-shadow:0 0 10px #7bf08f;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.party-strip{width:74%;margin-top:-8px;padding:10px 10px 6px;background:#fff;box-shadow:0 14px 28px #3d0d1726;border-radius:0 0 4px 4px;transform-origin:top center;animation:printOut 1.6s .35s cubic-bezier(.3,.7,.3,1) both,stripSway 5s 2s ease-in-out infinite}
+@keyframes printOut{from{clip-path:inset(0 0 100% 0);transform:translateY(-30px)}to{clip-path:inset(0 0 0 0);transform:translateY(0)}}
+@keyframes stripSway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.4deg)}}
+.party-frame{aspect-ratio:4/3;margin-bottom:8px;border-radius:2px;background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;color:#fff;text-shadow:0 1px 6px #0009;animation:develop 1.2s calc(1.1s + var(--i) * .35s) ease both}
+.party-frame span{font-family:Georgia,serif;font-style:italic;font-size:12px;opacity:.95}
+.party-frame strong{font-family:var(--display);font-weight:800;font-size:16px;line-height:1.15;overflow-wrap:anywhere}
+@keyframes develop{from{filter:brightness(2.2) saturate(0) blur(3px);opacity:.6}}
+.party-strip-foot{text-align:center;font-family:Georgia,serif;font-style:italic;font-size:12px;color:#7a4b2a;margin:2px 0 0}
+.party-copy .eyebrow{display:flex;align-items:center;gap:8px;color:#b3262f;margin-bottom:10px;font-size:13px}
+.party-copy h3{font-family:'Figtree Variable',var(--display);font-weight:900;font-size:44px;line-height:1.02;letter-spacing:-.02em;margin-bottom:14px}
+.party-copy h3 em{font-family:Georgia,serif;font-weight:400;font-style:italic;color:#b38842;letter-spacing:-.01em}
+.party-copy>p{font-size:16px;line-height:1.6;margin-bottom:16px}
+.party-summary{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 26px;padding:14px 18px;border-radius:16px;background:#fff;border:1px solid #ead9bd;margin-bottom:14px}
+.party-summary span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a7868}
+.party-summary strong{font-size:16px;font-family:var(--display);font-weight:800;white-space:nowrap}
+.party-summary .was{font-size:.85em}
+.party-promo{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:#fbe4e4;color:#9c1f2a;font-weight:700;font-size:14px;margin-bottom:16px;animation:pop .5s 1.4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.party-steps{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;font-weight:600}
+.party-steps li{display:flex;align-items:center;gap:8px;color:#8a7868}
+.party-steps li span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #d6bd94}
+.party-steps li.done{color:var(--wine)}
+.party-steps li.done span{background:#2f7d4f;border-color:#2f7d4f;color:#fff;animation:pop .5s .9s cubic-bezier(.2,1.6,.4,1) both}
+.booking-success.party .text-link{margin-top:6px}
+@media(max-width:760px){
+  .booking-success.party{grid-template-columns:1fr;gap:26px;padding:34px 22px 28px;text-align:center}
+  .party-strip-wrap{width:200px;margin:0 auto}
+  .party-copy .eyebrow{justify-content:center}
+  .party-copy h3{font-size:34px}
+  .party-summary{grid-template-columns:repeat(3,1fr);justify-content:stretch;gap:6px 10px;padding:12px}
+  .party-summary strong{font-size:14px;white-space:normal}
+  .party-steps{justify-content:center}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .hero-snow,.promo-snow,.confetti,.camera-flash{display:none}
+  .js [data-reveal]{filter:none}
+}
+.hero-quick-links a:last-child{display:block}
+.hero-quick-links a:last-child .was{display:inline}
+.bk-sale{font-family:var(--sans);letter-spacing:0}
