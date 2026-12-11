@@ -17,7 +17,6 @@
 .pb-dot{color:#dfc28b;margin:0 10px}
 .pb-left{color:#f3d79c;font-weight:600}
 .pb-flake{color:#f3d79c;flex-shrink:0;animation:pbSpin 6s linear infinite}
-.promo-banner:hover .pb-text{text-decoration:underline;text-underline-offset:3px}
 @keyframes pbShine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 @keyframes pbSpin{to{transform:rotate(360deg)}}
 @media(max-width:700px){.promo-banner{font-size:12px;gap:8px;padding:8px 10px}.pb-more,.pb-left{display:none}.pb-dot{margin:0 6px}.promo-banner strong{letter-spacing:.08em}}
@@ -168,13 +167,7 @@
 .immersive-hero .hero-divider{animation:twinkle 2.8s ease-in-out infinite}
 @keyframes twinkle{0%,100%{text-shadow:0 0 0 #f3d79c00}50%{text-shadow:0 0 14px #f3d79c,0 0 4px #fff}}
 
-/* Gold underline that draws in under italic headline words as sections appear */
-[data-reveal] h2 em{background-image:linear-gradient(90deg,#d9b26e,#f3d79c);background-repeat:no-repeat;background-position:0 92%;background-size:0 3px;transition:background-size 1.1s .35s cubic-bezier(.2,.8,.3,1)}
-[data-reveal].visible h2 em,html:not(.js) [data-reveal] h2 em{background-size:100% 3px}
-
-/* Nav links: gold underline grows on hover */
-.site-header nav>a:not(.nav-book){background-image:linear-gradient(#b59053,#b59053);background-repeat:no-repeat;background-position:0 100%;background-size:0 2px;transition:background-size .3s,color .2s;padding-bottom:3px}
-.site-header nav>a:not(.nav-book):hover{background-size:100% 2px}
+/* Nav: Book now nudges on hover (no underlines) */
 .nav-book{transition:transform .2s,box-shadow .2s}
 .nav-book:hover{transform:translateY(-2px);box-shadow:0 6px 16px #b5905340}
 .nav-book:hover svg{animation:nudge .5s ease}
@@ -188,9 +181,21 @@
 
 @media(prefers-reduced-motion:reduce){
   .promo-heart,.price-pop,.immersive-hero .hero-divider,.promo-burst{animation:none}
-  [data-reveal] h2 em{transition:none;background-size:100% 3px}
 }
 /* keep the button shine inside the pill now that the burst can overflow it */
 .promo-cta:after{transform:none;background:linear-gradient(105deg,transparent 40%,#ffffffb0 50%,transparent 60%) no-repeat;background-size:300% 100%;background-position:150% 0;animation:ctaShine 3s ease-in-out infinite}
 @keyframes ctaShine{0%,40%{background-position:150% 0}100%{background-position:-50% 0}}
 .promo-burst{z-index:3}
+
+/* Hand-drawn circle that draws itself around the good price */
+.circled{position:relative;display:inline-block;isolation:isolate}
+.circle-draw{position:absolute;left:-16px;right:-16px;top:-8px;bottom:-6px;width:calc(100% + 32px);height:calc(100% + 14px);overflow:visible;pointer-events:none;z-index:-1;color:#c8414f}
+.price-dark .circle-draw,.bk .circle-draw{color:#f3d79c}
+.circle-draw path{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 1px 0 #ffffff55)}
+.js [data-reveal].visible .circle-draw path,.js .bk .circle-draw path{animation:drawCircle 1.1s .55s cubic-bezier(.5,.1,.3,1) forwards}
+html:not(.js) .circle-draw path{stroke-dashoffset:0}
+@keyframes drawCircle{to{stroke-dashoffset:0}}
+.starting-price .circled{margin-right:12px}
+.bk-total .circled{margin-left:6px}
+@media(prefers-reduced-motion:reduce){.circle-draw path{animation:none!important;stroke-dashoffset:0}}
+.starting-price>.circled{opacity:1;font-size:inherit}
