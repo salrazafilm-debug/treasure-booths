@@ -69,6 +69,7 @@
   .site-header .nav-book svg{width:18px;height:18px}
 
   .immersive-hero{height:calc(100svh - 102px);min-height:680px;padding-top:36px;padding-bottom:104px}
+  .immersive-hero .hero-arch img{object-position:left top}
   .immersive-hero .hero-copy{width:50%;margin-left:42%;padding:0}
   .immersive-hero .eyebrow{font-size:13px}
   .immersive-hero h1{font-size:clamp(52px,min(6.2vw,9.6vh),110px);letter-spacing:-.025em;line-height:.92;white-space:nowrap}
@@ -86,6 +87,11 @@
 @media(max-width:900px){
   #occasions .section-heading{display:block;text-align:center}
   #occasions .section-heading .text-link{display:none}
+}
+
+/* tablet: nudge the wide hero image left so the booth clears the text */
+@media(min-width:561px) and (max-width:900px){
+  .immersive-hero .hero-arch img{object-position:-70px top}
 }
 
 /* ---------- Phone ---------- */
