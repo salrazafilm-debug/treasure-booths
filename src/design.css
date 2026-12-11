@@ -1,0 +1,112 @@
+/* =========================================================================
+   Design pass, following the reference layouts:
+   bigger booth + headline, centred hero copy, stacked mobile info bar,
+   uppercase section headings, rounded event cards, and a readable type floor.
+   Loaded last so it wins over the older rules.
+   ========================================================================= */
+
+/* ---------- Readable type floor (nothing important under 12–14px) ---------- */
+.eyebrow{font-size:12px;letter-spacing:.2em}
+.button,.text-link{font-size:15px}
+.section-heading>p,.center-heading>p,.center-heading>p:last-child{font-size:16px;line-height:1.7}
+.price-card>p{font-size:15px;opacity:.85}
+.price-card li,.compact .price-card li{font-size:14px}
+.package-type{font-size:11px;letter-spacing:.18em}
+.starting-price>span{font-size:13px}
+.pricing-foot,.compact .pricing-foot{font-size:14px}
+.steps p{font-size:15px;line-height:1.75;max-width:330px}
+.features p{font-size:15px;line-height:1.75}
+.faq-items summary{font-size:16px}
+.faq-items details p{font-size:15px;line-height:1.8}
+.faq-layout>div>p:not(.eyebrow){font-size:15px}
+.why-points p{font-size:14px}
+.why-photo figcaption span{font-size:11px}
+.footer-top>p{font-size:15px;line-height:1.7}
+.footer-bottom{font-size:13px}
+.footer-contact,.footer-cols a{font-size:15px}
+.bk-live{font-size:12px}
+.bk-photo-note{font-size:11px}
+.bk-group legend small,.bk-plain,.bk-total span,.bk-total small,.bk .consent,.bk .form-footnote{font-size:13px}
+.bk-card span{font-size:12px}
+.bk-card b{font-size:13px}
+.hours-toggle{font-size:14px}
+.hours-toggle em{font-size:13px}
+.hours-list button span,.hours-list button b{font-size:14px}
+.mobile-book{font-size:15px}
+.crumbs ol{font-size:14px}
+.site-header nav{font-size:15px}
+
+/* labels that older, more specific rules had shrunk to 6px */
+#occasions .section-heading .eyebrow,#packages .center-heading .eyebrow,#packages .center-heading>p:last-child{font-size:12px}
+#packages .center-heading>p:last-child{font-size:15px}
+
+/* ---------- Uppercase section headings with an italic serif second line ---------- */
+.section-heading h2,.center-heading h2,.why-copy h2,.faq-layout h2,.how-section h2{text-transform:uppercase;font-weight:800;letter-spacing:-.01em}
+.section-heading h2 em,.center-heading h2 em,.why-copy h2 em,.faq-layout h2 em,.how-section h2 em{text-transform:none;font-weight:400;font-size:1.06em;letter-spacing:0}
+
+/* the small "Booth visualization" caption is no longer shown */
+.immersive-hero .visualization-label{display:none}
+
+/* ---------- Event cards: rounded rectangles, larger labels ---------- */
+#occasions .event-image{border-radius:26px}
+#occasions .event-title{font-size:14px;font-weight:700}
+#occasions .event-card h3{font-size:20px}
+#occasions .event-card>p{font-size:14px;line-height:1.7}
+
+/* ---------- Desktop ---------- */
+@media(min-width:901px){
+  .site-header .header-inner{max-width:1560px;padding:12px 5vw}
+  .brand-mark-img{height:76px}
+  .brand-wordmark{height:60px}
+  .site-header nav{gap:34px;font-size:16px}
+  .site-header .nav-book{padding:14px 24px;border-radius:12px;font-size:16px;font-weight:600}
+  .site-header .nav-book svg{width:18px;height:18px}
+
+  .immersive-hero{height:calc(100svh - 102px);min-height:680px;padding-bottom:96px}
+  .immersive-hero .hero-copy{width:50%;margin-left:42%}
+  .immersive-hero .eyebrow{font-size:13px}
+  .immersive-hero h1{font-size:clamp(56px,min(6.7vw,11.2vh),118px);letter-spacing:-.025em;line-height:.92;white-space:nowrap}
+  .immersive-hero h1 span:not(.sr-only){font-size:1.08em}
+  .immersive-hero .hero-location{font-size:clamp(26px,2.7vw,46px)}
+  .immersive-hero .hero-description{font-size:clamp(24px,2.4vw,40px)}
+  .immersive-hero .book-now{font-size:clamp(24px,2vw,34px);padding:clamp(22px,2vw,32px) 0;min-width:clamp(360px,29vw,500px)}
+  .immersive-hero .hero-actions .text-link{font-size:clamp(17px,1.4vw,22px)}
+  .immersive-hero .hero-quick-links{font-size:16px}
+  #occasions .section-heading h2{font-size:clamp(38px,3.6vw,56px)}
+}
+
+/* ---------- Tablet and phone ---------- */
+@media(max-width:900px){
+  #occasions .section-heading{display:block;text-align:center}
+  #occasions .section-heading .text-link{display:none}
+}
+
+/* ---------- Phone ---------- */
+@media(max-width:560px){
+  .site-header .header-inner{padding:10px 16px}
+  .brand-mark-img{height:56px}
+  .brand-wordmark{height:46px}
+
+  .immersive-hero{height:500px;padding:12px 10px 104px}
+  .immersive-hero .hero-copy{width:58%;margin-left:39%;padding:0}
+  .immersive-hero .eyebrow{font-size:10.5px;letter-spacing:.2em;margin-bottom:10px}
+  .immersive-hero h1{font-size:35px;letter-spacing:-.02em;line-height:.95;white-space:nowrap}
+  .immersive-hero .hero-divider{margin:12px 0;font-size:16px}
+  .immersive-hero .hero-location{font-size:13.5px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;margin-bottom:12px}
+  .immersive-hero .hero-description{font-size:21px;line-height:1.3;margin-bottom:18px}
+  .immersive-hero .book-now{width:100%;font-size:17px;letter-spacing:.06em;padding:16px 0}
+  .immersive-hero .book-now svg{display:none}
+  .immersive-hero .hero-actions .text-link{display:none}
+
+  .immersive-hero .hero-quick-links{flex-direction:column;align-items:center;gap:4px;padding:20px 16px 22px;text-align:center}
+  .immersive-hero .hero-quick-links a:first-child{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:21px;color:var(--wine)}
+  .immersive-hero .hero-quick-links a:first-child svg{display:none}
+  .immersive-hero .hero-quick-links a:last-child{font-size:15px}
+
+  #occasions{padding-block:34px 30px}
+  #occasions .section-heading h2{font-size:26px;line-height:1.15}
+  #occasions .section-heading .eyebrow{justify-content:center;font-size:11px}
+  #occasions .event-image{border-radius:20px}
+  #occasions .event-title{justify-content:center;font-size:14px}
+  #occasions .event-title svg{display:none}
+}
