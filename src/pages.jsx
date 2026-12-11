@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowRight, ArrowUpRight, Check, Heart, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import { PageShell, BookingSection, FaqBlock, asset, PHONE, PHONE_TEL, Legal } from './app.jsx';
 import { SITE, PRICING, PROMO, HOURS, hourLabel, money, PRINTS_FEATURES, DIGITAL_FEATURES } from './data/site.js';
-import { usePromo, Was } from './promo.jsx';
+import { usePromo, Was, Circled } from './promo.jsx';
 import { STATES, STATE_ORDER, TOP_COUNTIES, DC, DC_NEIGHBORHOODS, citiesByState, countiesFor, nearbyCities, cityLabel, countyPhrase } from './data/locations.js';
 import { OCCASION_PAGES, occasionPath, cityIntro, hubIntro, ALL_FAQS, HOME_FAQS, EXTRA_FAQS } from './data/content.js';
 
@@ -60,7 +60,7 @@ function PackageCards({ heading = 'Photo booth packages', lead }) {
               <div className="price-top"><span className="package-type">{print ? 'A MEMORY YOU CAN HOLD' : 'CAPTURE. DOWNLOAD. SHARE.'}</span></div>
               <h3>{p.name}</h3>
               <p>{print ? 'Digital moments. Tangible keepsakes.' : 'All the memories, straight to your phone.'}</p>
-              <div className="starting-price"><span className="from">Starting at</span><Was value={p.tiers[0]} on={promo} /><strong>{money(p.tiers[0])}</strong><span>/ {hourLabel(2)}</span></div>
+              <div className="starting-price"><span className="from">Starting at</span><Was value={p.tiers[0]} on={promo} /><Circled><strong>{money(p.tiers[0])}</strong></Circled><span>/ {hourLabel(2)}</span></div>
               <ul>{(print ? PRINTS_FEATURES : DIGITAL_FEATURES).map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul>
               <a className={'button ' + (print ? 'cream-button' : 'outline-button')} href="#book">Book {print ? 'prints' : 'digital'} <ArrowUpRight size={18} /></a>
             </article>
