@@ -10,6 +10,7 @@ import './immersive.css';
 import './booking.css';
 import './refresh.css';
 import './pages.css';
+import './design.css';
 import { SITE, PRICING, money, hourLabel, PRINTS_FEATURES, DIGITAL_FEATURES } from './data/site.js';
 import { HOME_FAQS, OCCASION_PAGES, occasionPath } from './data/content.js';
 import { STATES, STATE_ORDER, CITIES, DC, TOP_COUNTIES, citiesByState } from './data/locations.js';
