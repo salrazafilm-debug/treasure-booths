@@ -13,7 +13,7 @@ const template = readFileSync(resolve(dist, 'index.html'), 'utf8');
 if (!template.includes('<!--seo-head-->') || !template.includes('<div id="root"></div>')) {
   throw new Error('index.html template is missing the <!--seo-head--> marker or the empty #root element.');
 }
-const fonts = readdirSync(resolve(dist, 'assets')).filter((f) => /^(dm-sans|manrope)-latin-wght-normal-.*\.woff2$/.test(f));
+const fonts = readdirSync(resolve(dist, 'assets')).filter((f) => /^(dm-sans|manrope|figtree)-latin-wght-normal-.*\.woff2$/.test(f));
 
 function write(file, contents) {
   mkdirSync(dirname(file), { recursive: true });
