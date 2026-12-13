@@ -46,3 +46,5 @@ Phone 240-601-9451 · Instagram @treasurebooths
 ## Images
 
 `public/booth-full.webp` is the booth image used in the hero and booking preview; `public/treasure-booths-logo.webp` is the gold wordmark used as the signature at the bottom. Occasion photos in `public/events/` are inspiration images, not from past Treasure Booths events. The wordmark and icon are provisional.
+
+Travel cost is not part of the listed prices: it is added to the package total based on the event location and confirmed with the customer before booking. The booking email shows the total as "$X + travel".
