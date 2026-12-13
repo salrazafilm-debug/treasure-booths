@@ -1,0 +1,104 @@
+/* ===== Package cards: photo-booth illustrations + clearer copy ===== */
+.card-head{display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:start;margin-bottom:6px}
+.card-head-text{min-width:0}
+.card-head .package-type{display:block;margin-bottom:10px;color:var(--gold)}
+.card-head h3{margin:0 0 10px}
+.pkg-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-family:var(--display)}
+.pkg-chip:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.pkg-chip.prints{background:#fbefd6;color:#7a1830}
+.pkg-chip.prints:before{background:#c8414f}
+.pkg-chip.digital{background:#f4e6e9;color:var(--wine)}
+.pkg-desc{font-size:15px!important;line-height:1.5;margin-top:12px!important;opacity:.9!important;color:inherit}
+.price-card .card-head p{margin:0}
+
+/* the illustration box */
+.card-art{position:relative;width:128px;height:150px;flex-shrink:0}
+.art-strip{position:absolute;top:4px;width:50px;height:134px;filter:drop-shadow(0 8px 12px #1a030966);transform-origin:50% 0;transition:transform .5s cubic-bezier(.2,1.2,.4,1)}
+.art-strip.s1{left:14px;transform:rotate(-11deg);animation:stripSwayA 4.5s ease-in-out infinite}
+.art-strip.s2{left:62px;top:10px;transform:rotate(9deg);animation:stripSwayB 4.5s ease-in-out infinite}
+@keyframes stripSwayA{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(-7deg)}}
+@keyframes stripSwayB{0%,100%{transform:rotate(9deg)}50%{transform:rotate(13deg)}}
+.price-card:hover .art-strip.s1{animation:none;transform:rotate(-18deg) translateX(-6px)}
+.price-card:hover .art-strip.s2{animation:none;transform:rotate(16deg) translateX(6px)}
+.strip-paper{fill:#fbf1dc}
+.strip-frame{fill:#5c1023;stroke:#fff6e6;stroke-width:1.6}
+.strip-heart{fill:none;stroke:#fff6e6;stroke-width:2.2;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;animation:stripHeart 2.4s ease-in-out infinite;animation-delay:calc(var(--i) * .3s)}
+@keyframes stripHeart{0%,60%,100%{transform:scale(1);fill:#fff6e600}20%{transform:scale(1.22);fill:#fff6e6}}
+.art-lines{position:absolute;top:58px;display:flex;flex-direction:column;gap:9px}
+.art-lines i{display:block;width:12px;height:2.5px;border-radius:2px;background:#f3d79c}
+.art-lines.left{left:-6px}.art-lines.left i:nth-child(1){transform:rotate(-25deg)}.art-lines.left i:nth-child(3){transform:rotate(25deg)}
+.art-lines.right{right:-8px}.art-lines.right i:nth-child(1){transform:rotate(25deg)}.art-lines.right i:nth-child(3){transform:rotate(-25deg)}
+.art-lines i{animation:burstLine 2.4s ease-in-out infinite}
+@keyframes burstLine{0%,100%{opacity:.35}30%{opacity:1}}
+.art-spark{position:absolute;fill:#f3d79c;animation:sparkTwinkle 2.6s ease-in-out infinite}
+.art-spark.k1{width:20px;right:-4px;top:-6px}
+.art-spark.k2{width:13px;right:14px;top:18px;animation-delay:.8s}
+.art-spark.k3{width:15px;left:-4px;bottom:4px;animation-delay:1.5s}
+@keyframes sparkTwinkle{0%,100%{transform:scale(.7) rotate(0);opacity:.55}50%{transform:scale(1.15) rotate(20deg);opacity:1}}
+
+/* digital: phone with a heart photo and floating hearts */
+.art-phone{position:absolute;left:28px;top:8px;width:72px;height:128px;transform:rotate(7deg);filter:drop-shadow(0 10px 14px #5c1d2a33);transition:transform .5s cubic-bezier(.2,1.2,.4,1);animation:phoneBob 4s ease-in-out infinite}
+@keyframes phoneBob{0%,100%{transform:rotate(7deg) translateY(0)}50%{transform:rotate(4deg) translateY(-4px)}}
+.price-card:hover .art-phone{animation:none;transform:rotate(-3deg) scale(1.06)}
+.phone-body{fill:var(--wine)}
+.phone-screen{fill:#fff8ee}
+.phone-photo{fill:#5c1023}
+.phone-heart{fill:#fff6e6;transform-box:fill-box;transform-origin:center;animation:stripHeart 2.4s ease-in-out infinite}
+.phone-line{fill:#e3cdb0}
+.phone-btn{fill:#c8414f}
+.phone-notch{fill:#3d0d17}
+.digital-art .art-spark{fill:#c9a259}
+.float-hearts{position:absolute;left:58px;top:40px}
+.float-hearts i{position:absolute;font-style:normal;color:#c8414f;font-size:16px;opacity:0;animation:floatUp 3.2s ease-out infinite}
+.float-hearts i:nth-child(2){left:22px;font-size:12px;animation-delay:1.05s;color:#d9a85c}
+.float-hearts i:nth-child(3){left:-14px;font-size:13px;animation-delay:2.1s}
+@keyframes floatUp{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-62px) scale(1.1) rotate(12deg)}}
+
+@media(max-width:560px){
+  .card-art{width:100px;height:122px}
+  .art-strip{width:40px;height:108px}
+  .art-strip.s1{left:10px}.art-strip.s2{left:50px}
+  .art-lines{top:46px;gap:7px}.art-lines i{width:9px}
+  .art-phone{left:22px;width:58px;height:104px}
+  .float-hearts{left:46px;top:30px}
+  .card-head h3{font-size:25px}
+  .pkg-chip{font-size:11px;padding:4px 10px}
+  .pkg-desc{font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .art-strip,.strip-heart,.art-lines i,.art-spark,.art-phone,.phone-heart,.float-hearts i{animation:none!important}
+}
+/* lay the header out on a grid so the label + description can run full width on phones */
+.card-head{grid-template-areas:"eyebrow art" "title art" "chip art" "desc art";row-gap:0}
+.card-head-text{display:contents}
+.card-head .package-type{grid-area:eyebrow}
+.card-head h3{grid-area:title}
+.card-head .pkg-chip{grid-area:chip;justify-self:start}
+.card-head .pkg-desc{grid-area:desc}
+.card-head .card-art{grid-area:art}
+.pkg-chip{white-space:nowrap}
+@media(max-width:560px){
+  .card-head{grid-template-areas:"eyebrow art" "title art" "chip chip" "desc desc"}
+  .card-head .pkg-chip{margin-top:2px}
+}
+.starting-price{flex-wrap:wrap;row-gap:0}
+.starting-price .from{flex-basis:100%;margin-bottom:-2px}
+.starting-price>span:last-child{white-space:nowrap}
+
+/* ===== round 3: cleaner circle, no dots, glowing book buttons ===== */
+.pkg-chip:before{display:none}
+.circle-draw{left:-20px;right:-20px;top:-12px;bottom:-10px;width:calc(100% + 40px);height:calc(100% + 22px)}
+.starting-price .circled{margin:0 26px 0 22px}
+.starting-price .was{margin-right:0}
+.price-card{border-width:1.5px}
+.price-dark{box-shadow:0 18px 40px #3d0d1733,0 0 0 1px #e9cf9d55,inset 0 0 60px #c8414f22}
+.price-dark:before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 85% 12%,#f3d79c22,transparent 45%)}
+.price-card li svg{filter:drop-shadow(0 0 4px #e7c88a88)}
+.card-book{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;width:100%;margin-top:auto;padding:20px 24px;border-radius:99px;font-family:'Figtree Variable',var(--display);font-weight:900;font-size:22px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:transform .2s;animation:cardGlow 2.4s ease-in-out infinite}
+.card-book:hover{transform:translateY(-3px) scale(1.03)}
+.card-book:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffffa0 50%,transparent 60%) no-repeat;background-size:300% 100%;background-position:150% 0;animation:ctaShine 3.2s ease-in-out infinite;pointer-events:none}
+.card-book.light{background:linear-gradient(180deg,#fff6e2,#ecc988);color:#540f20;border:2px solid #fff3d6;--g:#f3c97a}
+.card-book.dark{background:linear-gradient(180deg,#8f1d38,#560f21);color:#fff7e6;border:2px solid #f6e2b5;text-shadow:0 0 12px #ffe7b3a0;--g:#e9a2ae}
+@keyframes cardGlow{0%,100%{box-shadow:0 0 0 3px #f3dcae33,0 0 18px var(--g),0 10px 22px #3d0d1740}50%{box-shadow:0 0 0 5px #f3dcae55,0 0 36px var(--g),0 10px 22px #3d0d1740}}
+@media(max-width:560px){.card-book{font-size:19px;padding:17px 20px}.starting-price .circled{margin:0 22px 0 18px}}
+@media(prefers-reduced-motion:reduce){.card-book,.card-book:after{animation:none}}

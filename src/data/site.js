@@ -18,8 +18,8 @@ export const HOURS = [2, 3, 4, 5];
 export const hourLabel = (h) => (h === 5 ? '5+ hours' : h + ' hours');
 export const money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 
-export const PRINTS_FEATURES = ['Unlimited photo sessions', 'Unlimited 2×6 printed photo strips', 'Personalized strip design', 'On-site attendant'];
-export const DIGITAL_FEATURES = ['Unlimited photo sessions', 'Digital downloads', 'Instant photo sharing'];
+export const PRINTS_FEATURES = ['Unlimited 2×6 photo strip prints', 'Digital copies included', 'Unlimited photo sessions', 'Personalized strip design', 'On-site attendant'];
+export const DIGITAL_FEATURES = ['Unlimited photo sessions', 'Digital downloads', 'Instant photo sharing', 'On-site attendant'];
 
 // Holiday promotion. The prices above are already the sale prices; the "regular" price shown
 // crossed out is price + amount. It switches itself off at the end date (US Eastern).
@@ -32,3 +32,9 @@ export const PROMO = {
 };
 export const promoActiveAt = (time) => time < PROMO.endsAt;
 export const regularPrice = (n) => n + PROMO.amount;
+
+// Wording for the two package cards.
+export const PACKAGE_COPY = {
+  prints: { eyebrow: 'A MEMORY YOU CAN HOLD', chip: 'Prints + digital included', desc: 'Unlimited photo prints for everyone to treasure the memory forever.' },
+  digital: { eyebrow: 'CAPTURE. DOWNLOAD. SHARE.', chip: 'Digital only · no prints', desc: 'Every photo sent straight to your phone to download and share.' },
+};

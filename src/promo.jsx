@@ -175,7 +175,7 @@ export function Circled({ children }) {
   return (
     <span className="circled">
       {children}
-      <svg className="circle-draw" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M26 50 C8 30 52 8 112 8 C170 8 198 28 188 50 C178 72 112 76 62 70 C24 65 4 50 14 33 C20 22 38 14 58 10" /></svg>
+      <svg className="circle-draw" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M100 6 C160 5 195 22 194 42 C193 64 150 76 98 75 C46 74 6 62 6 41 C6 20 44 7 104 8" /></svg>
     </span>
   );
 }

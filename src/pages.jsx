@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Check, Heart, Mail, ShieldCheck, Sparkles } f
 import { PageShell, BookingSection, FaqBlock, asset, PHONE, PHONE_TEL, Legal } from './app.jsx';
 import { SITE, PRICING, PROMO, HOURS, hourLabel, money, PRINTS_FEATURES, DIGITAL_FEATURES } from './data/site.js';
 import { usePromo, Was, Circled } from './promo.jsx';
+import { CardHead } from './cardart.jsx';
 import { STATES, STATE_ORDER, TOP_COUNTIES, DC, DC_NEIGHBORHOODS, citiesByState, countiesFor, nearbyCities, cityLabel, countyPhrase } from './data/locations.js';
 import { OCCASION_PAGES, occasionPath, cityIntro, hubIntro, ALL_FAQS, HOME_FAQS, EXTRA_FAQS } from './data/content.js';
 
@@ -57,12 +58,10 @@ function PackageCards({ heading = 'Photo booth packages', lead }) {
           return (
             <article key={kind} className={'price-card ' + (print ? 'price-dark' : '') + (promo ? ' on-sale' : '')}>
               {promo && <span className="sale-tag">Christmas sale · Save ${PROMO.amount}</span>}
-              <div className="price-top"><span className="package-type">{print ? 'A MEMORY YOU CAN HOLD' : 'CAPTURE. DOWNLOAD. SHARE.'}</span></div>
-              <h3>{p.name}</h3>
-              <p>{print ? 'Digital moments. Tangible keepsakes.' : 'All the memories, straight to your phone.'}</p>
-              <div className="starting-price"><span className="from">Starting at</span><Was value={p.tiers[0]} on={promo} /><Circled><strong>{money(p.tiers[0])}</strong></Circled><span>/ {hourLabel(2)}</span></div>
+              <CardHead kind={kind} name={p.name} />
+              <div className="starting-price"><span className="from">Starting at</span><Was value={p.tiers[1]} on={promo} /><Circled><strong>{money(p.tiers[1])}</strong></Circled><span>/ {hourLabel(3)}</span></div>
               <ul>{(print ? PRINTS_FEATURES : DIGITAL_FEATURES).map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul>
-              <a className={'button ' + (print ? 'cream-button' : 'outline-button')} href="#book">Book {print ? 'prints' : 'digital'} <ArrowUpRight size={18} /></a>
+              <a className={'card-book ' + (print ? 'light' : 'dark')} href="#book">Book {print ? 'prints' : 'digital'}</a>
             </article>
           );
         })}
@@ -201,7 +200,7 @@ export function PricingPage({ route }) {
         </section>
         <section className="page-section section">
           <div className="wrap two-col">
-            <div data-reveal><h2>Forever Treasures</h2><p>Digital moments and tangible keepsakes.</p><ul className="check-list">{PRINTS_FEATURES.map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul></div>
+            <div data-reveal><h2>Forever Treasures</h2><p>Unlimited photo prints for everyone to treasure the memory forever, with digital copies included.</p><ul className="check-list">{PRINTS_FEATURES.map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul></div>
             <div data-reveal><h2>Digital Treasures</h2><p>All the memories, straight to your phone.</p><ul className="check-list">{DIGITAL_FEATURES.map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul></div>
           </div>
         </section>
