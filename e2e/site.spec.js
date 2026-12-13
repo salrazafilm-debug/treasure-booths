@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{await page.addInitScript(()=>{try{sessionStorage.setItem('tb-xmas-popup-2026','1')}catch{}});});
 test('layout, pricing and the booking form on desktop and mobile',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.route('https://api.web3forms.com/submit',async route=>{const body=route.request().postDataJSON();expect(body.access_key).toBe('b0c8a8d8-454a-447a-b8b1-610ebb494a5a');expect(body.package).toContain('Forever Treasures');expect(body.hours).toBe('5+ hours');expect(body.total).toBe('$625');expect(body.event_date).toBe('2090-12-20');await route.fulfill({json:{success:true}});});
+ await page.route('https://api.web3forms.com/submit',async route=>{const body=route.request().postDataJSON();expect(body.access_key).toBe('b0c8a8d8-454a-447a-b8b1-610ebb494a5a');expect(body.package).toContain('Forever Treasures');expect(body.hours).toBe('5+ hours');expect(body.total).toBe('$625 + travel');expect(body.event_date).toBe('2090-12-20');await route.fulfill({json:{success:true}});});
  await page.goto('/');await expect(page.getByRole('heading',{level:1})).toContainText('Photo Booth');
  for(const vp of [{width:1440,height:1000},{width:390,height:844}]){await page.setViewportSize(vp);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();}
  await expect(page.locator('#why')).toContainText('Bruce & Elena');

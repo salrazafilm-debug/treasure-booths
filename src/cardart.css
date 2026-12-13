@@ -102,3 +102,6 @@
 @keyframes cardGlow{0%,100%{box-shadow:0 0 0 3px #f3dcae33,0 0 18px var(--g),0 10px 22px #3d0d1740}50%{box-shadow:0 0 0 5px #f3dcae55,0 0 36px var(--g),0 10px 22px #3d0d1740}}
 @media(max-width:560px){.card-book{font-size:19px;padding:17px 20px}.starting-price .circled{margin:0 22px 0 18px}}
 @media(prefers-reduced-motion:reduce){.card-book,.card-book:after{animation:none}}
+.travel-note{font-size:13px!important;opacity:.75!important;margin:-6px 0 12px!important;letter-spacing:.01em}
+.bk-travel{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;color:#f3d79c;margin:8px 0 4px}
+.bk-travel svg{flex-shrink:0;margin-top:2px}
