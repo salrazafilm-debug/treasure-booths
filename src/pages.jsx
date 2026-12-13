@@ -60,6 +60,7 @@ function PackageCards({ heading = 'Photo booth packages', lead }) {
               {promo && <span className="sale-tag">Christmas sale · Save ${PROMO.amount}</span>}
               <CardHead kind={kind} name={p.name} />
               <div className="starting-price"><span className="from">Starting at</span><Was value={p.tiers[1]} on={promo} /><Circled><strong>{money(p.tiers[1])}</strong></Circled><span>/ {hourLabel(3)}</span></div>
+              <p className="travel-note">+ travel cost based on your event location</p>
               <ul>{(print ? PRINTS_FEATURES : DIGITAL_FEATURES).map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul>
               <a className={'card-book ' + (print ? 'light' : 'dark')} href="#book">Book {print ? 'prints' : 'digital'}</a>
             </article>
@@ -195,7 +196,7 @@ export function PricingPage({ route }) {
                 <tbody>{HOURS.map((h, i) => <tr key={h}><th scope="row">{hourLabel(h)}{h === 5 ? ' · unlimited' : ''}</th><td><Was value={P[i]} on={promo} />{money(P[i])}</td><td><Was value={D[i]} on={promo} />{money(D[i])}</td></tr>)}</tbody>
               </table>
             </div>
-            <p className="areas-lead" data-reveal>5+ hours is one flat price with no cap: we stay as long as your event runs. Travel or location fees, if any, are confirmed with you before you commit.</p>
+            <p className="areas-lead" data-reveal>5+ hours is one flat price with no cap: we stay as long as your event runs. Travel cost, based on your event location, is added to the package price. We confirm the exact amount with you before you book.</p>
           </div>
         </section>
         <section className="page-section section">
