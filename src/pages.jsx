@@ -59,9 +59,9 @@ function PackageCards({ heading = 'Photo booth packages', lead }) {
             <article key={kind} className={'price-card ' + (print ? 'price-dark' : '') + (promo ? ' on-sale' : '')}>
               {promo && <span className="sale-tag">Christmas sale · Save ${PROMO.amount}</span>}
               <CardHead kind={kind} name={p.name} />
-              <div className="starting-price"><span className="from">Starting at</span><Was value={p.tiers[0]} on={promo} /><Circled><strong>{money(p.tiers[0])}</strong></Circled><span>/ {hourLabel(2)}</span></div>
+              <div className="starting-price"><span className="from">Starting at</span><Was value={p.tiers[1]} on={promo} /><Circled><strong>{money(p.tiers[1])}</strong></Circled><span>/ {hourLabel(3)}</span></div>
               <ul>{(print ? PRINTS_FEATURES : DIGITAL_FEATURES).map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul>
-              <a className={'button ' + (print ? 'cream-button' : 'outline-button')} href="#book">Book {print ? 'prints' : 'digital'} <ArrowUpRight size={18} /></a>
+              <a className={'card-book ' + (print ? 'light' : 'dark')} href="#book">Book {print ? 'prints' : 'digital'}</a>
             </article>
           );
         })}

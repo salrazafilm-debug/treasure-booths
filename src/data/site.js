@@ -19,7 +19,7 @@ export const hourLabel = (h) => (h === 5 ? '5+ hours' : h + ' hours');
 export const money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 
 export const PRINTS_FEATURES = ['Unlimited 2×6 photo strip prints', 'Digital copies included', 'Unlimited photo sessions', 'Personalized strip design', 'On-site attendant'];
-export const DIGITAL_FEATURES = ['Unlimited photo sessions', 'Digital downloads', 'Instant photo sharing'];
+export const DIGITAL_FEATURES = ['Unlimited photo sessions', 'Digital downloads', 'Instant photo sharing', 'On-site attendant'];
 
 // Holiday promotion. The prices above are already the sale prices; the "regular" price shown
 // crossed out is price + amount. It switches itself off at the end date (US Eastern).

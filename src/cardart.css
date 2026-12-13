@@ -84,3 +84,21 @@
 .starting-price{flex-wrap:wrap;row-gap:0}
 .starting-price .from{flex-basis:100%;margin-bottom:-2px}
 .starting-price>span:last-child{white-space:nowrap}
+
+/* ===== round 3: cleaner circle, no dots, glowing book buttons ===== */
+.pkg-chip:before{display:none}
+.circle-draw{left:-20px;right:-20px;top:-12px;bottom:-10px;width:calc(100% + 40px);height:calc(100% + 22px)}
+.starting-price .circled{margin:0 26px 0 22px}
+.starting-price .was{margin-right:0}
+.price-card{border-width:1.5px}
+.price-dark{box-shadow:0 18px 40px #3d0d1733,0 0 0 1px #e9cf9d55,inset 0 0 60px #c8414f22}
+.price-dark:before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 85% 12%,#f3d79c22,transparent 45%)}
+.price-card li svg{filter:drop-shadow(0 0 4px #e7c88a88)}
+.card-book{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;width:100%;margin-top:auto;padding:20px 24px;border-radius:99px;font-family:'Figtree Variable',var(--display);font-weight:900;font-size:22px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:transform .2s;animation:cardGlow 2.4s ease-in-out infinite}
+.card-book:hover{transform:translateY(-3px) scale(1.03)}
+.card-book:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffffa0 50%,transparent 60%) no-repeat;background-size:300% 100%;background-position:150% 0;animation:ctaShine 3.2s ease-in-out infinite;pointer-events:none}
+.card-book.light{background:linear-gradient(180deg,#fff6e2,#ecc988);color:#540f20;border:2px solid #fff3d6;--g:#f3c97a}
+.card-book.dark{background:linear-gradient(180deg,#8f1d38,#560f21);color:#fff7e6;border:2px solid #f6e2b5;text-shadow:0 0 12px #ffe7b3a0;--g:#e9a2ae}
+@keyframes cardGlow{0%,100%{box-shadow:0 0 0 3px #f3dcae33,0 0 18px var(--g),0 10px 22px #3d0d1740}50%{box-shadow:0 0 0 5px #f3dcae55,0 0 36px var(--g),0 10px 22px #3d0d1740}}
+@media(max-width:560px){.card-book{font-size:19px;padding:17px 20px}.starting-price .circled{margin:0 22px 0 18px}}
+@media(prefers-reduced-motion:reduce){.card-book,.card-book:after{animation:none}}
