@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{await page.addInitScript(()=>{try{sessionStorage.setItem('tb-xmas-popup-2026','1')}catch{}});});
 test('layout, pricing and the booking form on desktop and mobile',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.route('https://api.web3forms.com/submit',async route=>{const body=route.request().postDataJSON();expect(body.access_key).toBe('b0c8a8d8-454a-447a-b8b1-610ebb494a5a');expect(body.package).toContain('Forever Treasures');expect(body.hours).toBe('5+ hours');expect(body.total).toBe('$625 + travel');expect(body.event_date).toBe('2090-12-20');await route.fulfill({json:{success:true}});});
+ await page.route('https://api.web3forms.com/submit',async route=>{const body=route.request().postDataJSON();expect(body.access_key).toBe('b0c8a8d8-454a-447a-b8b1-610ebb494a5a');expect(body.package).toContain('Forever Treasures');expect(body.hours).toBe('5+ hours');expect(body.total).toBe('$550 + travel');expect(body.event_date).toBe('2090-12-20');await route.fulfill({json:{success:true}});});
  await page.goto('/');await expect(page.getByRole('heading',{level:1})).toContainText('Photo Booth');
  for(const vp of [{width:1440,height:1000},{width:390,height:844}]){await page.setViewportSize(vp);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();}
  await expect(page.locator('#why')).toContainText('Bruce & Elena');
@@ -14,7 +14,7 @@ test('layout, pricing and the booking form on desktop and mobile',async({page})=
  await page.locator('#book').scrollIntoViewIfNeeded();
  await page.getByText('Prints',{exact:true}).click();
  await expect(page.locator('.bk-select')).toContainText('4 hours');await page.locator('.bk-select').click();await page.getByText('2 hours',{exact:true}).last().click();await expect(page.locator('.bk-total strong')).toHaveText('$420');await expect(page.locator('.bk-cards.four')).toHaveCount(0);
- await page.locator('.bk-select').click();await page.getByText('5+ hours',{exact:true}).last().click();await expect(page.locator('.bk-total strong')).toHaveText('$625');
+ await page.locator('.bk-select').click();await page.getByText('5+ hours',{exact:true}).last().click();await expect(page.locator('.bk-total strong')).toHaveText('$550');
  await page.getByText('Custom',{exact:true}).click();await page.getByLabel('Tell us about it').fill('Sage green');
  await page.getByLabel('Your name').fill('Browser Test Guest');await expect(page.locator('.bk-photo .screen-mask')).toContainText('Browser Test Guest');await page.getByLabel('Email address').fill('browser@example.com');await page.getByLabel('Phone number').fill('2025550123');
  await page.getByLabel('Event date').fill('2090-12-20');await page.getByLabel('Event location (address)').fill('Example Hall, 100 Main St, Washington DC 20001');
