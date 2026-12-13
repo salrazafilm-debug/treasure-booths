@@ -11,8 +11,8 @@ export const SITE = {
 };
 
 export const PRICING = {
-  digital: { name: 'Digital Treasures', tiers: [250, 290, 345, 400] },
-  prints: { name: 'Forever Treasures', tiers: [345, 395, 450, 550] },
+  digital: { name: 'Digital Treasures', tiers: [325, 365, 420, 475] },
+  prints: { name: 'Forever Treasures', tiers: [420, 470, 525, 625] },
 };
 export const HOURS = [2, 3, 4, 5];
 export const hourLabel = (h) => (h === 5 ? '5+ hours' : h + ' hours');

@@ -3,18 +3,18 @@ import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{await page.addInitScript(()=>{try{sessionStorage.setItem('tb-xmas-popup-2026','1')}catch{}});});
 test('layout, pricing and the booking form on desktop and mobile',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.route('https://api.web3forms.com/submit',async route=>{const body=route.request().postDataJSON();expect(body.access_key).toBe('b0c8a8d8-454a-447a-b8b1-610ebb494a5a');expect(body.package).toContain('Forever Treasures');expect(body.hours).toBe('5+ hours');expect(body.total).toBe('$550');expect(body.event_date).toBe('2090-12-20');await route.fulfill({json:{success:true}});});
+ await page.route('https://api.web3forms.com/submit',async route=>{const body=route.request().postDataJSON();expect(body.access_key).toBe('b0c8a8d8-454a-447a-b8b1-610ebb494a5a');expect(body.package).toContain('Forever Treasures');expect(body.hours).toBe('5+ hours');expect(body.total).toBe('$625');expect(body.event_date).toBe('2090-12-20');await route.fulfill({json:{success:true}});});
  await page.goto('/');await expect(page.getByRole('heading',{level:1})).toContainText('Photo Booth');
  for(const vp of [{width:1440,height:1000},{width:390,height:844}]){await page.setViewportSize(vp);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();}
  await expect(page.locator('#why')).toContainText('Bruce & Elena');
- await expect(page.locator('#packages .price-card').first()).toContainText('$395');await expect(page.locator('#packages .price-card').nth(1)).toContainText('$290');await expect(page.locator('#packages .hours-list')).toHaveCount(0);await page.locator('#packages .hours-toggle').first().click();await expect(page.locator('#packages .hours-list')).toContainText('$345');await page.locator('#packages .hours-list button',{hasText:'4 hours'}).click();await expect(page.locator('#packages .price-card').first()).toContainText('$450');await expect(page.locator('#packages .price-card').nth(1)).toContainText('$345');await expect(page.locator('#packages .price-card').first()).toContainText('Forever Treasures');
+ await expect(page.locator('#packages .price-card').first()).toContainText('$470');await expect(page.locator('#packages .price-card').nth(1)).toContainText('$365');await expect(page.locator('#packages .hours-list')).toHaveCount(0);await page.locator('#packages .hours-toggle').first().click();await expect(page.locator('#packages .hours-list')).toContainText('$420');await page.locator('#packages .hours-list button',{hasText:'4 hours'}).click();await expect(page.locator('#packages .price-card').first()).toContainText('$525');await expect(page.locator('#packages .price-card').nth(1)).toContainText('$420');await expect(page.locator('#packages .price-card').first()).toContainText('Forever Treasures');
  await expect(page.getByRole('link',{name:/book now/i}).first()).toBeVisible();await expect(page.getByRole('heading',{name:'We keep things simple for you'})).toBeVisible();await expect(page.locator('#faq')).not.toContainText('past bookings');await expect(page.locator('#book')).not.toContainText('SAVE THE DATE');
  const fullBtn=page.getByRole('button',{name:'View full booth'}).first();await fullBtn.evaluate(el=>el.scrollIntoView({block:'center'}));await fullBtn.click();await expect(page.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
  await expect(page.locator('.calendar')).toHaveCount(0);await expect(page.locator('.event-track .event-card')).toHaveCount(10);await expect(page.locator('.event-track')).toHaveCSS('animation-name','eventLoop');
  await page.locator('#book').scrollIntoViewIfNeeded();
  await page.getByText('Prints',{exact:true}).click();
- await expect(page.locator('.bk-select')).toContainText('4 hours');await page.locator('.bk-select').click();await page.getByText('2 hours',{exact:true}).last().click();await expect(page.locator('.bk-total strong')).toHaveText('$345');await expect(page.locator('.bk-cards.four')).toHaveCount(0);
- await page.locator('.bk-select').click();await page.getByText('5+ hours',{exact:true}).last().click();await expect(page.locator('.bk-total strong')).toHaveText('$550');
+ await expect(page.locator('.bk-select')).toContainText('4 hours');await page.locator('.bk-select').click();await page.getByText('2 hours',{exact:true}).last().click();await expect(page.locator('.bk-total strong')).toHaveText('$420');await expect(page.locator('.bk-cards.four')).toHaveCount(0);
+ await page.locator('.bk-select').click();await page.getByText('5+ hours',{exact:true}).last().click();await expect(page.locator('.bk-total strong')).toHaveText('$625');
  await page.getByText('Custom',{exact:true}).click();await page.getByLabel('Tell us about it').fill('Sage green');
  await page.getByLabel('Your name').fill('Browser Test Guest');await expect(page.locator('.bk-photo .screen-mask')).toContainText('Browser Test Guest');await page.getByLabel('Email address').fill('browser@example.com');await page.getByLabel('Phone number').fill('2025550123');
  await page.getByLabel('Event date').fill('2090-12-20');await page.getByLabel('Event location (address)').fill('Example Hall, 100 Main St, Washington DC 20001');
@@ -84,14 +84,14 @@ test('christmas sale: banner, welcome popup and crossed-out prices', async ({ br
   expect(await page.evaluate(() => window.scrollY)).toBe(0); // stays at the top of the homepage
   // regular price (+$125) crossed out next to the unchanged price
   const card = page.locator('#packages .price-card').first();
-  await expect(card.locator('.starting-price .was')).toContainText('$520');
-  await expect(card.locator('.starting-price strong')).toHaveText('$395');
+  await expect(card.locator('.starting-price .was')).toContainText('$595');
+  await expect(card.locator('.starting-price strong')).toHaveText('$470');
   await expect(card.locator('.sale-tag')).toContainText('Save $125');
   await page.reload();
   await page.waitForTimeout(2000);
   await expect(page.getByRole('dialog')).toHaveCount(0); // only once per visit
   await page.goto('/pricing/');
-  await expect(page.locator('.price-table tbody tr').first()).toContainText('$470');
+  await expect(page.locator('.price-table tbody tr').first()).toContainText('$545');
   expect(errors).toEqual([]);
   await page.close();
 });
