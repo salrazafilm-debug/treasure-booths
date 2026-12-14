@@ -21,6 +21,22 @@ export function splitTerms(terms) {
   });
 }
 
+// A clause's text: plain sentences, with any "- item" lines shown as a bulleted list.
+function ClauseText({ text }) {
+  const lines = String(text).split('\n');
+  const blocks = [];
+  for (const line of lines) {
+    const item = line.match(/^\s*[-*•]\s+(.+)/);
+    if (item) {
+      const last = blocks[blocks.length - 1];
+      if (Array.isArray(last)) last.push(item[1]); else blocks.push([item[1]]);
+    } else if (line.trim()) blocks.push(line.trim());
+  }
+  return blocks.map((b, i) => Array.isArray(b)
+    ? <ul key={i} className="ct-list">{b.map((x, j) => <li key={j}>{x}</li>)}</ul>
+    : <p key={i}>{b}</p>);
+}
+
 function Facts({ rows }) {
   return <dl className="ct-facts">{rows.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 }
@@ -83,7 +99,7 @@ export function ContractDocument({ c }) {
       {c.notes && <section><H>{tr("Notes","Notas")}</H><p className="ct-pre">{c.notes}</p></section>}
 
       {tr(null,String(c.terms||"").split(/\n\s*\n/).some(p=>p.trim()&&translatedTerms(p.trim())===p.trim())&&<p>Las cláusulas personalizadas se muestran en su idioma original.</p>)}
-      {terms.map((t, i) => <section key={i}>{t.title ? <H>{t.title}</H> : null}<p>{t.text}</p></section>)}
+      {terms.map((t, i) => <section key={i}>{t.title ? <H>{t.title}</H> : null}<ClauseText text={t.text}/></section>)}
 
       <section className="ct-signs">
         <div>
