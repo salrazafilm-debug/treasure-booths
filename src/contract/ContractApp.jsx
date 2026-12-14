@@ -33,7 +33,7 @@ export default function ContractApp() {
       .then((c) => {
         if (!live) return;
         setState({ loading: false, contract: c, error: c ? '' : 'missing' });
-        // Back from Square: Square tells us about the payment a moment later, so check again briefly.
+        // Back from card checkout: Stripe tells us about the payment a moment later, so check again briefly.
         if (returnedFromCard && c && c.payment_status !== 'paid' && tries++ < 8) timer = setTimeout(load, 3000);
       })
       .catch(() => live && setState({ loading: false, contract: null, error: 'offline' }));
@@ -110,7 +110,7 @@ function ContractView({ c, token, onUpdate, returnedFromCard }) {
           {signed && deposit > 0 && (
             <div ref={payRef}>
               {paid
-                ? <div className="cp-paid"><Check size={22} aria-hidden="true" /><div><strong>Deposit received · {money(c.paid_amount || deposit)}</strong><p>Paid {c.payment_method === 'zelle' ? 'by Zelle' : c.payment_method === 'square' ? 'by card' : ''}{c.paid_at ? ' on ' + stamp(c.paid_at) : ''}. Your date is reserved! Balance due on or before the event: {money(balanceOf(c))}.</p></div></div>
+                ? <div className="cp-paid"><Check size={22} aria-hidden="true" /><div><strong>Deposit received · {money(c.paid_amount || deposit)}</strong><p>Paid {c.payment_method === 'zelle' ? 'by Zelle' : ['stripe', 'square'].includes(c.payment_method) ? 'by card' : ''}{c.paid_at ? ' on ' + stamp(c.paid_at) : ''}. Your date is reserved! Balance due on or before the event: {money(balanceOf(c))}.</p></div></div>
                 : <PaySection c={c} token={token} deposit={deposit} onUpdate={onUpdate} checking={returnedFromCard} />}
             </div>
           )}
@@ -166,7 +166,7 @@ function PaySection({ c, token, deposit, onUpdate, checking }) {
 
   async function card() {
     setError(''); setBusy(true);
-    try { const { url } = await callFunction('square-checkout', { token }); window.location.href = url; }
+    try { const { url } = await callFunction('stripe-checkout', { token }); window.location.href = url; }
     catch (err) { setError(err.message); setBusy(false); }
   }
   async function zelleSent() {
@@ -180,7 +180,7 @@ function PaySection({ c, token, deposit, onUpdate, checking }) {
       <h3>Pay your deposit · {money(deposit)}</h3>
       {checking && !zellePending && <p className="cp-fine">Checking for your card payment… this page updates on its own.</p>}
       <div className="cp-pay-opts">
-        <button type="button" className={'cp-opt' + (method === 'card' ? ' on' : '')} onClick={() => { setMethod('card'); card(); }} disabled={busy}><CreditCard size={24} aria-hidden="true" /><strong>Card</strong><small>Secure checkout by Square</small></button>
+        <button type="button" className={'cp-opt' + (method === 'card' ? ' on' : '')} onClick={() => { setMethod('card'); card(); }} disabled={busy}><CreditCard size={24} aria-hidden="true" /><strong>Card</strong><small>Card, Apple Pay or Google Pay</small></button>
         <button type="button" className={'cp-opt' + (method === 'zelle' ? ' on' : '')} onClick={() => setMethod('zelle')} disabled={busy}><Smartphone size={24} aria-hidden="true" /><strong>Zelle</strong><small>From your banking app</small></button>
       </div>
       {method === 'zelle' && (

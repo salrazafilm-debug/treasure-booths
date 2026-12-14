@@ -6,7 +6,7 @@ Marketing and booking-request website for Treasure Booths, a photo booth company
 
 A visitor picks Prints or Digital Only, 2 / 3 / 4 / 5+ hours and a backdrop (white is included; custom is by request), fills in their event details, and the form is **emailed to the business** through [Web3Forms](https://web3forms.com) (free tier) and, once Supabase is configured, **saved to a private bookings database**.
 
-The private admin at `/admin/` (magic-link sign-in, Supabase Row Level Security) lists every request with Accept / Decline / Reschedule / Confirm / Message buttons that email the client (Resend), and a contract builder. Clients get a private `/contract/#<token>` link to review, draw-sign and pay the deposit by card (Square) or Zelle. Setup steps: **[ADMIN_SETUP.md](ADMIN_SETUP.md)**.
+The private admin at `/admin/` (magic-link sign-in, Supabase Row Level Security) lists every request with Accept / Decline / Reschedule / Confirm / Message buttons that email the client (Resend), and a contract builder. Clients get a private `/contract/#<token>` link to review, draw-sign and pay the deposit by card (Stripe) or Zelle. Setup steps: **[ADMIN_SETUP.md](ADMIN_SETUP.md)**.
 
 Prices (`defaultPricing` in `src/main.jsx`): Digital 2h $325, 3h $365, 4h $420, 5+h $475. Prints 2h $420, 3h $470, 4h $525, 5+h $575. The 5+ hour tier is unlimited time.
 

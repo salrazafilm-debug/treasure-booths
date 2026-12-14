@@ -166,8 +166,8 @@ export function ContractBuilder({ booking, onSaved, onSent, onBooking, startOpen
             {locked && current.payment_status !== 'paid' && (
               <div className="adm-pay">
                 <strong><BadgeDollarSign size={18} aria-hidden="true" /> Record the deposit</strong>
-                <p className="adm-muted">Card payments through Square are marked paid automatically. For Zelle ({PAYMENTS.zelle.phone}, {PAYMENTS.zelle.name}) or cash, check your account, then:</p>
-                <div className="adm-row-btns"><select value={payMethod} onChange={(e) => setPayMethod(e.target.value)} aria-label="Payment method"><option value="zelle">Zelle</option><option value="cash">Cash</option><option value="square">Square</option><option value="other">Other</option></select><label className="adm-check"><input type="checkbox" checked={notifyPaid} onChange={(e) => setNotifyPaid(e.target.checked)} /> Email a receipt</label><button type="button" className="adm-btn primary" onClick={markPaid} disabled={!!busy}>{busy === 'paid' ? 'Saving…' : 'Mark deposit paid'}</button></div>
+                <p className="adm-muted">Card payments through Stripe are marked paid automatically. For Zelle ({PAYMENTS.zelle.phone}, {PAYMENTS.zelle.name}) or cash, check your account, then:</p>
+                <div className="adm-row-btns"><select value={payMethod} onChange={(e) => setPayMethod(e.target.value)} aria-label="Payment method"><option value="zelle">Zelle</option><option value="cash">Cash</option><option value="stripe">Card (Stripe)</option><option value="other">Other</option></select><label className="adm-check"><input type="checkbox" checked={notifyPaid} onChange={(e) => setNotifyPaid(e.target.checked)} /> Email a receipt</label><button type="button" className="adm-btn primary" onClick={markPaid} disabled={!!busy}>{busy === 'paid' ? 'Saving…' : 'Mark deposit paid'}</button></div>
               </div>
             )}
           </div>

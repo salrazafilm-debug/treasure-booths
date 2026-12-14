@@ -40,7 +40,7 @@ export function emailSignedCopy(c: Contract) {
 
 export function emailDepositReceipt(c: Contract) {
   const amount = Number(c.paid_amount) || Number(c.deposit) || 0;
-  const how = c.payment_method === 'square' ? 'card' : c.payment_method === 'zelle' ? 'Zelle' : c.payment_method || '';
+  const how = ['stripe', 'square'].includes(c.payment_method) ? 'card' : c.payment_method === 'zelle' ? 'Zelle' : c.payment_method || '';
   return sendEmail(c.client_email, `Deposit received: you're booked, ${firstName(c.client_name)}!`, {
     preheader: `We received your ${money(amount)} deposit. Your date is reserved.`,
     heading: "You're booked! 🎉",
