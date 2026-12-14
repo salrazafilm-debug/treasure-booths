@@ -11,7 +11,7 @@
 
 -- ---------------------------------------------------------------- helpers
 create or replace function public.touch_updated_at() returns trigger
-language plpgsql set search_path = '' as $
+language plpgsql set search_path = '' as $$
 begin
   new.updated_at := now();
   return new;
@@ -172,7 +172,7 @@ create trigger contracts_touch before update on public.contracts
 -- A signed contract is a record: its terms and signature never change. Only its payment fields
 -- can be updated, and it can be voided.
 create or replace function public.protect_signed_contract() returns trigger
-language plpgsql set search_path = public as $
+language plpgsql set search_path = public as $$
 declare
   keep public.contracts;
 begin
