@@ -91,3 +91,8 @@
  .adm-bill{font-size:15px;padding:12px;gap:8px}
 }
 @media print{.adm-top,.adm-wrap>.adm-btn,.adm-flash{display:none}.adm-wrap{width:100%;margin:0}}
+
+.clause-helper{display:grid;gap:10px;padding:14px;margin:6px 0 14px;border:1px dashed #c9a98f;border-radius:12px;background:#fffaf2}
+.clause-helper input,.clause-helper textarea{width:100%}
+.clause-actions{display:flex;gap:8px;flex-wrap:wrap}
+.clause-note{margin:0;font-size:14px;color:#6c2033}
