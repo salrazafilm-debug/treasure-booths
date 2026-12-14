@@ -27,7 +27,7 @@ export async function saveBookingRequest(row) {
   return true;
 }
 
-// Calls a public Edge Function (used for the Square deposit checkout).
+// Calls a public Edge Function (used for the card deposit checkout).
 export async function callFunction(name, body) {
   const res = await fetch(SUPABASE_URL + '/functions/v1/' + name, { method: 'POST', headers: headers(), body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);

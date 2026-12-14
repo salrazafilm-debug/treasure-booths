@@ -77,7 +77,7 @@ export function ContractDocument({ c }) {
             {depositOf(c) > 0 && <tr><th>{tr("Balance due on or before the event","Saldo a pagar a más tardar el día del evento")}</th><td>{money(balanceOf(c))}</td></tr>}
           </tbody>
         </table>
-        <p className="ct-small">{tr("Deposits can be paid by card (Square) or by Zelle to","Puedes pagar el depósito con tarjeta (Square) o por Zelle al")} {SITE.phone}.</p>
+        <p className="ct-small">{tr("Deposits can be paid by card or by Zelle to","Puedes pagar el depósito con tarjeta o por Zelle al")} {SITE.phone}.</p>
       </section>
 
       {c.notes && <section><H>{tr("Notes","Notas")}</H><p className="ct-pre">{c.notes}</p></section>}

@@ -226,7 +226,7 @@ function Detail({b,conflicts,onBack,edit,onRefresh,onDeleted}){
     <button className="adm-btn ghost" onClick={close}><ArrowLeft size={16}/>Bookings</button>
     <div className="adm-heading"><h1>{b.name}</h1><span className="adm-stage" data-state={status}>{status}</span></div>
     {flash&&<p className="adm-flash" role="status">{flash}</p>}
-    {events.some(e=>e.kind==='payment_review')&& !reserved(c)&&<p className="adm-warn">Check the Square payment in Activity before taking another deposit.</p>}
+    {events.some(e=>e.kind==='payment_review')&& !reserved(c)&&<p className="adm-warn">Check the card payment in Activity before taking another deposit.</p>}
     {mismatch&&<p role="alert" className="adm-warn">The agreement differs from the inquiry. Check contact and schedule before proceeding.</p>}
     {!!collisions.length&&<p role="alert" className="adm-warn">Overlaps {collisions[0].name}, including setup.</p>}
     <section className="adm-card">
@@ -245,8 +245,8 @@ function Detail({b,conflicts,onBack,edit,onRefresh,onDeleted}){
         <button className="adm-btn" onClick={()=>setAction('message')}>Message</button>
       </div>
       {signed&&!reserved(c)&&!closed&&c.deposit>0&&c.payment_status!=='paid'&&<div className="adm-record">
-        {c.payment_method==='square'&&c.payment_status==='pending'?<p>Waiting for Square to verify payment.</p>:<>
-          <label>Payment received by<select value={method} onChange={e=>setMethod(e.target.value)}>{['zelle','cash','square','other'].map(x=><option key={x} value={x}>{x.toUpperCase()}</option>)}</select></label>
+        {['stripe','square'].includes(c.payment_method)&&c.payment_status==='pending'?<p>Waiting for the card payment to finish.</p>:<>
+          <label>Payment received by<select value={method} onChange={e=>setMethod(e.target.value)}>{['zelle','cash','stripe','other'].map(x=><option key={x} value={x}>{x.toUpperCase()}</option>)}</select></label>
           <label className="adm-check"><input type="checkbox" checked={receipt} onChange={e=>setReceipt(e.target.checked)}/>Email receipt</label>
           <button className="adm-btn primary" disabled={busy||!!collisions.length} onClick={()=>send('paid',{method,notify:receipt})}>Verify {money(c.deposit)} received</button>
         </>}
@@ -284,7 +284,7 @@ function eventLabel(e) {
   const mailed = d.emailed ? ' · emailed' : '';
   switch (e.kind) {
     case 'quote_saved': return 'Quote saved · revision '+d.revision;
-    case 'payment_review': return 'Review Square payment';
+    case 'payment_review': return 'Review card payment';
     case 'email_received': return 'Client got the “request received” email' + (d.emailed ? '' : ' (failed)');
     case 'accepted': return 'Accepted' + mailed;
     case 'declined': return 'Declined' + mailed;

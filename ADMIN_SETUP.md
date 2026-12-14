@@ -1,13 +1,13 @@
 # Bookings admin, emails, contracts and deposits: setup
 
-The code for all of this is in the repo. It only works once these one-time steps are done in Supabase, Resend, Square and GitHub. Nothing secret goes in the repo or in chat: secret keys go straight into Supabase.
+The code for all of this is in the repo. It only works once these one-time steps are done in Supabase, Resend, Stripe and GitHub. Nothing secret goes in the repo or in chat: secret keys go straight into Supabase.
 
 | What | Where it lives |
 | --- | --- |
 | Database tables, security rules, contract functions | `supabase/migrations/` (two files, run in order) |
 | Client emails (received, accepted, declined, rescheduled, confirmed, contract, message, deposit receipt) | `supabase/functions/booking-received`, `supabase/functions/send-booking-email` |
-| Signed-copy email to the client, and alerts to you (contract signed, Zelle reported, card deposit paid) | `supabase/functions/contract-notify`, `supabase/functions/square-webhook`, `supabase/functions/_shared/notify.ts` |
-| Card deposits | `supabase/functions/square-checkout`, `supabase/functions/square-webhook` |
+| Signed-copy email to the client, and alerts to you (contract signed, Zelle reported, card deposit paid) | `supabase/functions/contract-notify`, `supabase/functions/stripe-webhook`, `supabase/functions/_shared/notify.ts` |
+| Card deposits | `supabase/functions/stripe-checkout`, `supabase/functions/stripe-webhook` (old Square functions are kept but unused) |
 | Admin page | https://treasurebooths.com/admin/ (`src/admin/`) |
 | Client contract page | `https://treasurebooths.com/contract/#<token>` (`src/contract/`) |
 | Zelle details and default deposit % | `PAYMENTS` in `src/data/site.js` |
@@ -58,19 +58,21 @@ Never put the **service_role** key anywhere in the website or GitHub.
 
 Web3Forms stays on as your "new request" alert email.
 
-## 5. Card deposits (Square)
+## 5. Card deposits (Stripe)
 
-1. developer.squareup.com → your application → **Credentials** (Production). Copy the **Access token**. Under **Locations**, copy your **Location ID**.
-2. Add Supabase Edge Function secrets:
-   - `SQUARE_ACCESS_TOKEN` = the access token
-   - `SQUARE_LOCATION_ID` = the location ID
-   - `SQUARE_ENVIRONMENT` = `production` (or `sandbox` with sandbox credentials to test)
-3. Square Developer → **Webhooks → Add subscription**:
-   - URL: `https://sfiqulwxfkqzzrzpvgfs.supabase.co/functions/v1/square-webhook`
-   - Events: `payment.created`, `payment.updated`
-   - Copy the **Signature key** and add secrets `SQUARE_WEBHOOK_SIGNATURE_KEY` = signature key, `SQUARE_WEBHOOK_URL` = the exact URL above.
+Each card checkout charges that contract's own deposit (whatever you set in the contract editor), read from the database, so the price always matches the contract.
 
-When a client pays by card, Square marks the contract paid automatically, the booking becomes **Confirmed**, the client gets a "You're booked" receipt and you get an alert. Zelle payments (to 240-601-9451, Anthony Salas) show as "pending" when the client taps "I sent the Zelle payment", and you get an alert; check your bank, then press **Mark deposit paid** in the admin (it confirms the booking and emails the receipt).
+1. Stripe Dashboard → **Developers → API keys**. Copy the **Secret key** (`sk_test_…` while testing, `sk_live_…` when live).
+2. Add Supabase Edge Function secret `STRIPE_SECRET_KEY` = that key.
+3. Stripe Dashboard → **Developers → Webhooks → Add endpoint**:
+   - URL: `https://sfiqulwxfkqzzrzpvgfs.supabase.co/functions/v1/stripe-webhook`
+   - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`
+   - Copy the endpoint's **Signing secret** (`whsec_…`) and add secret `STRIPE_WEBHOOK_SECRET` = it.
+4. Optional sales tax: once Stripe Tax has your origin address and registrations, add secret `STRIPE_AUTOMATIC_TAX` = `true`. Stripe then adds tax on top of the deposit at checkout.
+
+Each payment also creates a Stripe invoice/receipt for the client. Test and live mode each need their own key and webhook endpoint.
+
+When a client pays by card, Stripe marks the contract paid automatically, the booking becomes **Confirmed**, the client gets a "You're booked" receipt and you get an alert. Zelle payments (to 240-601-9451, Anthony Salas) show as "pending" when the client taps "I sent the Zelle payment", and you get an alert; check your bank, then press **Mark deposit paid** in the admin (it confirms the booking and emails the receipt).
 
 ## 6. Deploy the Edge Functions
 
@@ -81,11 +83,11 @@ npx supabase login
 npx supabase functions deploy booking-received --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
 npx supabase functions deploy send-booking-email --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
 npx supabase functions deploy contract-notify --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
-npx supabase functions deploy square-checkout --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
-npx supabase functions deploy square-webhook --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
+npx supabase functions deploy stripe-checkout --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
+npx supabase functions deploy stripe-webhook --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
 ```
 
-`--no-verify-jwt` is intended: each function checks its caller itself (admin sign-in, a contract's secret token, or Square's signature).
+`--no-verify-jwt` is intended: each function checks its caller itself (admin sign-in, a contract's secret token, or Stripe's signature).
 
 ## How it works day to day
 
@@ -93,10 +95,10 @@ npx supabase functions deploy square-webhook --project-ref sfiqulwxfkqzzrzpvgfs 
 2. Open https://treasurebooths.com/admin/, sign in with the emailed link, pick the booking.
 3. **Accept / Decline / Reschedule / Confirm / Message**: each can add a personal note and emails the client. A red "Same date" tag warns when another accepted or confirmed booking has that date (dates are not blocked automatically).
 4. **Contract**: opens a builder pre-filled from the request (package, hours, price, date, time, location, backdrop). Add venue name, guest count, travel fee, discount, deposit (20% by default) and notes; the preview on the right is exactly what the client sees. **Send to client** emails them their private link.
-5. The client reviews the agreement, taps the signature box to **type** their name (three script styles) or **draw** it with a finger, pen or mouse, and signs. They get an emailed copy, you get an alert, and they pay the deposit by card (Square) or Zelle. After signing, the link becomes their contract and receipt; only someone with the link (them and you) can open it. Signed contracts are locked: to change one, **Void** it and send a new one.
+5. The client reviews the agreement, taps the signature box to **type** their name (three script styles) or **draw** it with a finger, pen or mouse, and signs. They get an emailed copy, you get an alert, and they pay the deposit by card (Stripe) or Zelle. After signing, the link becomes their contract and receipt; only someone with the link (them and you) can open it. Signed contracts are locked: to change one, **Void** it and send a new one.
 6. When the deposit is in (automatically for card, **Mark deposit paid** for Zelle or cash), the booking is confirmed and the client gets their receipt.
 
 ## Before going live, check
 
 - The default contract terms in `src/contract/terms.js` match how you run things (deposit refunds, setup time, space and power needs). Each contract can also be edited before sending.
-- Send yourself a test booking from the live site, accept it, send a contract to your own email, sign it on your phone, and try both payment options with `SQUARE_ENVIRONMENT=sandbox` first.
+- Send yourself a test booking from the live site, accept it, send a contract to your own email, sign it on your phone, and try both payment options with a Stripe test key (`sk_test_…`) and card 4242 4242 4242 4242 first.

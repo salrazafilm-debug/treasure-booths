@@ -49,7 +49,7 @@ export default function ContractApp() {
       .then((c) => {
         if (!live) return;
         setState({ loading: false, contract: c, error: c ? '' : 'missing' });
-        // Back from Square: Square tells us about the payment a moment later, so check again briefly.
+        // Back from card checkout: Stripe tells us about the payment a moment later, so check again briefly.
         if (returnedFromCard && c && c.payment_status !== 'paid' && tries++ < 8) timer = setTimeout(load, 3000);
         else if(returnedFromCard && c?.payment_status!=='paid') setDelayed(true);
       })
@@ -151,7 +151,7 @@ export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, pr
         <h1>{heading}</h1>
         {!signed && <p>{tr("Review the details and sign below. Your signature and","Revisa los detalles y firma abajo. Tu firma y el depósito de")} {money(deposit)} {tr("deposit reserve your date.","reservan la fecha.")}</p>}
         {review && <p>{tr("Please contact Treasure Booths to verify the deposit before your date is reserved.","Contacta a Treasure Booths para verificar el depósito antes de reservar tu fecha.")}</p>}
-        {paid && <div className="cp-paid"><Check/><div><strong>{tr("Deposit received","Depósito recibido")} · {money(c.paid_amount)}</strong><p>{stamp(c.paid_at,tr('en-US','es-US'))} · {c.payment_method==='square'?tr("Card","Tarjeta"):c.payment_method}</p><p>{money(balanceOf(c))} {tr("remaining, due by the event.","pendientes, a pagar a más tardar el día del evento.")}</p></div></div>}
+        {paid && <div className="cp-paid"><Check/><div><strong>{tr("Deposit received","Depósito recibido")} · {money(c.paid_amount)}</strong><p>{stamp(c.paid_at,tr('en-US','es-US'))} · {['stripe','square'].includes(c.payment_method)?tr("Card","Tarjeta"):c.payment_method}</p><p>{money(balanceOf(c))} {tr("remaining, due by the event.","pendientes, a pagar a más tardar el día del evento.")}</p></div></div>}
         {signed && !paid && !review && !preview && !practice && <PaySection c={c} token={token} deposit={deposit} onUpdate={onUpdate} checking={returnedFromCard} delayed={delayed}/>}
         {practice && signed && !paid && <button className="cp-cta" onClick={()=>onUpdate({...c,payment_status:'paid',paid_amount:deposit,paid_at:new Date().toISOString(),payment_method:'Test'})}>{tr("Simulate deposit","Simular depósito")}</button>}
         <details ref={paper} className="tb-paper" key={String(signed)}>
@@ -220,7 +220,7 @@ function PaySection({ c, token, deposit, onUpdate, checking, delayed }) {
 
   async function card() {
     setError(''); setBusy(true);
-    try { const { url } = await callFunction('square-checkout', { token }); window.location.href = url; }
+    try { const { url } = await callFunction('stripe-checkout', { token }); window.location.href = url; }
     catch (err) { setError(err.message); setBusy(false); }
   }
   async function zelleSent() {
@@ -232,10 +232,10 @@ function PaySection({ c, token, deposit, onUpdate, checking, delayed }) {
   return (
     <div className="cp-pay">
       {!zellePending&&<h3>{tr("Deposit","Depósito")} · {money(deposit)}</h3>}
-      {checking && !zellePending && <p className="cp-fine">{delayed?tr("Still waiting for Square. Refresh or contact us before paying again.","Esperando a Square. Actualiza la página o contáctanos antes de volver a pagar."):tr("Checking your payment…","Verificando tu pago…")}</p>}
+      {checking && !zellePending && <p className="cp-fine">{delayed?tr("Still waiting for Stripe. Refresh or contact us before paying again.","Esperando a Stripe. Actualiza la página o contáctanos antes de volver a pagar."):tr("Checking your payment…","Verificando tu pago…")}</p>}
       <div className="cp-pay-opts" hidden={zellePending || checking}>
-        <button type="button" className={'cp-opt' + (method === 'card' ? ' on' : '')} onClick={() => { setMethod('card'); card(); }} disabled={busy}><CreditCard size={24} aria-hidden="true" /><strong>{tr("Card","Tarjeta")}</strong><small>{tr("Secure checkout by Square","Pago seguro con Square")}</small></button>
-        <button type="button" className={'cp-opt' + (method === 'zelle' ? ' on' : '')} onClick={() => setMethod('zelle')} disabled={busy||c.payment_method==='square'&&c.payment_status==='pending'}><Smartphone size={24} aria-hidden="true" /><strong>Zelle</strong><small>{tr("From your banking app","Desde la aplicación de tu banco")}</small></button>
+        <button type="button" className={'cp-opt' + (method === 'card' ? ' on' : '')} onClick={() => { setMethod('card'); card(); }} disabled={busy}><CreditCard size={24} aria-hidden="true" /><strong>{tr("Card","Tarjeta")}</strong><small>{tr("Card, Apple Pay or Google Pay","Tarjeta, Apple Pay o Google Pay")}</small></button>
+        <button type="button" className={'cp-opt' + (method === 'zelle' ? ' on' : '')} onClick={() => setMethod('zelle')} disabled={busy||['stripe','square'].includes(c.payment_method)&&c.payment_status==='pending'}><Smartphone size={24} aria-hidden="true" /><strong>Zelle</strong><small>{tr("From your banking app","Desde la aplicación de tu banco")}</small></button>
       </div>
       {zellePending && <p className="cp-ok"><Check size={18}/>{tr("Thanks! We'll confirm here as soon as it arrives. Please don’t pay again.","¡Gracias! Confirmaremos aquí cuando llegue el pago. No vuelvas a pagar.")}</p>}
       {method === 'zelle' && !zellePending && (

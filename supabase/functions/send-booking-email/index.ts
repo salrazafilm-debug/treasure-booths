@@ -3,7 +3,7 @@
 //
 // POST { booking_id, action, message?, notify?, new_date?, new_time?, contract_id? }
 //   action: accepted | declined | rescheduled | confirmed | contract | message | paid
-//   paid: records the live signed contract's deposit (method: zelle | cash | square | other) and emails a receipt.
+//   paid: records the live signed contract's deposit (method: zelle | cash | stripe | square | other) and emails a receipt.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { cors, json, sendEmail, bookingRows, firstName, prettyDate, money, hourLabel, SITE_URL, type EmailParts } from '../_shared/email.ts';
 import { emailDepositReceipt, confirmBookingOnPayment } from '../_shared/notify.ts';
@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
   }
 
   if (action === 'paid') {
-    const method = ['zelle', 'cash', 'square', 'other'].includes(String(body?.method)) ? String(body.method) : 'other';
+    const method = ['zelle', 'cash', 'stripe', 'square', 'other'].includes(String(body?.method)) ? String(body.method) : 'other';
     const { data: live } = await db.from('contracts').select('*').eq('booking_id', bookingId).eq('status', 'signed').neq('payment_status', 'paid').maybeSingle();
     if (!live) return json({ error: 'There is no signed, unpaid contract for this booking.' }, 409);
     const amount = Number(live.deposit);
