@@ -23,7 +23,7 @@ export function PrivateApp({ kind }) {
   if (kind === 'contract') return (
     <div className="reveal-tb"><i /><i />
       <div><img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="639" height="216" />
-        <p role="status" aria-live="polite">{failed ? 'This page could not load. Please refresh, or call 240-601-9451.' : 'Preparing your agreement…'}</p></div>
+        <p role="status" aria-live="polite">{failed ? 'This page could not load. Please refresh, or call 240-601-9451.' : 'Welcome'}</p></div>
     </div>
   );
   return (
