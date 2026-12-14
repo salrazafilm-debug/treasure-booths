@@ -11,7 +11,7 @@
 
 -- ---------------------------------------------------------------- helpers
 create or replace function public.touch_updated_at() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $
 begin
   new.updated_at := now();
   return new;
@@ -82,15 +82,15 @@ create policy "public can submit a booking request" on public.bookings
 
 drop policy if exists "admin reads bookings" on public.bookings;
 create policy "admin reads bookings" on public.bookings
-  for select to authenticated using (public.is_admin());
+  for select to authenticated using ((select public.is_admin()));
 
 drop policy if exists "admin updates bookings" on public.bookings;
 create policy "admin updates bookings" on public.bookings
-  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+  for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
 
 drop policy if exists "admin deletes bookings" on public.bookings;
 create policy "admin deletes bookings" on public.bookings
-  for delete to authenticated using (public.is_admin());
+  for delete to authenticated using ((select public.is_admin()));
 
 -- ---------------------------------------------------------------- activity log
 create table if not exists public.booking_events (
@@ -107,10 +107,10 @@ grant select, insert on public.booking_events to authenticated;
 
 drop policy if exists "admin reads events" on public.booking_events;
 create policy "admin reads events" on public.booking_events
-  for select to authenticated using (public.is_admin());
+  for select to authenticated using ((select public.is_admin()));
 drop policy if exists "admin writes events" on public.booking_events;
 create policy "admin writes events" on public.booking_events
-  for insert to authenticated with check (public.is_admin());
+  for insert to authenticated with check ((select public.is_admin()));
 
 -- ---------------------------------------------------------------- contracts
 create table if not exists public.contracts (
@@ -172,7 +172,7 @@ create trigger contracts_touch before update on public.contracts
 -- A signed contract is a record: its terms and signature never change. Only its payment fields
 -- can be updated, and it can be voided.
 create or replace function public.protect_signed_contract() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $
 declare
   keep public.contracts;
 begin
@@ -207,7 +207,7 @@ grant select, insert, update, delete on public.contracts to authenticated;
 
 drop policy if exists "admin manages contracts" on public.contracts;
 create policy "admin manages contracts" on public.contracts
-  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+  for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
 
 -- Client view of one contract, by its secret token. Drafts and voided contracts are hidden.
 create or replace function public.get_contract(p_token text) returns json
