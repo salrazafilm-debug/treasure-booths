@@ -178,18 +178,33 @@ function SignForm({ practice, c, token, deposit, onSigned, innerRef }) {
   const [error, setError] = useState('');
   const [tried, setTried] = useState(false);
   const adopt = (v) => { setSignature(v); if (v.text) setName(v.text); };
+  // Details Treasure Booths left blank: the client adds them here before signing.
+  const blank = (v) => !String(v ?? '').trim();
+  const asks = [
+    blank(c.client_email) && { k: 'client_email', label: tr("Your email","Tu correo electrónico"), type: 'email', auto: 'email', max: 200, need: true },
+    blank(c.client_phone) && { k: 'client_phone', label: tr("Your phone","Tu teléfono"), type: 'tel', auto: 'tel', max: 30, need: true },
+    blank(c.venue_address) && { k: 'venue_address', label: tr("Event address","Dirección del evento"), type: 'text', auto: 'street-address', max: 300, need: true },
+    blank(c.event_type) && { k: 'event_type', label: tr("Occasion (optional)","Ocasión (opcional)"), type: 'text', auto: 'off', max: 60, need: false },
+  ].filter(Boolean);
+  const [details, setDetails] = useState({});
+  const detail = (k) => (details[k] || '').trim();
   async function sign(e) {
     e.preventDefault(); setError(''); setTried(true);
+    for (const a of asks) {
+      if (a.need && !detail(a.k)) { setError(tr("Please fill in: ","Completa: ") + a.label.toLowerCase() + '.'); return; }
+    }
+    if (asks.some((a) => a.k === 'client_email') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(detail('client_email'))) { setError(tr("Please check your email address.","Revisa tu correo electrónico.")); return; }
     if (!agree) { setError(tr("Please tick the box to agree to the rental agreement.","Marca la casilla para aceptar el contrato.")); return; }
     if (!signature) { setError(tr("Please add your signature: tap the signature box to type or draw it.","Toca el recuadro para escribir o dibujar tu firma.")); return; }
     if (name.trim().length < 2) { setError(tr("Please type your full name.","Escribe tu nombre completo.")); return; }
     setBusy(true);
     try {
+      const filled = Object.fromEntries(asks.map((a) => [a.k, detail(a.k)]).filter(([, v]) => v));
       if(practice){
-        onSigned({...c,status:'signed',signer_name:name.trim(),signed_at:new Date().toISOString(),signature_data:signature.png});
+        onSigned({...c,...filled,status:'signed',signer_name:name.trim(),signed_at:new Date().toISOString(),signature_data:signature.png});
         return;
       }
-      const next = await rpc('sign_contract', { p_token: token, p_name: name.trim(), p_user_agent: navigator.userAgent.slice(0, 300), p_signature: signature.png });
+      const next = await rpc('sign_contract', { p_token: token, p_name: name.trim(), p_user_agent: navigator.userAgent.slice(0, 300), p_signature: signature.png, ...(asks.length ? { p_details: filled } : {}) });
       // Emails the client their signed copy and lets Treasure Booths know (best effort).
       callFunction('contract-notify', { token, event: 'signed' }).catch(() => {});
       onSigned(next);
@@ -198,6 +213,12 @@ function SignForm({ practice, c, token, deposit, onSigned, innerRef }) {
   }
   return (
     <form className="cp-sign" onSubmit={sign} ref={innerRef} noValidate>
+      {asks.length > 0 && <fieldset className="cp-missing">
+        <legend>{tr("A few details we still need","Algunos datos que aún necesitamos")}</legend>
+        <p className="cp-fine">{tr("These are added to your agreement when you sign.","Se agregan a tu contrato al firmar.")}</p>
+        {asks.map((a) => <label key={a.k} className="cp-field"><span>{a.label}{a.need && <i> *</i>}</span>
+          <input type={a.type} autoComplete={a.auto} maxLength={a.max} value={details[a.k] || ''} onChange={(e) => setDetails((d) => ({ ...d, [a.k]: e.target.value }))} aria-invalid={tried && a.need && !detail(a.k)} /></label>)}
+      </fieldset>}
       <label className="cp-check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>{tr("I have read and agree to the terms of this Rental Agreement.","He leído y acepto las condiciones de este contrato de alquiler.")}</span></label>
       <div className="cp-sign-row">
         <div className="cp-field sig"><span id="sig-label">{tr("Your Signature","Tu firma")} <i>*</i></span><SignatureField value={signature} onChange={adopt} name={name || c.client_name} invalid={tried && !signature} /></div>

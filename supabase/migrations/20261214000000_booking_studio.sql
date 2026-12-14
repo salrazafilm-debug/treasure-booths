@@ -21,12 +21,12 @@ begin
   end if;
   if coalesce(f.event_time,'') !~ '^([1-9]|1[0-2]):[0-5][0-9] (AM|PM)$'
     or f.event_date < (now() at time zone 'America/New_York')::date
-    or coalesce(trim(f.terms),'')='' or coalesce(trim(f.event_type),'')='' then
-    raise exception 'Check event time, date, occasion and terms.';
+    or coalesce(trim(f.terms),'')='' then
+    raise exception 'Check event time, date and terms.';
   end if;
   if bid is null then
     insert into public.bookings(source,status,name,email,phone,event_type,event_date,event_time,venue,package,hours,quoted_total,backdrop)
-    values('admin','accepted',trim(f.client_name),trim(f.client_email),trim(f.client_phone),f.event_type,f.event_date,f.event_time,trim(f.venue_address),f.package,f.hours,f.package_price,f.backdrop)
+    values('admin','accepted',trim(f.client_name),nullif(trim(f.client_email),''),nullif(trim(f.client_phone),''),nullif(f.event_type,''),f.event_date,f.event_time,nullif(trim(f.venue_address),''),f.package,f.hours,f.package_price,f.backdrop)
     returning id into bid;
   else
     perform 1 from public.bookings where id=bid and status in ('new','accepted','rescheduled') for update;
@@ -35,8 +35,8 @@ begin
     if prev.id is distinct from p_contract or prev.revision is distinct from p_revision or prev.status='signed' then
       raise exception 'This agreement has changed. Reopen the booking.';
     end if;
-    update public.bookings set name=trim(f.client_name),email=trim(f.client_email),phone=trim(f.client_phone),
-      event_type=f.event_type,event_date=f.event_date,event_time=f.event_time,venue=trim(f.venue_address),
+    update public.bookings set name=trim(f.client_name),email=nullif(trim(f.client_email),''),phone=nullif(trim(f.client_phone),''),
+      event_type=nullif(f.event_type,''),event_date=f.event_date,event_time=f.event_time,venue=nullif(trim(f.venue_address),''),
       package=f.package,hours=f.hours,quoted_total=f.package_price,backdrop=f.backdrop where id=bid;
   end if;
   if prev.id is not null then
@@ -45,7 +45,7 @@ begin
   insert into public.contracts(booking_id,revision,client_name,client_email,client_phone,event_type,event_date,event_time,
     venue_name,venue_address,guest_count,package,package_name,hours,package_price,travel_fee,discount,total,deposit,
     backdrop,notes,terms,custom_price,auto_deposit)
-  values(bid,coalesce(prev.revision,0)+1,trim(f.client_name),trim(f.client_email),trim(f.client_phone),f.event_type,f.event_date,f.event_time,
+  values(bid,coalesce(prev.revision,0)+1,trim(f.client_name),coalesce(trim(f.client_email),''),nullif(trim(f.client_phone),''),nullif(f.event_type,''),f.event_date,f.event_time,
     f.venue_name,trim(f.venue_address),f.guest_count,f.package,f.package_name,f.hours,f.package_price,f.travel_fee,f.discount,f.total,f.deposit,
     f.backdrop,f.notes,f.terms,(p_form->>'custom')::boolean,(p_form->>'autoDeposit')::boolean)
   returning * into saved;
