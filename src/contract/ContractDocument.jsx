@@ -108,7 +108,7 @@ function Booth() {
       <rect x="381" y="1400" width="52" height="48" rx="18"/><rect x="566" y="1400" width="52" height="48" rx="18"/>
     </clipPath></defs>
     <image href="/booth-full.webp" width="1000" height="1527" clipPath={'url(#'+id+')'}/>
-    <rect x="435" y="560" width="130" height="176" fill="#faedda"/>
+    <rect x="435" y="560" width="130" height="176" fill="#190e0b"/>
     <image href="/treasure-booths-logo.webp" x="439" y="621" width="122" height="48"/>
   </svg>;
 }
