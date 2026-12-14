@@ -1,2 +1,9 @@
 .pv-shell{min-height:70vh;display:grid;place-content:center;justify-items:center;gap:14px;padding:40px 20px;text-align:center;color:#5b5145;font-family:'DM Sans Variable',system-ui,sans-serif}
 .pv-shell img{width:200px;height:auto}
+/* Closed curtains with the logo, shown while the contract page loads. The opening animation lives in contract/velvet.css. */
+.reveal-tb{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;text-align:center;color:#ffe5b5;isolation:isolate;background:#70152a}
+.reveal-tb i{position:fixed;inset:0 auto 0 0;width:50.2%;pointer-events:none;z-index:-1;overflow:hidden;background-color:#70152a;background-image:linear-gradient(160deg,#18000b7a,transparent 36%,#160009bd),url('/hero-mobile.webp');background-size:100% 100%,220% 124%;background-position:right top;background-blend-mode:normal,multiply;box-shadow:inset -15px 0 30px #24000e55;filter:drop-shadow(4px 0 12px #28000a66)}
+.reveal-tb i:nth-child(2){left:auto;right:0;scale:-1 1}
+.reveal-tb img{width:min(64vw,310px);height:auto;filter:drop-shadow(0 8px 12px #260511)}
+.reveal-tb p{font:italic 25px Georgia,serif;margin:20px}
+.reveal-tb.enter{background:none}

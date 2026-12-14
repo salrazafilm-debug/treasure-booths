@@ -18,6 +18,14 @@ export function PrivateApp({ kind }) {
     return () => { live = false; };
   }, [kind]);
   if (App) return <App />;
+  // The contract page opens on closed curtains from the very first paint, so phones on a slow
+  // connection never see a blank white page while the code downloads.
+  if (kind === 'contract') return (
+    <div className="reveal-tb"><i /><i />
+      <div><img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="639" height="216" />
+        <p role="status" aria-live="polite">{failed ? 'This page could not load. Please refresh, or call 240-601-9451.' : 'Preparing your agreement…'}</p></div>
+    </div>
+  );
   return (
     <div className="pv-shell" role="status" aria-live="polite">
       <img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="639" height="216" />
