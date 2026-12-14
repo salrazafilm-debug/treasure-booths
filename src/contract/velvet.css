@@ -24,8 +24,8 @@
 .reveal-tb img{width:min(64vw,310px);filter:drop-shadow(0 8px 12px #260511)}
 .reveal-tb p{font:italic 25px Georgia;margin:20px}
 .reveal-tb button{position:absolute;bottom:7%;border:1px solid #edcca980;background:#32091480;color:white;padding:12px 24px;border-radius:30px;cursor:pointer}
-.reveal-tb.enter i{animation:open-tb 1.25s .55s cubic-bezier(.65,0,.23,1) forwards}
-.reveal-tb.enter div,.reveal-tb.enter button{animation:fade-tb .42s .36s forwards}
+.reveal-tb.enter i{animation:open-tb 1.75s 1.05s cubic-bezier(.65,0,.23,1) forwards}
+.reveal-tb.enter div,.reveal-tb.enter button{animation:fade-tb .55s .75s forwards}
 @keyframes open-tb{to{transform:translateX(-106%)}}
 @keyframes fade-tb{to{opacity:0}}
 @keyframes settle{from{opacity:0;transform:translateY(12px)}}
