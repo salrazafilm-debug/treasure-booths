@@ -74,9 +74,9 @@ export default function ContractApp() {
     return ()=>clearTimeout(timer);
   },[loading,intro]);
   const curtain=intro&&<div className={'reveal-tb'+(loading?'':' enter')}><i/><i/>
-    <div><img src="/treasure-booths-logo.webp" alt="Treasure Booths"/><p role="status">{loading?'Preparing your agreement…':'Welcome'}</p></div>
+    <div><img src="/treasure-booths-logo.webp" alt="Treasure Booths"/><p role="status">Welcome</p></div>
     <button onClick={dismiss}>Skip intro</button></div>;
-  if (loading) return curtain || <div className="reveal-tb"><i/><i/><div><img src="/treasure-booths-logo.webp" alt="Treasure Booths"/><p role="status">Preparing your agreement…</p></div></div>;
+  if (loading) return curtain || <div className="reveal-tb"><i/><i/><div><img src="/treasure-booths-logo.webp" alt="Treasure Booths"/><p role="status">Welcome</p></div></div>;
   if (error || !c) {
     return (
       <main className="cp cp-stage">
