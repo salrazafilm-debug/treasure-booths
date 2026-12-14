@@ -18,6 +18,40 @@ function initial(b,c) {
   return price({...f,deposit:c?.deposit,custom:c?.custom_price??(f.package_price!==standard(f)),
     autoDeposit:c?.auto_deposit??(!c||c.deposit===depositFor(c.total))});
 }
+// Write a clause in your own words, optionally let the AI tidy or finish it, then add it to the agreement.
+// Clauses use the agreement's format, "Title. Text.", so they show up with a heading like the standard terms.
+export function ClauseHelper({onAdd}){
+  const [title,setTitle]=useState('');
+  const [text,setText]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [note,setNote]=useState('');
+  async function polish(){
+    setNote('');setBusy(true);
+    try{
+      const {data,error}=await supabase.functions.invoke('polish-clause',{body:{draft:text,title}});
+      if(error){let m=error.message;try{const j=await error.context?.json?.();if(j?.error)m=j.error}catch{/* keep message */}throw new Error(m)}
+      if(data?.title)setTitle(data.title);
+      setText(data.text);setNote('Rewritten. Edit it if you like, then add it.');
+    }catch(e){setNote(e.message)}
+    finally{setBusy(false)}
+  }
+  function add(){
+    const t=title.trim().replace(/\.+$/,''),x=text.trim().replace(/\s*\n+\s*/g,' ');
+    if(!x)return setNote('Write the clause first.');
+    onAdd(t?`${t[0].toUpperCase()+t.slice(1)}. ${x}`:x);
+    setTitle('');setText('');setNote('Added to the agreement below.');
+  }
+  return <div className="clause-helper">
+    <strong>Add to the agreement</strong>
+    <label>Heading (optional)<input value={title} maxLength={60} onChange={e=>setTitle(e.target.value)} placeholder="Backdrop changes"/></label>
+    <label>Clause<textarea rows={3} maxLength={1500} value={text} onChange={e=>setText(e.target.value)} placeholder="e.g. we allow backdrop changes just let us know at least a week or two before the date"/></label>
+    <div className="clause-actions">
+      <button type="button" className="adm-btn" disabled={busy||text.trim().length<3} onClick={polish}>{busy?'Writing…':'✨ Polish with AI'}</button>
+      <button type="button" className="adm-btn primary" disabled={busy} onClick={add}>Add clause</button>
+    </div>
+    {note&&<p className="clause-note" role="status">{note}</p>}
+  </div>;
+}
 const steps=['Client','Event','Quote','Review'];
 export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
   const [current,setCurrent]=useState(b?undefined:null);
@@ -143,9 +177,10 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
           <label>Deposit<select value={form.autoDeposit?'auto':'fixed'} onChange={e=>set('autoDeposit',e.target.value==='auto')}><option value="auto">20% of total</option><option value="fixed">Fixed amount</option></select></label>
           {field('deposit','Due now ($)','number',{readOnly:form.autoDeposit,min:1})}
         </div>
-        <details><summary>Event notes &amp; terms</summary>
-          <label>Visible to client<textarea maxLength={4000} value={form.notes} onChange={e=>set('notes',e.target.value)}/></label>
-          <label>Agreement terms<textarea rows={9} maxLength={20000} value={form.terms} onChange={e=>set('terms',e.target.value)}/></label>
+        <details open><summary>Agreement terms &amp; notes</summary>
+          <ClauseHelper onAdd={clause=>set('terms',form.terms.trim()+'\n\n'+clause)}/>
+          <label>Agreement terms (edit any clause; leave a blank line between clauses)<textarea rows={12} maxLength={20000} value={form.terms} onChange={e=>set('terms',e.target.value)}/></label>
+          <label>Event notes, visible to client<textarea maxLength={4000} value={form.notes} onChange={e=>set('notes',e.target.value)}/></label>
         </details>
       </>}
       {step===3&&<>
