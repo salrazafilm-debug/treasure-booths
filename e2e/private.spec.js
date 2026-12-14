@@ -58,7 +58,7 @@ test('client contract: review, draw-sign, then pay the deposit by Zelle', async 
     await page.getByRole('button',{name:'Continue',exact:true}).click();
     await expect(page.locator('.cp-summary')).toBeHidden();
   }
-  await page.getByRole('button',{name:/Confirm details/}).click();
+  await page.getByRole('button',{name:/^Continue$/}).click();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   await expect(page.getByRole('heading', { name: 'Rental Agreement', level: 1 })).toBeVisible();
   const summary = page.locator('.cp-summary');
@@ -129,7 +129,7 @@ test('signature dialog fits a phone screen', async ({ page }) => {
     await page.getByRole('button',{name:'Continue',exact:true}).click();
     await expect(page.locator('.cp-summary')).toBeHidden();
   }
-  await page.getByRole('button',{name:/Confirm details/}).click();
+  await page.getByRole('button',{name:/^Continue$/}).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await page.getByRole('button', { name: 'Add your signature' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add your signature' });

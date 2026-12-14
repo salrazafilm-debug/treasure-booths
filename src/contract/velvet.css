@@ -145,3 +145,10 @@
  .cp-stage .cp-cta{font-size:clamp(18px,1.55vw,22px);font-weight:800}
  .cp-stage .edit-tb,.cp-stage .cp-foot{font-size:16px;font-weight:650}
 }
+
+@media screen{
+ .cp-stage .welcome-tb .cp-cta,.cp-stage .mobile-next,.cp-stage .cp-cta{
+   background:white;color:#650f24;border:0;border-radius:12px;box-shadow:0 2px 8px #41071620;
+ }
+ .cp-stage .cp-cta:hover,.cp-stage .mobile-next:hover{background:#fff3f5;color:#460716}
+}
