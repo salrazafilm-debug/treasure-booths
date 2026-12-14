@@ -9,7 +9,7 @@ export const priceLine = `Forever Treasures (prints) start at ${money(P[0])} for
 export const HOME_FAQS = [
   ['How does booking work?', 'Pick Prints or Digital Only, choose your hours, and send us your event details and date. We’ll reply by email or text to talk through your date and finalize everything together. Sending a request doesn’t reserve your date or require payment.'],
   ['What’s the difference between digital and prints?', 'Digital Treasures includes unlimited photo sessions, digital downloads, and instant photo sharing. Forever Treasures includes unlimited sessions, unlimited 2×6 photo strips, a personalized strip design, and an on-site attendant.'],
-  ['How long can I book?', 'Choose 2, 3, 4, or 5+ hours. Our 5+ hour package is one flat price with no cap — we stay as long as your event runs.'],
+  ['How long can I book?', 'Choose 2, 3, 4, or 5+ hours. With 5+ hours, you pay one flat rate. Treasure Booths decides when to wrap up after the first five hours.'],
   ['What backdrop do you use?', 'A white backdrop is included with every booking. You can bring your own backdrop or ask us about a specific color — just tell us in the booking form.'],
   ['Where do you travel?', 'We serve Washington, DC, Maryland, and Virginia. Enter the full venue address with your request so we can confirm coverage and share any location-related costs before you commit.'],
   ['What does the booth need at the venue?', 'Please plan for a level, sheltered area near a reliable power outlet, with room for the booth and your guests. We’ll confirm the exact footprint, access, and setup schedule with you before the event.'],
@@ -33,13 +33,13 @@ export const OCCASION_PAGES = [
     intro: 'A wedding is full of moments your photographer can’t be everywhere for. A Treasure Booths photo booth gives guests a place to be silly, sweet and completely themselves, and leaves you with keepsakes you never had to stage.',
     sections: [
       ['Prints or digital for your wedding', ['Forever Treasures gives guests unlimited 2×6 printed photo strips with a personalized strip design, plus an on-site attendant to keep things moving. Printed strips make easy favors and guest-book keepsakes.', 'Digital Treasures sends photos straight to guests’ phones with instant sharing and downloads, a simple way to collect everyone’s favorites the same night.']],
-      ['How many hours should you book?', ['Our packages run 2, 3, 4 or 5+ hours. A shorter booking can cover cocktail hour and the start of the reception, while longer packages keep the booth going through dinner and the dance floor. The 5+ hour package is one flat price, and we stay as long as your celebration runs.']],
+      ['How many hours should you book?', ['Our packages run 2, 3, 4 or 5+ hours. A shorter booking can cover cocktail hour and the start of the reception, while longer packages keep the booth going through dinner and the dance floor. With 5+ hours, you pay one flat rate. Treasure Booths decides when to wrap up after the first five hours.']],
       ['Backdrop and setup', ['A white backdrop is included with every booking. You can bring your own backdrop or ask about a specific color to match your wedding palette. Share your venue address in the booking form and we’ll confirm space, power and access with you before the day.']],
     ],
     faqs: [
       ['Can the booth match our wedding colors?', 'White is included, and you can bring your own backdrop or ask us about a specific color. Tell us in the booking form.'],
       ['Do guests get copies of their photos?', 'Yes. Digital Treasures includes digital downloads and instant sharing, and Forever Treasures adds unlimited printed 2×6 strips for guests to take home.'],
-      ['Do you stay for the whole reception?', 'Choose 2, 3, 4 or 5+ hours. The 5+ hour package is unlimited, so we stay as long as the event runs.'],
+      ['Do you stay for the whole reception?', 'Choose 2, 3, 4 or 5+ hours. With 5+ hours, you pay one flat rate. Treasure Booths decides when to wrap up after the first five hours.'],
     ],
   },
   {
@@ -56,7 +56,7 @@ export const OCCASION_PAGES = [
     faqs: [
       ['Is the booth good for kids’ parties?', 'Yes. Guests of all ages can use it, and the booth runs unlimited sessions for the time you book.'],
       ['Can you set up at a home or backyard?', 'We can work at venues, homes and outdoor spaces as long as there is a level, sheltered area near power. We’ll confirm details with you before the event.'],
-      ['How long should I book?', 'Choose 2, 3, 4 or 5+ hours. Shorter bookings suit smaller parties, and the 5+ hour package is unlimited.'],
+      ['How long should I book?', 'Choose 2, 3, 4 or 5+ hours. Shorter bookings suit smaller parties. With 5+ hours, you pay one flat rate. Treasure Booths decides when to wrap up after the first five hours.'],
     ],
   },
   {

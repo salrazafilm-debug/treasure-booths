@@ -30,18 +30,31 @@ Deno.serve(async (req) => {
   if (!payment || payment.status !== 'COMPLETED' || !payment.order_id) return new Response('ignored');
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-  const { data: c } = await db.from('contracts').select('id, booking_id, payment_status').eq('square_order_id', payment.order_id).maybeSingle();
+  const { data: c, error: lookupError } = await db.from('contracts').select('*').eq('square_order_id', payment.order_id).maybeSingle();
+  if (lookupError) return new Response('retry',{status:503});
   if (!c || c.payment_status === 'paid') return new Response('ok');
   const amount = Math.round(Number(payment.amount_money?.amount || 0) / 100);
-  const { data: paid } = await db.from('contracts')
-    .update({ payment_status: 'paid', payment_method: 'square', paid_amount: amount, paid_at: new Date().toISOString(), receipt_email_sent_at: new Date().toISOString() })
-    .eq('id', c.id).neq('payment_status', 'paid').select('*').maybeSingle();
+  if (c.status !== 'signed' || !c.deposit || payment.amount_money?.currency !== 'USD' || payment.amount_money?.amount !== c.deposit*100) {
+    await emailAdmin('Review Square payment', 'Payment needs review', ['Verify the agreement and payment amount in Square.'], c);
+    return new Response('review');
+  }
+  const { data: paid, error: paymentError } = await db.from('contracts')
+    .update({ payment_status: 'paid', payment_method: 'square', paid_amount: amount, paid_at: new Date().toISOString(), receipt_email_sent_at: null })
+    .eq('id', c.id).eq('status','signed').neq('payment_status', 'paid').select('*').maybeSingle();
+  if (paymentError) {
+    if (paymentError.code !== 'P0001') return new Response('retry',{status:503});
+    const {error} = await db.from('booking_events').insert({booking_id:c.booking_id,kind:'payment_review',detail:{message:paymentError.message,square_payment_id:payment.id}});
+    if(error) return new Response('retry',{status:503});
+    await emailAdmin('Square payment needs review','Payment received, reservation on hold',[paymentError.message],c);
+    return new Response('review');
+  }
   if (!paid) return new Response('ok'); // another delivery of this event got here first
   await confirmBookingOnPayment(db, c.booking_id);
   const [receipt] = await Promise.all([
     emailDepositReceipt(paid),
     emailAdmin(`💳 Deposit paid: ${money(amount)} from ${paid.client_name}`, 'Card deposit received', [`${paid.client_name} paid ${money(amount)} by card through Square. The booking is now confirmed.`], paid),
   ]);
+  if(receipt.ok) await db.from('contracts').update({receipt_email_sent_at:new Date().toISOString()}).eq('id',c.id);
   await db.from('booking_events').insert({ booking_id: c.booking_id, kind: 'deposit_paid', detail: { method: 'square', amount, square_payment_id: payment.id, emailed: receipt.ok, email_error: receipt.error || null } });
   return new Response('ok');
 });

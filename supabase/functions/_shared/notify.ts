@@ -30,7 +30,7 @@ export function emailSignedCopy(c: Contract) {
     preheader: `Signed ${prettyDate(c.event_date)}. Here is your copy.`,
     heading: `Thank you for signing, ${firstName(c.client_name)}!`,
     paragraphs: [
-      'Your signed rental agreement is saved. Use the button below any time to view it, print it or save it as a PDF. Only you and Treasure Booths can open this link.',
+      'Your signed rental agreement is saved. Use the button below any time to view it, print it or save it as a PDF. Keep this private link safe.',
       ...(Number(c.deposit) > 0 && c.payment_status !== 'paid' ? [`Your date is reserved once your ${money(c.deposit)} deposit is received. You can pay by card or Zelle from the same page.`] : []),
     ],
     details: contractRows(c),

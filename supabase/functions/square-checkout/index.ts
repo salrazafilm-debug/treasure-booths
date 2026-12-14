@@ -23,8 +23,9 @@ Deno.serve(async (req) => {
   const { data: c } = await db.from('contracts').select('*').eq('token', token).eq('status', 'signed').maybeSingle();
   if (!c) return json({ error: 'Please sign the contract first.' }, 409);
   if (c.payment_status === 'paid') return json({ error: 'Your deposit is already paid. Thank you!' }, 409);
-  const amount = Number(c.deposit) > 0 ? Number(c.deposit) : Number(c.total);
-  if (!(amount > 0)) return json({ error: 'There is no deposit due on this contract.' }, 409);
+  if (c.payment_method === 'zelle' && c.payment_status === 'pending') return json({error:'Your Zelle payment is being verified.'},409);
+  const amount = Number(c.deposit);
+  if (!(amount > 0 && amount <= c.total)) return json({ error: 'There is no deposit due on this contract.' }, 409);
   if (c.square_payment_url && c.payment_method === 'square') return json({ url: c.square_payment_url });
 
   const res = await fetch(`${api}/v2/online-checkout/payment-links`, {
@@ -48,9 +49,10 @@ Deno.serve(async (req) => {
     return json({ error: 'Card checkout is unavailable right now. Please use Zelle or try again later.' }, 502);
   }
   const link = data.payment_link;
-  await db.from('contracts').update({
+  const {error: saveError} = await db.from('contracts').update({
     payment_method: 'square', payment_status: 'pending',
     square_payment_link_id: link.id, square_order_id: link.order_id, square_payment_url: link.url,
-  }).eq('id', c.id);
+  }).eq('id', c.id).eq('status','signed').eq('payment_status','unpaid').select('id').single();
+  if(saveError) return json({error:'Refresh to check your deposit status.'},409);
   return json({ url: link.url });
 });
