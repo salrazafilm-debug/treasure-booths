@@ -53,10 +53,17 @@ function Center({ children }) {
 
 function SignIn() {
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [state, setState] = useState('idle');
   const [error, setError] = useState('');
   async function send(e) {
     e.preventDefault(); setError(''); setState('sending');
+    if (password) {
+      // Email + password sign-in. Admin access is still checked by the database (admin_users).
+      const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (err) { setError('That email and password did not match.'); setState('idle'); }
+      return;
+    }
     const { error: err } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: window.location.origin + '/admin/', shouldCreateUser: false } });
     // The same answer whether or not the address is an admin, so the page reveals nothing.
     if (err && !/signup|not allowed|not found/i.test(err.message)) { setError(err.message); setState('idle'); return; }
@@ -69,8 +76,9 @@ function SignIn() {
         ? <p className="adm-ok">If {email} is an admin address, a sign-in link is on its way. Open it on this device.</p>
         : <form onSubmit={send} className="adm-form">
             <label>Admin email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
+            <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Leave blank to get an email link" /></label>
             {error && <p className="adm-alert" role="alert">{error}</p>}
-            <button className="adm-btn primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Email me a sign-in link'}</button>
+            <button className="adm-btn primary" disabled={state === 'sending'}>{state === 'sending' ? (password ? 'Signing in…' : 'Sending…') : (password ? 'Sign in' : 'Email me a sign-in link')}</button>
           </form>}
     </Center>
   );
