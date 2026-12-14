@@ -18,23 +18,12 @@ function initial(b,c) {
   return price({...f,deposit:c?.deposit,custom:c?.custom_price??(f.package_price!==standard(f)),
     autoDeposit:c?.auto_deposit??(!c||c.deposit===depositFor(c.total))});
 }
-// Write a clause in your own words, optionally let the AI tidy or finish it, then add it to the agreement.
+// Write a clause in your own words and add it to the agreement.
 // Clauses use the agreement's format, "Title. Text.", so they show up with a heading like the standard terms.
 export function ClauseHelper({onAdd}){
   const [title,setTitle]=useState('');
   const [text,setText]=useState('');
-  const [busy,setBusy]=useState(false);
   const [note,setNote]=useState('');
-  async function polish(){
-    setNote('');setBusy(true);
-    try{
-      const {data,error}=await supabase.functions.invoke('polish-clause',{body:{draft:text,title}});
-      if(error){let m=error.message;try{const j=await error.context?.json?.();if(j?.error)m=j.error}catch{/* keep message */}throw new Error(m)}
-      if(data?.title)setTitle(data.title);
-      setText(data.text);setNote('Rewritten. Edit it if you like, then add it.');
-    }catch(e){setNote(e.message)}
-    finally{setBusy(false)}
-  }
   function add(){
     const t=title.trim().replace(/\.+$/,''),x=text.trim().replace(/\s*\n+\s*/g,' ');
     if(!x)return setNote('Write the clause first.');
@@ -46,8 +35,7 @@ export function ClauseHelper({onAdd}){
     <label>Heading (optional)<input value={title} maxLength={60} onChange={e=>setTitle(e.target.value)} placeholder="Backdrop changes"/></label>
     <label>Clause<textarea rows={3} maxLength={1500} value={text} onChange={e=>setText(e.target.value)} placeholder="e.g. we allow backdrop changes just let us know at least a week or two before the date"/></label>
     <div className="clause-actions">
-      <button type="button" className="adm-btn" disabled={busy||text.trim().length<3} onClick={polish}>{busy?'Writing…':'✨ Polish with AI'}</button>
-      <button type="button" className="adm-btn primary" disabled={busy} onClick={add}>Add clause</button>
+      <button type="button" className="adm-btn primary" onClick={add}>Add clause</button>
     </div>
     {note&&<p className="clause-note" role="status">{note}</p>}
   </div>;

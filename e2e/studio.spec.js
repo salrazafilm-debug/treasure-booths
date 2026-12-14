@@ -64,15 +64,11 @@ test('manual custom quote survives changes and uses a safe preview', async ({pag
   expect(saved[0].p_form).toMatchObject({total:825,deposit:165,custom:true,hours:5,package:'digital'});
 });
 
-test('admin adds a custom clause, polished by AI, to the agreement', async ({page}) => {
+test('admin adds a custom clause to the agreement', async ({page}) => {
   await page.addInitScript(()=>localStorage.setItem('sb-sfiqulwxfkqzzrzpvgfs-auth-token',JSON.stringify({
     access_token:'mock',refresh_token:'mock',expires_at:4000000000,user:{email:'owner@example.com'}
   })));
-  const saved=[];const asked=[];
-  await page.route(API+'/functions/v1/polish-clause',async route=>{
-    asked.push(route.request().postDataJSON());
-    await route.fulfill({json:{title:'Backdrop changes',text:'You may change your backdrop. Just let us know at least one to two weeks before your event date.'}});
-  });
+  const saved=[];
   await page.route(API+'/rest/v1/**',async route=>{
     const resource=new URL(route.request().url()).pathname.split('/').pop();
     if(resource==='save_quote'){saved.push(route.request().postDataJSON());return route.fulfill({json:{booking_id:'demo',id:'draft'}});}
@@ -84,10 +80,8 @@ test('admin adds a custom clause, polished by AI, to the agreement', async ({pag
   await page.getByText('Continue').click();
   await page.getByLabel('Event date').fill('2090-06-19');
   await page.getByText('Continue').click();
-  await page.getByLabel('Clause',{exact:true}).fill('we allow backdrop changes jsut let us know at least a week or two before date');
-  await page.getByRole('button',{name:/Polish with AI/}).click();
-  await expect(page.getByLabel('Heading (optional)')).toHaveValue('Backdrop changes');
-  expect(asked[0].draft).toContain('backdrop changes');
+  await page.getByLabel('Heading (optional)').fill('Backdrop changes');
+  await page.getByLabel('Clause',{exact:true}).fill('You may change your backdrop. Just let us know at least one to two weeks before your event date.');
   await page.getByRole('button',{name:'Add clause'}).click();
   await expect(page.getByLabel(/Agreement terms/)).toHaveValue(/\n\nBackdrop changes\. You may change your backdrop\./);
   await page.getByText('Continue').click();
