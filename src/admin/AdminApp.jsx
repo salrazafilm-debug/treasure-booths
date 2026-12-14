@@ -1,3 +1,4 @@
+import {LanguageGate} from '../contract/Language.jsx';
 import React, { useCallback, useEffect, useState } from 'react';
 import { LogOut, RefreshCw, Search, ArrowLeft, FilePlus2 } from 'lucide-react';
 import { supabase, callAdminFunction } from './client.js';
@@ -123,7 +124,7 @@ function Dashboard({ session }) {
       <strong>Test contract · No emails or charges </strong>
       <button className="adm-btn" onClick={()=>setSample(null)}>Exit test</button>
     </div>
-    <ContractView c={sample} practice onUpdate={setSample}/>
+    <div style={{position:"relative"}}><LanguageGate><ContractView c={sample} practice onUpdate={setSample}/></LanguageGate></div>
   </>;
   return <main className="adm">
     <header className="adm-top"><img width="126" src="/treasure-booths-logo.webp" alt="Treasure Booths"/>

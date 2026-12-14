@@ -52,6 +52,8 @@ test('client contract: review, draw-sign, then pay the deposit by Zelle', async 
   await page.route(API + '/rest/v1/rpc/choose_zelle', async (route) => { contract = { ...contract, payment_status: 'pending', payment_method: 'zelle' }; await route.fulfill({ json: contract }); });
 
   await page.goto('/contract/#' + TOKEN);
+  await page.getByRole('button',{name:'English',exact:true}).click();
+  await expect(page.locator('.language-card')).toHaveCount(0);
   await expect(page.locator('[aria-current="step"]')).toHaveText('1Details');
   if(page.viewportSize().width<=820){
     await expect(page.locator('.cp-panel')).toBeHidden();
@@ -123,6 +125,8 @@ test('signature dialog fits a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route(API + '/rest/v1/rpc/get_contract', (route) => route.fulfill({ json: CONTRACT }));
   await page.goto('/contract/#' + TOKEN);
+  await page.getByRole('button',{name:'English',exact:true}).click();
+  await expect(page.locator('.language-card')).toHaveCount(0);
   await expect(page.locator('[aria-current="step"]')).toHaveText('1Details');
   if(page.viewportSize().width<=820){
     await expect(page.locator('.cp-panel')).toBeHidden();
@@ -140,4 +144,21 @@ test('signature dialog fits a phone screen', async ({ page }) => {
   expect(c.width).toBeGreaterThan(300);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+});
+
+test('Spanish agreement allows a return to details',async({page})=>{
+  await page.route(API+'/rest/v1/rpc/get_contract',route=>route.fulfill({json:{
+    status:'sent',client_name:'Ejemplo',event_type:'Wedding',event_date:'2030-01-01',
+    event_time:'6:00 PM',hours:3,total:400,deposit:80,package:'prints',payment_status:'unpaid'
+  }}));
+  await page.goto('/contract/#'+TOKEN);
+  await page.getByRole('dialog').getByText('Español',{exact:true}).click();
+  await expect(page.locator('.language-card')).toHaveCount(0);
+  const next=page.getByRole('button',{name:'Continuar',exact:true});
+  if(page.viewportSize().width<=820)await next.click();
+  await next.click();
+  await page.getByText('Leer el contrato completo').click();
+  await expect(page.locator('.ct-doc')).toContainText('Boda');
+  await page.getByText(/Volver a los detalles/).click();
+  await expect(next).toBeVisible();
 });

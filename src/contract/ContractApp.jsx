@@ -1,3 +1,4 @@
+import {useCopy, LanguageGate, localLabel} from './Language.jsx';
 import './contract.css';
 import './studio.css';
 import './velvet.css';
@@ -16,7 +17,7 @@ const readToken = () => {
   const fromHash = window.location.hash.slice(1).trim();
   return fromHash || new URLSearchParams(window.location.search).get('t') || '';
 };
-const todayLabel = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const todayLabel = (locale) => new Date().toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
 
 export default function ContractApp() {
   const [intro,showIntro]=useState(()=>{
@@ -90,15 +91,18 @@ export default function ContractApp() {
       </main>
     );
   }
-  return <>{curtain}<div inert={intro}><ContractView key={token} delayed={delayed} c={c} token={token} onUpdate={(next) => setState({ loading: false, contract: next, error: '' })} returnedFromCard={returnedFromCard} /></div></>;
+  return <>{curtain}<LanguageGate key={token} intro={intro}><ContractView key={token} delayed={delayed} c={c} token={token} onUpdate={(next) => setState({ loading: false, contract: next, error: '' })} returnedFromCard={returnedFromCard} /></LanguageGate></>;
 }
 
 
 export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, practice = false, preview = false }) {
+  const tr=useCopy();
   const [opened,setOpened]=useState(false);
   const [confirmed,confirmDetails]=useState(false);
   const panel=useRef(null);
   function move(next){
+    reviewDetails(!next);
+    setOpened(true);
     confirmDetails(next);
     requestAnimationFrame(()=>{panel.current?.focus({preventScroll:true});window.scrollTo(0,0)});
   }
@@ -116,55 +120,57 @@ export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, pr
   const paid = reserved(c);
   const pending = c.payment_status === 'pending' && c.payment_method === 'zelle';
   const review = signed && (!deposit || (!paid && c.payment_status==='paid'));
-  const heading = paid ? 'Date reserved' : review ? 'Payment review' : pending ? 'Verifying your deposit' : signed ? 'Pay your deposit' : 'Rental Agreement';
-  const step = paid ? 3 : signed ? 2 : confirmed || preview ? 1 : 0;
+  const heading = paid ? tr("Date reserved","Fecha reservada") : review ? tr("Payment review","Revisión del pago") : pending ? tr("Verifying your deposit","Verificando tu depósito") : signed ? tr("Pay your deposit","Paga tu depósito") : tr("Rental Agreement","Contrato de alquiler");
+  const [reviewing,reviewDetails]=useState(false);
+  const step = reviewing ? 0 : paid ? 3 : signed ? 2 : confirmed || preview ? 1 : 0;
   return <div className="cp cp-stage">
     <header className="cp-hero">
       <img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="639" height="216" />
-      <ol aria-label="Booking progress">{['Details','Agreement','Deposit','Confirmed'].map((label,i)=>
+      <ol aria-label="Booking progress">{[tr("Details","Detalles"),tr("Agreement","Contrato"),tr("Deposit","Depósito"),tr("Confirmed","Confirmado")].map((label,i)=>
         <li key={label} aria-current={step===i?'step':undefined} className={step>i?'done':''}>
           <span>{step>i?<Check size={14}/>:i+1}</span>{label}</li>)}</ol>
     </header>
     <div className={'cp-grid '+(step===0&&!opened?'summary-first':step===0?'event-open':'later-step')}>
       
       <BookingSummary c={c}>
-        {step===0&&!opened&&<button className="mobile-next" onClick={()=>{setOpened(true);window.scrollTo(0,0);requestAnimationFrame(()=>panel.current?.focus({preventScroll:true}))}}>Continue</button>}
+        {step===0&&!opened&&<button className="mobile-next" onClick={()=>{setOpened(true);window.scrollTo(0,0);requestAnimationFrame(()=>panel.current?.focus({preventScroll:true}))}}>{tr("Continue","Continuar")}</button>}
       </BookingSummary>
       <section key={step} className="cp-panel" tabIndex={-1} ref={panel}>
         {step===0?<div className="welcome-tb">
-          <button className="mobile-prev" onClick={()=>{setOpened(false);window.scrollTo(0,0)}}>← Booking summary</button>
-          <div className="tb-kicker">Your event details</div>
-          <h1>Welcome, <em>{c.client_name}</em></h1>
-          <p>Take a moment to check your booking before you sign.</p>
-          <dl>{[['Event',c.event_type],['Venue',c.venue_name],['Address',c.venue_address],['Backdrop',c.backdrop],['Contact',c.client_email],['Notes',c.notes]].filter(([,v])=>v).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          <button className="cp-cta" onClick={()=>move(true)}>Continue</button>
-          {!practice&&<a className="edit-tb" href={'sms:'+SITE.phoneTel}>Request changes by text</a>}
+          <button className="mobile-prev" onClick={()=>{setOpened(false);window.scrollTo(0,0)}}>← {tr("Booking summary","Resumen de la reserva")}</button>
+          <div className="tb-kicker">{tr("Your event details","Detalles del evento")}</div>
+          <h1>{tr("Welcome,","Te damos la bienvenida,")} <em>{c.client_name}</em></h1>
+          {!signed&&<p>{tr("Take a moment to check your booking before you sign.","Revisa los detalles de tu reserva antes de firmar.")}</p>}
+          <dl>{[[tr("Event","Evento"),localLabel(c.event_type,tr)],[tr("Venue","Lugar"),c.venue_name],[tr("Address","Dirección"),c.venue_address],[tr("Backdrop","Fondo"),localLabel(c.backdrop,tr)],[tr("Contact","Contacto"),c.client_email],[tr("Notes","Notas"),c.notes]].filter(([,v])=>v).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <button className="cp-cta" onClick={()=>move(true)}>{signed?tr("Return to booking","Volver a la reserva"):tr("Continue","Continuar")}</button>
+          {!practice&&<a className="edit-tb" href={'sms:'+SITE.phoneTel}>{tr("Request changes by text","Solicitar cambios por mensaje")}</a>}
         </div>:<>
-        {!signed&&!preview&&<button className="tb-print" onClick={()=>move(false)}>← Back to details</button>}
-        {paid&&<div className="souvenir"><span>♥</span>{c.client_name} · {shortDate(c.event_date)}</div>}
-        <div className="tb-kicker">{paid?'Booking confirmed':signed?'Agreement signed':'Prepared for '+c.client_name}</div>
+        {!preview&&<button className="return-details" onClick={()=>move(false)}>← {tr("Back to details","Volver a los detalles")}</button>}
+        {paid&&<div className="souvenir"><span>♥</span>{c.client_name} · {shortDate(c.event_date,tr('en-US','es-US'))}</div>}
+        <div className="tb-kicker">{paid?tr("Booking confirmed","Reserva confirmada"):signed?tr("Agreement signed","Contrato firmado"):tr("Prepared for ","Preparado para ")+c.client_name}</div>
         <h1>{heading}</h1>
-        {!signed && <p>Review the details and sign below. Your signature and {money(deposit)} deposit reserve your date.</p>}
-        {review && <p>Please contact Treasure Booths to verify the deposit before your date is reserved.</p>}
-        {paid && <div className="cp-paid"><Check/><div><strong>Deposit received · {money(c.paid_amount)}</strong><p>{stamp(c.paid_at)} · {c.payment_method==='square'?'Card':c.payment_method}</p><p>{money(balanceOf(c))} remaining, due by the event.</p></div></div>}
+        {!signed && <p>{tr("Review the details and sign below. Your signature and","Revisa los detalles y firma abajo. Tu firma y el depósito de")} {money(deposit)} {tr("deposit reserve your date.","reservan la fecha.")}</p>}
+        {review && <p>{tr("Please contact Treasure Booths to verify the deposit before your date is reserved.","Contacta a Treasure Booths para verificar el depósito antes de reservar tu fecha.")}</p>}
+        {paid && <div className="cp-paid"><Check/><div><strong>{tr("Deposit received","Depósito recibido")} · {money(c.paid_amount)}</strong><p>{stamp(c.paid_at,tr('en-US','es-US'))} · {c.payment_method==='square'?tr("Card","Tarjeta"):c.payment_method}</p><p>{money(balanceOf(c))} {tr("remaining, due by the event.","pendientes, a pagar a más tardar el día del evento.")}</p></div></div>}
         {signed && !paid && !review && !preview && !practice && <PaySection c={c} token={token} deposit={deposit} onUpdate={onUpdate} checking={returnedFromCard} delayed={delayed}/>}
-        {practice && signed && !paid && <button className="cp-cta" onClick={()=>onUpdate({...c,payment_status:'paid',paid_amount:deposit,paid_at:new Date().toISOString(),payment_method:'Test'})}>Simulate deposit</button>}
+        {practice && signed && !paid && <button className="cp-cta" onClick={()=>onUpdate({...c,payment_status:'paid',paid_amount:deposit,paid_at:new Date().toISOString(),payment_method:'Test'})}>{tr("Simulate deposit","Simular depósito")}</button>}
         <details ref={paper} className="tb-paper" key={String(signed)}>
-          <summary><FileText size={20}/>{signed?'Signed agreement':'Read full agreement'}</summary>
+          <summary><FileText size={20}/>{signed?tr("Signed agreement","Contrato firmado"):tr("Read full agreement","Leer el contrato completo")}</summary>
           <ContractDocument c={c}/>
         </details>
-        <button type="button" className="tb-print" onClick={()=>window.print()}><Download size={16}/> Print or save PDF</button>
-        {signed ? <p className="cp-receipt">Signed by {c.signer_name} · {stamp(c.signed_at)}. This page is your copy. Keep the link private.</p> :
+        <button type="button" className="tb-print" onClick={()=>window.print()}><Download size={16}/> {tr("Print or save PDF","Imprimir o guardar PDF")}</button>
+        {signed ? <p className="cp-receipt">{tr("Signed by","Firmado por")} {c.signer_name} · {stamp(c.signed_at,tr('en-US','es-US'))}. {tr("This page is your copy. Keep the link private.","Esta página es tu copia. Mantén el enlace en privado.")}</p> :
           preview ? <div className="tb-preview-sign">Client signature · Preview only</div> :
           <SignForm practice={practice} c={c} token={token} deposit={deposit} onSigned={next=>{onUpdate(next);window.scrollTo(0,0)}}/>}
         </>}
       </section>
     </div>
-    {!practice&&<footer className="cp-foot">Need a change? <a href={'tel:'+SITE.phoneTel}>Call or text {SITE.phone}</a></footer>}
+    {!practice&&<footer className="cp-foot">{tr("Need a change?","¿Necesitas un cambio?")} <a href={'tel:'+SITE.phoneTel}>{tr("Call or text","Llama o escribe al")} {SITE.phone}</a></footer>}
   </div>;
 }
 
 function SignForm({ practice, c, token, deposit, onSigned, innerRef }) {
+  const tr=useCopy();
   const [name, setName] = useState(c.client_name || '');
   const [agree, setAgree] = useState(false);
   const [signature, setSignature] = useState(null);
@@ -174,9 +180,9 @@ function SignForm({ practice, c, token, deposit, onSigned, innerRef }) {
   const adopt = (v) => { setSignature(v); if (v.text) setName(v.text); };
   async function sign(e) {
     e.preventDefault(); setError(''); setTried(true);
-    if (!agree) { setError('Please tick the box to agree to the rental agreement.'); return; }
-    if (!signature) { setError('Please add your signature: tap the signature box to type or draw it.'); return; }
-    if (name.trim().length < 2) { setError('Please type your full name.'); return; }
+    if (!agree) { setError(tr("Please tick the box to agree to the rental agreement.","Marca la casilla para aceptar el contrato.")); return; }
+    if (!signature) { setError(tr("Please add your signature: tap the signature box to type or draw it.","Toca el recuadro para escribir o dibujar tu firma.")); return; }
+    if (name.trim().length < 2) { setError(tr("Please type your full name.","Escribe tu nombre completo.")); return; }
     setBusy(true);
     try {
       if(practice){
@@ -192,20 +198,21 @@ function SignForm({ practice, c, token, deposit, onSigned, innerRef }) {
   }
   return (
     <form className="cp-sign" onSubmit={sign} ref={innerRef} noValidate>
-      <label className="cp-check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>I have read and agree to the terms of this Rental Agreement.</span></label>
+      <label className="cp-check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>{tr("I have read and agree to the terms of this Rental Agreement.","He leído y acepto las condiciones de este contrato de alquiler.")}</span></label>
       <div className="cp-sign-row">
-        <div className="cp-field sig"><span id="sig-label">Your Signature <i>*</i></span><SignatureField value={signature} onChange={adopt} name={name || c.client_name} invalid={tried && !signature} /></div>
-        <label className="cp-field"><span>Full Name <i>*</i></span><input type="text" autoComplete="name" maxLength={100} value={name} onChange={(e) => {setName(e.target.value);if(signature?.text)setSignature(null);}} placeholder={c.client_name || 'Your full name'} aria-invalid={tried && name.trim().length < 2} /></label>
-        <label className="cp-field date"><span>Date <i>*</i></span><input type="text" readOnly value={todayLabel()} /></label>
+        <div className="cp-field sig"><span id="sig-label">{tr("Your Signature","Tu firma")} <i>*</i></span><SignatureField value={signature} onChange={adopt} name={name || c.client_name} invalid={tried && !signature} /></div>
+        <label className="cp-field"><span>{tr("Full Name","Nombre completo")} <i>*</i></span><input type="text" autoComplete="name" maxLength={100} value={name} onChange={(e) => {setName(e.target.value);if(signature?.text)setSignature(null);}} placeholder={c.client_name || tr("Your full name","Tu nombre completo")} aria-invalid={tried && name.trim().length < 2} /></label>
+        <label className="cp-field date"><span>{tr("Date","Fecha")} <i>*</i></span><input type="text" readOnly value={todayLabel(tr('en-US','es-US'))} /></label>
       </div>
       {error && <p className="cp-alert" role="alert">{error}</p>}
-      <button type="submit" className="cp-cta" disabled={busy}><PenLine size={22} aria-hidden="true" /> {busy ? 'Signing…' : 'Sign agreement'}</button>
-      <p className="cp-fine">Next, choose card or Zelle. Signing alone does not charge you.</p>
+      <button type="submit" className="cp-cta" disabled={busy}><PenLine size={22} aria-hidden="true" /> {busy ? tr("Signing…","Firmando…") : tr("Sign agreement","Firmar contrato")}</button>
+      <p className="cp-fine">{tr("Next, choose card or Zelle. Signing alone does not charge you.","Después, elige tarjeta o Zelle. Firmar no genera ningún cargo.")}</p>
     </form>
   );
 }
 
 function PaySection({ c, token, deposit, onUpdate, checking, delayed }) {
+  const tr=useCopy();
   const [method, setMethod] = useState(c.payment_method === 'zelle' ? 'zelle' : '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -224,21 +231,21 @@ function PaySection({ c, token, deposit, onUpdate, checking, delayed }) {
   }
   return (
     <div className="cp-pay">
-      {!zellePending&&<h3>Deposit · {money(deposit)}</h3>}
-      {checking && !zellePending && <p className="cp-fine">{delayed?'Still waiting for Square. Refresh or contact us before paying again.':'Checking your payment…'}</p>}
+      {!zellePending&&<h3>{tr("Deposit","Depósito")} · {money(deposit)}</h3>}
+      {checking && !zellePending && <p className="cp-fine">{delayed?tr("Still waiting for Square. Refresh or contact us before paying again.","Esperando a Square. Actualiza la página o contáctanos antes de volver a pagar."):tr("Checking your payment…","Verificando tu pago…")}</p>}
       <div className="cp-pay-opts" hidden={zellePending || checking}>
-        <button type="button" className={'cp-opt' + (method === 'card' ? ' on' : '')} onClick={() => { setMethod('card'); card(); }} disabled={busy}><CreditCard size={24} aria-hidden="true" /><strong>Card</strong><small>Secure checkout by Square</small></button>
-        <button type="button" className={'cp-opt' + (method === 'zelle' ? ' on' : '')} onClick={() => setMethod('zelle')} disabled={busy||c.payment_method==='square'&&c.payment_status==='pending'}><Smartphone size={24} aria-hidden="true" /><strong>Zelle</strong><small>From your banking app</small></button>
+        <button type="button" className={'cp-opt' + (method === 'card' ? ' on' : '')} onClick={() => { setMethod('card'); card(); }} disabled={busy}><CreditCard size={24} aria-hidden="true" /><strong>{tr("Card","Tarjeta")}</strong><small>{tr("Secure checkout by Square","Pago seguro con Square")}</small></button>
+        <button type="button" className={'cp-opt' + (method === 'zelle' ? ' on' : '')} onClick={() => setMethod('zelle')} disabled={busy||c.payment_method==='square'&&c.payment_status==='pending'}><Smartphone size={24} aria-hidden="true" /><strong>Zelle</strong><small>{tr("From your banking app","Desde la aplicación de tu banco")}</small></button>
       </div>
-      {zellePending && <p className="cp-ok"><Check size={18}/>Thanks! We'll confirm here as soon as it arrives. Please don’t pay again.</p>}
+      {zellePending && <p className="cp-ok"><Check size={18}/>{tr("Thanks! We'll confirm here as soon as it arrives. Please don’t pay again.","¡Gracias! Confirmaremos aquí cuando llegue el pago. No vuelvas a pagar.")}</p>}
       {method === 'zelle' && !zellePending && (
         <div className="cp-zelle">
-          <p>Send <b>{money(deposit)}</b> with Zelle to:</p>
-          <dl><div><dt>Phone</dt><dd>{PAYMENTS.zelle.phone}</dd></div><div><dt>Name</dt><dd>{PAYMENTS.zelle.name}</dd></div><div><dt>Memo</dt><dd>{c.client_name} · {shortDate(c.event_date)}</dd></div></dl>
-          <button type="button" className="cp-btn" onClick={zelleSent} disabled={busy}>{busy ? 'Saving…' : 'I sent the Zelle payment'}</button>
+          <p>{tr("Send","Envía")} <b>{money(deposit)}</b> {tr("with Zelle to:","por Zelle a:")}</p>
+          <dl><div><dt>{tr("Phone","Teléfono")}</dt><dd>{PAYMENTS.zelle.phone}</dd></div><div><dt>{tr("Name","Nombre")}</dt><dd>{PAYMENTS.zelle.name}</dd></div><div><dt>{tr("Memo","Concepto")}</dt><dd>{c.client_name} · {shortDate(c.event_date,tr('en-US','es-US'))}</dd></div></dl>
+          <button type="button" className="cp-btn" onClick={zelleSent} disabled={busy}>{busy ? tr("Saving…","Guardando…") : tr("I sent the Zelle payment","Ya envié el pago por Zelle")}</button>
         </div>
       )}
-      {method === 'card' && busy && <p className="cp-fine">Opening secure checkout…</p>}
+      {method === 'card' && busy && <p className="cp-fine">{tr("Opening secure checkout…","Abriendo el pago seguro…")}</p>}
       {error && <p className="cp-alert" role="alert">{error}</p>}
     </div>
   );
