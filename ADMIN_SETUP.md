@@ -4,7 +4,7 @@ The code for all of this is in the repo. It only works once these one-time steps
 
 | What | Where it lives |
 | --- | --- |
-| Database tables, security rules, contract functions | `supabase/migrations/20261213000000_admin_bookings.sql` |
+| Database tables, security rules, contract functions | `supabase/migrations/` (two files, run in order) |
 | Client emails (received, accepted, declined, rescheduled, confirmed, contract, message, deposit receipt) | `supabase/functions/booking-received`, `supabase/functions/send-booking-email` |
 | Signed-copy email to the client, and alerts to you (contract signed, Zelle reported, card deposit paid) | `supabase/functions/contract-notify`, `supabase/functions/square-webhook`, `supabase/functions/_shared/notify.ts` |
 | Card deposits | `supabase/functions/square-checkout`, `supabase/functions/square-webhook` |
@@ -16,7 +16,7 @@ The code for all of this is in the repo. It only works once these one-time steps
 ## 1. Database (Supabase, project `sfiqulwxfkqzzrzpvgfs`)
 
 1. Open the Supabase dashboard → **SQL Editor** → New query.
-2. Paste the whole file `supabase/migrations/20261213000000_admin_bookings.sql` and **Run**.
+2. Paste the whole file `supabase/migrations/20261213000000_admin_bookings.sql` and **Run**, then do the same with `20261213000100_service_role_grants.sql`.
 3. Add yourself as the admin (use the email you will sign in with):
    ```sql
    insert into public.admin_users (email) values ('your-email@example.com');
