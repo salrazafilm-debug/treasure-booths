@@ -83,7 +83,10 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
     if(send&&!confirm((current?.status==='sent'?'Replace the previous link and send the revised agreement to ':'Send the agreement to ')+form.client_email+' for '+money(form.total)+'?'))return;
     setBusy(true);report('');
     try{
-      const {data,error}=await supabase.rpc('save_quote',{p_booking:b?.id||null,p_contract:current?.id||null,p_revision:current?.revision??null,p_form:draft});
+      let {data,error}=await supabase.rpc('save_quote',{p_booking:b?.id||null,p_contract:current?.id||null,p_revision:current?.revision??null,p_form:draft});
+      if(error?.code==='PGRST202') {
+        ({data,error}=await saveExistingSchema(b,current,draft));
+      }
       if(error)throw error;
       change(false);
       let note='Draft saved.';
@@ -156,4 +159,41 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
       </div>
     </form>}
   </>;
+}
+
+
+// Only use the original table API when PostgREST explicitly reports the RPC missing.
+// Never retry an uncertain write. Rotate shared links on revisions.
+async function saveExistingSchema(booking, current, draft) {
+  const {custom,autoDeposit,...fields}=draft;
+  const row={
+    name:fields.client_name.trim(),email:fields.client_email.trim(),phone:fields.client_phone.trim(),
+    event_type:fields.event_type,event_date:fields.event_date,event_time:fields.event_time,
+    venue:fields.venue_address.trim(),package:fields.package,hours:fields.hours,
+    quoted_total:fields.package_price,backdrop:fields.backdrop,
+  };
+  let id=booking?.id;
+  if(!id){
+    const inserted=await supabase.from('bookings').insert(row).select('id').single();
+    if(inserted.error)return inserted;
+    id=inserted.data.id;
+  }
+  const updated=await supabase.from('bookings').update(booking?row:{source:'admin',status:'accepted'})
+    .eq('id',id).in('status',['new','accepted','rescheduled']).select('id').single();
+  if(updated.error) {
+    if(!booking && updated.status>=400 && updated.status<500)await supabase.from('bookings').delete().eq('id',id).eq('status','new');
+    return updated;
+  }
+  const table=supabase.from('contracts');
+  if(current?.status==='sent'){
+    fields.token=(crypto.randomUUID()+crypto.randomUUID()).replaceAll('-','');
+    fields.sent_at=null;
+  }
+  const result=await (current?table.update(fields).eq('id',current.id).eq('updated_at',current.updated_at)
+    .in('status',['draft','sent']):table.insert({...fields,booking_id:id})).select('id,booking_id').single();
+  if(result.error && result.status>=400 && result.status<500){
+    if(!booking)await supabase.from('bookings').delete().eq('id',id).eq('source','admin');
+    else await supabase.from('bookings').update(Object.fromEntries(Object.keys(row).map(k=>[k,booking[k]]))).eq('id',id);
+  }
+  return result;
 }
