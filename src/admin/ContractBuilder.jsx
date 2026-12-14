@@ -18,6 +18,30 @@ function initial(b,c) {
   return price({...f,deposit:c?.deposit,custom:c?.custom_price??(f.package_price!==standard(f)),
     autoDeposit:c?.auto_deposit??(!c||c.deposit===depositFor(c.total))});
 }
+// Tidies a clause so it matches the standard terms: a capitalized heading ("Additional terms" if none),
+// sentences that start with a capital and end with a period, and "- item" lines kept as a bullet list.
+const sentence=s=>{
+  s=s.replace(/\s+/g,' ').trim().replace(/\bi\b/g,'I');
+  if(!s)return '';
+  s=s.replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+  return /[.!?:]$/.test(s)?s:s+'.';
+};
+export function formatClause(title,text){
+  const lines=String(text||'').split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  if(!lines.length)return '';
+  const bullet=/^([-*•–]|\d+[.)])\s*/;
+  const intro=[],items=[];
+  for(const l of lines) bullet.test(l)?items.push(l.replace(bullet,'')):(items.length?items.push(l):intro.push(l));
+  let body=sentence(intro.join(' '));
+  if(items.length){
+    if(body)body=body.replace(/\.$/,':');
+    const list=items.map(i=>'- '+sentence(i).replace(/\.$/,'')).join('\n');
+    body=body?body+'\n'+list:list;
+  }
+  let t=String(title||'').replace(/\s+/g,' ').trim().replace(/[.:]+$/,'')||'Additional terms';
+  t=t[0].toUpperCase()+t.slice(1);
+  return `${t}. ${body}`;
+}
 // Write a clause in your own words and add it to the agreement.
 // Clauses use the agreement's format, "Title. Text.", so they show up with a heading like the standard terms.
 export function ClauseHelper({onAdd}){
@@ -25,15 +49,15 @@ export function ClauseHelper({onAdd}){
   const [text,setText]=useState('');
   const [note,setNote]=useState('');
   function add(){
-    const t=title.trim().replace(/\.+$/,''),x=text.trim().replace(/\s*\n+\s*/g,' ');
-    if(!x)return setNote('Write the clause first.');
-    onAdd(t?`${t[0].toUpperCase()+t.slice(1)}. ${x}`:x);
+    const clause=formatClause(title,text);
+    if(!clause)return setNote('Write the clause first.');
+    onAdd(clause);
     setTitle('');setText('');setNote('Added to the agreement below.');
   }
   return <div className="clause-helper">
     <strong>Add to the agreement</strong>
     <label>Heading (optional)<input value={title} maxLength={60} onChange={e=>setTitle(e.target.value)} placeholder="Backdrop changes"/></label>
-    <label>Clause<textarea rows={3} maxLength={1500} value={text} onChange={e=>setText(e.target.value)} placeholder="e.g. we allow backdrop changes just let us know at least a week or two before the date"/></label>
+    <label>Clause (start lines with "-" for a list)<textarea rows={4} maxLength={1500} value={text} onChange={e=>setText(e.target.value)} placeholder="e.g. we allow backdrop changes just let us know at least a week or two before the date"/></label>
     <div className="clause-actions">
       <button type="button" className="adm-btn primary" onClick={add}>Add clause</button>
     </div>
@@ -97,7 +121,6 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
     if(step>=2){
       if(priceError(form))return report(priceError(form));
       if(collisions.length)return report('Choose another time. Setup or service overlaps a reserved booking.');
-      if(!form.terms.trim())return report('Include the rental terms.');
     }
     if(step<3)return jump(step+1);
     if(!e.nativeEvent.submitter)return;
@@ -167,7 +190,7 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
         </div>
         <details open><summary>Agreement terms &amp; notes</summary>
           <ClauseHelper onAdd={clause=>set('terms',form.terms.trim()+'\n\n'+clause)}/>
-          <label>Agreement terms (edit any clause; leave a blank line between clauses)<textarea rows={12} maxLength={20000} value={form.terms} onChange={e=>set('terms',e.target.value)}/></label>
+          <label>Agreement terms, optional (edit any clause; leave a blank line between clauses)<textarea rows={12} maxLength={20000} value={form.terms} onChange={e=>set('terms',e.target.value)}/></label>
           <label>Event notes, visible to client<textarea maxLength={4000} value={form.notes} onChange={e=>set('notes',e.target.value)}/></label>
         </details>
       </>}

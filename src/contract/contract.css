@@ -13,6 +13,8 @@
 .ct-doc h3{margin:0 0 6px;font-size:15px;font-weight:800;color:var(--tb-ink)}
 .ct-doc h3 span{color:var(--tb-wine)}
 .ct-doc p{margin:0 0 6px;color:#3e3027}
+.ct-doc .ct-list{margin:2px 0 8px;padding-left:22px;color:#3e3027}
+.ct-doc .ct-list li{margin:0 0 3px}
 .ct-facts{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px;margin:0}
 .ct-facts div{display:grid;grid-template-columns:100px 1fr;gap:8px;padding:3px 0;border-bottom:1px dashed var(--tb-line)}
 .ct-facts dt{color:var(--tb-soft)}

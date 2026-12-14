@@ -64,6 +64,29 @@ test('manual custom quote survives changes and uses a safe preview', async ({pag
   expect(saved[0].p_form).toMatchObject({total:825,deposit:165,custom:true,hours:5,package:'digital'});
 });
 
+test('agreement terms are optional', async ({page}) => {
+  await page.addInitScript(()=>localStorage.setItem('sb-sfiqulwxfkqzzrzpvgfs-auth-token',JSON.stringify({
+    access_token:'mock',refresh_token:'mock',expires_at:4000000000,user:{email:'owner@example.com'}
+  })));
+  const saved=[];
+  await page.route(API+'/rest/v1/**',async route=>{
+    const resource=new URL(route.request().url()).pathname.split('/').pop();
+    if(resource==='save_quote'){saved.push(route.request().postDataJSON());return route.fulfill({json:{booking_id:'demo',id:'draft'}});}
+    await route.fulfill({json:resource==='is_admin'?true:[]});
+  });
+  await page.goto('/admin/');
+  await page.getByText('New quote').click();
+  await page.getByLabel('Client name').fill('Test Client');
+  await page.getByText('Continue').click();
+  await page.getByLabel('Event date').fill('2090-06-19');
+  await page.getByText('Continue').click();
+  await page.getByLabel(/Agreement terms/).fill('');
+  await page.getByText('Continue').click();
+  await page.getByText('Save draft').click();
+  await expect.poll(()=>saved.length).toBe(1);
+  expect(saved[0].p_form.terms).toBe('');
+});
+
 test('admin adds a custom clause to the agreement', async ({page}) => {
   await page.addInitScript(()=>localStorage.setItem('sb-sfiqulwxfkqzzrzpvgfs-auth-token',JSON.stringify({
     access_token:'mock',refresh_token:'mock',expires_at:4000000000,user:{email:'owner@example.com'}
@@ -80,16 +103,17 @@ test('admin adds a custom clause to the agreement', async ({page}) => {
   await page.getByText('Continue').click();
   await page.getByLabel('Event date').fill('2090-06-19');
   await page.getByText('Continue').click();
-  await page.getByLabel('Heading (optional)').fill('Backdrop changes');
-  await page.getByLabel('Clause',{exact:true}).fill('You may change your backdrop. Just let us know at least one to two weeks before your event date.');
+  await page.getByLabel('Heading (optional)').fill('backdrop changes.');
+  await page.getByLabel(/^Clause/).fill('you may change your backdrop  just let us know a week or two before\n- white is included\n- other colors are $25');
   await page.getByRole('button',{name:'Add clause'}).click();
-  await expect(page.getByLabel(/Agreement terms/)).toHaveValue(/\n\nBackdrop changes\. You may change your backdrop\./);
+  await expect(page.getByLabel(/Agreement terms/)).toHaveValue(/\n\nBackdrop changes\. You may change your backdrop just let us know a week or two before:\n- White is included\n- Other colors are \$25$/);
   await page.getByText('Continue').click();
   await page.getByText('Preview client page').click();
   await page.getByText('Read full agreement').click();
   await expect(page.getByRole('heading',{name:/^\d+\. Backdrop changes$/})).toBeVisible();
+  await expect(page.locator('.ct-list li')).toHaveText(['White is included','Other colors are $25']);
   await page.getByText('Back to quote').click();
   await page.getByText('Save draft').click();
   await expect.poll(()=>saved.length).toBe(1);
-  expect(saved[0].p_form.terms).toContain('Backdrop changes. You may change your backdrop.');
+  expect(saved[0].p_form.terms).toContain('Backdrop changes. You may change your backdrop');
 });
