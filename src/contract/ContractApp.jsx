@@ -2,7 +2,7 @@ import './contract.css';
 import './studio.css';
 import './velvet.css';
 import React, { useEffect, useRef, useState } from 'react';
-import { PenLine, Check, FileText, CreditCard, Smartphone, ArrowRight, Download } from 'lucide-react';
+import { PenLine, Check, FileText, CreditCard, Smartphone, Download } from 'lucide-react';
 import { ContractDocument, BookingSummary, stamp, shortDate, depositOf, balanceOf } from './ContractDocument.jsx';
 import { reserved } from '../lib/booking.js';
 import { SignatureField } from './SignatureField.jsx';
@@ -94,7 +94,7 @@ export default function ContractApp() {
 }
 
 
-export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, preview = false }) {
+export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, practice = false, preview = false }) {
   const [opened,setOpened]=useState(false);
   const [confirmed,confirmDetails]=useState(false);
   const panel=useRef(null);
@@ -128,7 +128,7 @@ export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, pr
     <div className={'cp-grid '+(step===0&&!opened?'summary-first':step===0?'event-open':'later-step')}>
       
       <BookingSummary c={c}>
-        {step===0&&!opened&&<button className="mobile-next" onClick={()=>{setOpened(true);window.scrollTo(0,0);requestAnimationFrame(()=>panel.current?.focus({preventScroll:true}))}}>Continue <ArrowRight size={18}/></button>}
+        {step===0&&!opened&&<button className="mobile-next" onClick={()=>{setOpened(true);window.scrollTo(0,0);requestAnimationFrame(()=>panel.current?.focus({preventScroll:true}))}}>Continue</button>}
       </BookingSummary>
       <section key={step} className="cp-panel" tabIndex={-1} ref={panel}>
         {step===0?<div className="welcome-tb">
@@ -137,8 +137,8 @@ export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, pr
           <h1>Welcome, <em>{c.client_name}</em></h1>
           <p>Take a moment to check your booking before you sign.</p>
           <dl>{[['Event',c.event_type],['Venue',c.venue_name],['Address',c.venue_address],['Backdrop',c.backdrop],['Contact',c.client_email],['Notes',c.notes]].filter(([,v])=>v).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          <button className="cp-cta" onClick={()=>move(true)}>Confirm details &amp; continue <ArrowRight size={19}/></button>
-          <a className="edit-tb" href={'sms:'+SITE.phoneTel}>Request changes by text</a>
+          <button className="cp-cta" onClick={()=>move(true)}>Continue</button>
+          {!practice&&<a className="edit-tb" href={'sms:'+SITE.phoneTel}>Request changes by text</a>}
         </div>:<>
         {!signed&&!preview&&<button className="tb-print" onClick={()=>move(false)}>← Back to details</button>}
         {paid&&<div className="souvenir"><span>♥</span>{c.client_name} · {shortDate(c.event_date)}</div>}
@@ -147,7 +147,8 @@ export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, pr
         {!signed && <p>Review the details and sign below. Your signature and {money(deposit)} deposit reserve your date.</p>}
         {review && <p>Please contact Treasure Booths to verify the deposit before your date is reserved.</p>}
         {paid && <div className="cp-paid"><Check/><div><strong>Deposit received · {money(c.paid_amount)}</strong><p>{stamp(c.paid_at)} · {c.payment_method==='square'?'Card':c.payment_method}</p><p>{money(balanceOf(c))} remaining, due by the event.</p></div></div>}
-        {signed && !paid && !review && !preview && <PaySection c={c} token={token} deposit={deposit} onUpdate={onUpdate} checking={returnedFromCard} delayed={delayed}/>}
+        {signed && !paid && !review && !preview && !practice && <PaySection c={c} token={token} deposit={deposit} onUpdate={onUpdate} checking={returnedFromCard} delayed={delayed}/>}
+        {practice && signed && !paid && <button className="cp-cta" onClick={()=>onUpdate({...c,payment_status:'paid',paid_amount:deposit,paid_at:new Date().toISOString(),payment_method:'Test'})}>Simulate deposit</button>}
         <details ref={paper} className="tb-paper" key={String(signed)}>
           <summary><FileText size={20}/>{signed?'Signed agreement':'Read full agreement'}</summary>
           <ContractDocument c={c}/>
@@ -155,15 +156,15 @@ export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, pr
         <button type="button" className="tb-print" onClick={()=>window.print()}><Download size={16}/> Print or save PDF</button>
         {signed ? <p className="cp-receipt">Signed by {c.signer_name} · {stamp(c.signed_at)}. This page is your copy. Keep the link private.</p> :
           preview ? <div className="tb-preview-sign">Client signature · Preview only</div> :
-          <SignForm c={c} token={token} deposit={deposit} onSigned={next=>{onUpdate(next);window.scrollTo(0,0)}}/>}
+          <SignForm practice={practice} c={c} token={token} deposit={deposit} onSigned={next=>{onUpdate(next);window.scrollTo(0,0)}}/>}
         </>}
       </section>
     </div>
-    <footer className="cp-foot">Need a change? <a href={'tel:'+SITE.phoneTel}>Call or text {SITE.phone}</a></footer>
+    {!practice&&<footer className="cp-foot">Need a change? <a href={'tel:'+SITE.phoneTel}>Call or text {SITE.phone}</a></footer>}
   </div>;
 }
 
-function SignForm({ c, token, deposit, onSigned, innerRef }) {
+function SignForm({ practice, c, token, deposit, onSigned, innerRef }) {
   const [name, setName] = useState(c.client_name || '');
   const [agree, setAgree] = useState(false);
   const [signature, setSignature] = useState(null);
@@ -178,6 +179,10 @@ function SignForm({ c, token, deposit, onSigned, innerRef }) {
     if (name.trim().length < 2) { setError('Please type your full name.'); return; }
     setBusy(true);
     try {
+      if(practice){
+        onSigned({...c,status:'signed',signer_name:name.trim(),signed_at:new Date().toISOString(),signature_data:signature.png});
+        return;
+      }
       const next = await rpc('sign_contract', { p_token: token, p_name: name.trim(), p_user_agent: navigator.userAgent.slice(0, 300), p_signature: signature.png });
       // Emails the client their signed copy and lets Treasure Booths know (best effort).
       callFunction('contract-notify', { token, event: 'signed' }).catch(() => {});
@@ -194,7 +199,7 @@ function SignForm({ c, token, deposit, onSigned, innerRef }) {
         <label className="cp-field date"><span>Date <i>*</i></span><input type="text" readOnly value={todayLabel()} /></label>
       </div>
       {error && <p className="cp-alert" role="alert">{error}</p>}
-      <button type="submit" className="cp-cta" disabled={busy}><PenLine size={22} aria-hidden="true" /> {busy ? 'Signing…' : 'Sign agreement'} <ArrowRight size={22} aria-hidden="true" /></button>
+      <button type="submit" className="cp-cta" disabled={busy}><PenLine size={22} aria-hidden="true" /> {busy ? 'Signing…' : 'Sign agreement'}</button>
       <p className="cp-fine">Next, choose card or Zelle. Signing alone does not charge you.</p>
     </form>
   );

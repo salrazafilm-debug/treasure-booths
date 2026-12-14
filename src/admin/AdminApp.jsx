@@ -5,6 +5,7 @@ import { PRICING, money, hourLabel } from '../data/site.js';
 import { prettyDate, stamp } from '../contract/ContractDocument.jsx';
 import { ContractBuilder } from './ContractBuilder.jsx';
 import './admin.css';
+import { DEFAULT_TERMS } from '../contract/terms.js';
 
 
 export const STATUS = {
@@ -114,8 +115,16 @@ function Dashboard({ session }) {
     if(tab==='Booked' && !reserved(c))return false;
     return [b.name,b.email,b.phone,b.venue,b.event_type,b.notes].join(' ').toLowerCase().includes(q.trim().toLowerCase());
   });
+  const [sample,setSample]=useState(null);
   const [notice,notify]=useState('');
   const onSaved=async (next,message='')=>{await load();open(next);notify(message)};
+  if(sample)return <>
+    <div style={{position:'sticky',top:0,zIndex:10,background:'#fff7ec',padding:10,textAlign:'center',color:'#520f23'}}>
+      <strong>Test contract · No emails or charges </strong>
+      <button className="adm-btn" onClick={()=>setSample(null)}>Exit test</button>
+    </div>
+    <ContractView c={sample} practice onUpdate={setSample}/>
+  </>;
   return <main className="adm">
     <header className="adm-top"><img width="126" src="/treasure-booths-logo.webp" alt="Treasure Booths"/>
       <span>Studio</span>
@@ -128,7 +137,13 @@ function Dashboard({ session }) {
       {editing?<ContractBuilder key={id||'new'} booking={selected} conflicts={conflicts} onCancel={()=>open(id)} onSaved={onSaved}/>:
         selected?<Detail key={id} b={selected} conflicts={conflicts} onBack={()=>open(null)} edit={()=>open(id,true)} onRefresh={load} onDeleted={()=>onSaved(null)} />:
         <>
-          <div className="adm-heading"><h1>Bookings</h1><button className="adm-btn primary" onClick={()=>open(null,true)}><FilePlus2 size={18}/>New quote</button></div>
+          <div className="adm-heading" style={{flexWrap:'wrap'}}><h1>Bookings</h1>
+          <div className="adm-row-btns"><button className="adm-btn" onClick={()=>setSample({
+            client_name:'Isabella & Mateo',client_email:'test@example.com',event_date:new Date(Date.now()+90*86400000).toISOString().slice(0,10),
+            event_time:'6:00 PM',event_type:'Wedding',venue_name:'The Grand Hall',venue_address:'Annapolis, MD',guest_count:160,
+            package:'prints',package_name:PRICING.prints.name,hours:4,package_price:525,travel_fee:125,discount:0,total:650,deposit:130,
+            status:'sent',payment_status:'unpaid',terms:DEFAULT_TERMS
+          })}>Create test contract</button><button className="adm-btn primary" onClick={()=>open(null,true)}><FilePlus2 size={18}/>New quote</button></div></div>
           <div className="adm-tools">
             <nav>{filters.map(x=><button key={x} aria-pressed={x===tab} onClick={()=>setTab(x)}>{x}</button>)}</nav>
             <label><Search size={18}/><input type="search" aria-label="Search bookings" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search bookings"/></label>
@@ -249,6 +264,14 @@ function Detail({b,conflicts,onBack,edit,onRefresh,onDeleted}){
       {!c&&!closed&&['accepted','rescheduled','declined'].map(k=><button key={k} className="adm-btn" onClick={()=>{setAction(k);setTimeout(()=>document.querySelector('.adm-sub')?.scrollIntoView({block:'center'}),0)}}>{ACTIONS[k].label}</button>)}
       {(sent||signed)&&<a className="adm-btn" target="_blank" rel="noreferrer" href={contractLink(c.token)}>Open client page</a>}
       {c&&!reserved(c)&&c.payment_status==='unpaid'&&<button className="adm-btn danger" disabled={busy} onClick={()=>confirm('Void this agreement and deactivate its link?')&&run(async()=>{const {error}=await supabase.from('contracts').update({status:'void'}).eq('id',c.id).eq('payment_status','unpaid').select('id').single();if(error)throw error;return 'Agreement voided. You can issue a replacement.'})}>Void agreement</button>}
+      {c&&['draft','sent'].includes(c.status)&&c.payment_status==='unpaid'&&!c.paid_amount&&<button className="adm-btn danger" disabled={busy} onClick={()=>{
+        if(!confirm('Permanently delete the agreement for '+b.name+'? Its link will stop working. The inquiry stays.'))return;
+        run(async()=>{
+          const {error}=await supabase.from('contracts').delete().eq('id',c.id).eq('booking_id',b.id).eq('status',c.status).eq('payment_status','unpaid').select('id').single();
+          if(error)throw error;
+          return 'Agreement deleted. The inquiry was kept.';
+        });
+      }}>Delete agreement</button>}
       {!c&&<button className="adm-btn danger" onClick={()=>confirm('Delete this inquiry permanently?')&&run(async()=>{const {error}=await supabase.from('bookings').delete().eq('id',b.id);if(error)throw error;await onDeleted();return ''})}>Delete inquiry</button>}
       {signed&&<p>For a date change, agree in writing and retain the original signed copy.</p>}
     </div></details>
