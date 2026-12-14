@@ -129,3 +129,19 @@
 .cp .cp-foot{font-size:13px}
 }
 }
+
+@media screen and (min-width:821px){
+ .cp-stage{--booking-size:clamp(16px,1.35vw,19px)}
+ .cp-stage .cp-hero li{font-size:clamp(13px,1.22vw,17px);font-weight:750}
+ .cp-stage .tb-scene small,.cp-stage .tb-kicker{font-size:14px;letter-spacing:.14em}
+ .cp-stage .tb-scene h2{font-size:clamp(30px,3.22vw,46px);-webkit-text-stroke:.5px}
+ .cp-stage .cp-panel h1{font-size:clamp(38px,4vw,58px);-webkit-text-stroke:.6px}
+ .cp-stage .tb-scene span,.cp-stage .cp-facts,.cp-stage .tb-price summary{font-size:var(--booking-size);font-weight:700}
+ .cp-stage .tb-ticket p:not(.tb-amount){font-size:var(--booking-size);font-weight:600}
+ .cp-stage .tb-ticket .tb-amount{font-size:clamp(20px,2vw,29px);-webkit-text-stroke:.35px}
+ .cp-stage .welcome-tb p,.cp-stage .welcome-tb dl div{font-size:var(--booking-size);font-weight:550}
+ .cp-stage .welcome-tb dd{font-weight:750}
+ .cp-stage .welcome-tb dt{color:#664537;font-weight:650}
+ .cp-stage .cp-cta{font-size:clamp(18px,1.55vw,22px);font-weight:800}
+ .cp-stage .edit-tb,.cp-stage .cp-foot{font-size:16px;font-weight:650}
+}
