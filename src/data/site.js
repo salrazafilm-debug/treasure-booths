@@ -10,6 +10,12 @@ export const SITE = {
   ogImageAlt: 'Treasure Booths photo booth rentals in Washington DC, Maryland and Virginia',
 };
 
+// How clients pay a contract's deposit (shown on their private contract page).
+export const PAYMENTS = {
+  depositPercent: 20, // default deposit for new contracts; editable per contract in the admin
+  zelle: { phone: '240-601-9451', name: 'Anthony Salas' },
+};
+
 export const PRICING = {
   digital: { name: 'Digital Treasures', tiers: [325, 365, 420, 475] },
   prints: { name: 'Forever Treasures', tiers: [420, 470, 525, 575] },

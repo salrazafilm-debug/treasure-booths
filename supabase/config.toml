@@ -1,0 +1,22 @@
+# Supabase CLI settings for the Treasure Booths project (ref sfiqulwxfkqzzrzpvgfs).
+project_id = "treasure-booths"
+
+# Both functions check who is calling themselves: booking-received only ever emails a brand-new
+# booking once, and send-booking-email verifies the admin's sign-in and the admin_users list.
+# Gateway JWT checks are off so the newer non-JWT publishable keys also work.
+[functions.booking-received]
+verify_jwt = false
+
+[functions.send-booking-email]
+verify_jwt = false
+
+# Need the contract's secret token; amounts and recipients come from the database.
+[functions.contract-notify]
+verify_jwt = false
+
+[functions.square-checkout]
+verify_jwt = false
+
+# Called by Square; checks Square's HMAC signature instead of a JWT.
+[functions.square-webhook]
+verify_jwt = false
