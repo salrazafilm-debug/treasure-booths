@@ -1,5 +1,6 @@
 import './contract.css';
 import './studio.css';
+import './velvet.css';
 import React, { useEffect, useRef, useState } from 'react';
 import { PenLine, Check, FileText, CreditCard, Smartphone, ArrowRight, Download } from 'lucide-react';
 import { ContractDocument, BookingSummary, stamp, shortDate, depositOf, balanceOf } from './ContractDocument.jsx';
@@ -18,6 +19,14 @@ const readToken = () => {
 const todayLabel = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 export default function ContractApp() {
+  const [intro,showIntro]=useState(()=>{
+    try{return !sessionStorage.getItem('tb-reveal')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.search.includes('paid=1')}
+    catch{return false}
+  });
+  function dismiss(){
+    showIntro(false);
+    try{sessionStorage.setItem('tb-reveal','1')}catch{}
+  }
   const [delayed,setDelayed] = useState(false);
   const [token, setToken] = useState(readToken);
   const [state, setState] = useState({ loading: true, contract: null, error: '' });
@@ -60,7 +69,15 @@ export default function ContractApp() {
     },15000);
     return ()=>{active=false;clearInterval(timer)};
   },[token,c?.payment_status,c?.payment_method]);
-  if (loading) return <div className="pv-shell" role="status">Loading your contract…</div>;
+  useEffect(()=>{
+    if(!intro||loading)return;
+    const timer=setTimeout(dismiss,1900);
+    return ()=>clearTimeout(timer);
+  },[loading,intro]);
+  const curtain=intro&&<div className={'reveal-tb'+(loading?'':' enter')}><i/><i/>
+    <div><img src="/treasure-booths-logo.webp" alt="Treasure Booths"/><p role="status">{loading?'Preparing your agreement…':'Welcome'}</p></div>
+    <button onClick={dismiss}>Skip intro</button></div>;
+  if (loading) return curtain || <div className="pv-shell" role="status">Loading your contract…</div>;
   if (error || !c) {
     return (
       <main className="cp cp-stage">
@@ -73,16 +90,22 @@ export default function ContractApp() {
       </main>
     );
   }
-  return <ContractView key={token} delayed={delayed} c={c} token={token} onUpdate={(next) => setState({ loading: false, contract: next, error: '' })} returnedFromCard={returnedFromCard} />;
+  return <>{curtain}<div inert={intro}><ContractView key={token} delayed={delayed} c={c} token={token} onUpdate={(next) => setState({ loading: false, contract: next, error: '' })} returnedFromCard={returnedFromCard} /></div></>;
 }
 
 
 export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, preview = false }) {
+  const [confirmed,confirmDetails]=useState(false);
+  const panel=useRef(null);
+  function move(next){
+    confirmDetails(next);
+    requestAnimationFrame(()=>{panel.current?.focus({preventScroll:true});window.scrollTo(0,0)});
+  }
   const paper = useRef(null);
   useEffect(()=>{
     let prior;
-    const show=()=>{ prior=paper.current.open; paper.current.open=true; };
-    const reset=()=>{paper.current.open=prior;};
+    const show=()=>{ if(!paper.current)return;prior=paper.current.open; paper.current.open=true; };
+    const reset=()=>{if(paper.current)paper.current.open=prior;};
     window.addEventListener('beforeprint',show);
     window.addEventListener('afterprint',reset);
     return ()=>{ window.removeEventListener('beforeprint',show);window.removeEventListener('afterprint',reset); };
@@ -93,17 +116,27 @@ export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, pr
   const pending = c.payment_status === 'pending' && c.payment_method === 'zelle';
   const review = signed && (!deposit || (!paid && c.payment_status==='paid'));
   const heading = paid ? 'Date reserved' : review ? 'Payment review' : pending ? 'Verifying your deposit' : signed ? 'Pay your deposit' : 'Rental Agreement';
-  const step = paid ? 3 : signed ? 2 : 1;
+  const step = paid ? 3 : signed ? 2 : confirmed || preview ? 1 : 0;
   return <div className="cp cp-stage">
     <header className="cp-hero">
       <img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="639" height="216" />
-      <ol aria-label="Booking progress">{['Details','Agreement','Deposit'].map((label,i)=>
+      <ol aria-label="Booking progress">{['Details','Agreement','Deposit','Confirmed'].map((label,i)=>
         <li key={label} aria-current={step===i?'step':undefined} className={step>i?'done':''}>
           <span>{step>i?<Check size={14}/>:i+1}</span>{label}</li>)}</ol>
     </header>
     <div className="cp-grid">
       <BookingSummary c={c}/>
-      <section className="cp-panel">
+      <section key={step} className="cp-panel" tabIndex={-1} ref={panel}>
+        {step===0?<div className="welcome-tb">
+          <div className="tb-kicker">Your event details</div>
+          <h1>Welcome, <em>{c.client_name}</em></h1>
+          <p>Take a moment to check your booking before you sign.</p>
+          <dl>{[['Event',c.event_type],['Venue',c.venue_name],['Address',c.venue_address],['Backdrop',c.backdrop],['Contact',c.client_email],['Notes',c.notes]].filter(([,v])=>v).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <button className="cp-cta" onClick={()=>move(true)}>Confirm details &amp; continue <ArrowRight size={19}/></button>
+          <a className="edit-tb" href={'sms:'+SITE.phoneTel}>Request changes by text</a>
+        </div>:<>
+        {!signed&&!preview&&<button className="tb-print" onClick={()=>move(false)}>← Back to details</button>}
+        {paid&&<div className="souvenir"><span>♥</span>{c.client_name} · {shortDate(c.event_date)}</div>}
         <div className="tb-kicker">{paid?'Booking confirmed':signed?'Agreement signed':'Prepared for '+c.client_name}</div>
         <h1>{heading}</h1>
         {!signed && <p>Review the details and sign below. Your signature and {money(deposit)} deposit reserve your date.</p>}
@@ -118,6 +151,7 @@ export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, pr
         {signed ? <p className="cp-receipt">Signed by {c.signer_name} · {stamp(c.signed_at)}. This page is your copy. Keep the link private.</p> :
           preview ? <div className="tb-preview-sign">Client signature · Preview only</div> :
           <SignForm c={c} token={token} deposit={deposit} onSigned={next=>{onUpdate(next);window.scrollTo(0,0)}}/>}
+        </>}
       </section>
     </div>
     <footer className="cp-foot">Need a change? <a href={'tel:'+SITE.phoneTel}>Call or text {SITE.phone}</a></footer>

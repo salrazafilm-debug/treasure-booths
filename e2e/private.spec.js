@@ -9,7 +9,7 @@ const CONTRACT = {
   total: 650, deposit: 130, backdrop: 'White (included)', notes: 'Gold strip design', terms: 'Reservation. Your date is reserved once signed.\n\nCancellation. Tell us in writing.',
   sent_at: '2089-12-01T15:00:00Z', signed_at: null, signer_name: null, signature_data: null, payment_status: 'unpaid', payment_method: null, paid_amount: null, paid_at: null,
 };
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem('tb-xmas-popup-2026', '1'); } catch {} }); });
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem('tb-xmas-popup-2026', '1'); sessionStorage.setItem('tb-reveal','1'); } catch {} }); });
 
 test('public pages do not load the admin or contract code', async ({ page }) => {
   const urls = [];
@@ -52,6 +52,8 @@ test('client contract: review, draw-sign, then pay the deposit by Zelle', async 
   await page.route(API + '/rest/v1/rpc/choose_zelle', async (route) => { contract = { ...contract, payment_status: 'pending', payment_method: 'zelle' }; await route.fulfill({ json: contract }); });
 
   await page.goto('/contract/#' + TOKEN);
+  await expect(page.locator('[aria-current="step"]')).toHaveText('1Details');
+  await page.getByRole('button',{name:/Confirm details/}).click();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   await expect(page.getByRole('heading', { name: 'Rental Agreement', level: 1 })).toBeVisible();
   const summary = page.locator('.cp-summary');
@@ -116,6 +118,8 @@ test('signature dialog fits a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route(API + '/rest/v1/rpc/get_contract', (route) => route.fulfill({ json: CONTRACT }));
   await page.goto('/contract/#' + TOKEN);
+  await expect(page.locator('[aria-current="step"]')).toHaveText('1Details');
+  await page.getByRole('button',{name:/Confirm details/}).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await page.getByRole('button', { name: 'Add your signature' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add your signature' });
