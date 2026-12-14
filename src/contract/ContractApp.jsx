@@ -24,10 +24,8 @@ export default function ContractApp() {
     try{return !sessionStorage.getItem('tb-reveal')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.search.includes('paid=1')}
     catch{return false}
   });
-  function dismiss(){
-    showIntro(false);
-    try{sessionStorage.setItem('tb-reveal','1')}catch{}
-  }
+  // The curtain plays on every visit and refresh. (Tests set 'tb-reveal' to skip it.)
+  function dismiss(){ showIntro(false); }
   const [delayed,setDelayed] = useState(false);
   const [token, setToken] = useState(readToken);
   const [state, setState] = useState({ loading: true, contract: null, error: '' });
@@ -72,7 +70,7 @@ export default function ContractApp() {
   },[token,c?.payment_status,c?.payment_method]);
   useEffect(()=>{
     if(!intro||loading)return;
-    const timer=setTimeout(dismiss,1900);
+    const timer=setTimeout(dismiss,2900);
     return ()=>clearTimeout(timer);
   },[loading,intro]);
   const curtain=intro&&<div className={'reveal-tb'+(loading?'':' enter')}><i/><i/>
