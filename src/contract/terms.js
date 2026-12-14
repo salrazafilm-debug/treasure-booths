@@ -1,6 +1,6 @@
 // Starting text for a new contract's terms. Every contract stores its own copy, so editing this
 // file never changes a contract that was already sent or signed. Review it before relying on it.
-export const DEFAULT_TERMS = `Reservation. Your date is reserved once this agreement is signed and any deposit shown above is received. Until then the date stays open to other clients.
+export const DEFAULT_TERMS = `Reservation. Your date is reserved once this agreement is signed and the deposit shown above is received. Until then the date stays open to other clients.
 
 Payment. The balance due is payable on or before the event date. Travel costs are shown above and are included in the total.
 

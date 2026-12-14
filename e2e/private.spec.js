@@ -56,12 +56,12 @@ test('client contract: review, draw-sign, then pay the deposit by Zelle', async 
   await expect(page.getByRole('heading', { name: 'Rental Agreement', level: 1 })).toBeVisible();
   const summary = page.locator('.cp-summary');
   await expect(summary).toContainText('Total: $650');
-  await expect(summary).toContainText('Deposit (20%): $130');
+  await expect(summary).toContainText('Deposit due $130');
   await expect(summary).toContainText('~200 Guests');
   await expect(page.locator('.ct-doc')).toContainText('The Grand Hall');
   await expect(page.locator('.ct-doc')).toContainText('Reservation');
 
-  const cta = page.getByRole('button', { name: /sign & pay deposit/i });
+  const cta = page.getByRole('button', { name: /sign agreement/i });
   await cta.click();
   await expect(page.getByRole('alert')).toContainText('tick the box');
   await page.getByLabel(/I have read and agree/).check();
@@ -93,6 +93,7 @@ test('client contract: review, draw-sign, then pay the deposit by Zelle', async 
   await expect(page.getByText(/This page is your copy/)).toBeVisible();
   expect(signedWith.p_name).toBe('Roman Garcia');
   expect(signedWith.p_signature).toMatch(/^data:image\/png;base64,/);
+  await page.getByText('Signed agreement',{exact:true}).click();
   await expect(page.locator('.ct-sig-img')).toBeVisible();
 
   await page.getByRole('button', { name: /Zelle/ }).click();

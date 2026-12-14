@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { LogOut, RefreshCw, Search, ArrowLeft, Mail, Phone, CalendarDays, Clock3, MapPin, Check, X, CalendarClock, BadgeCheck, MessageSquare, Trash2, AlertTriangle, FileText, FilePlus2 } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { LogOut, RefreshCw, Search, ArrowLeft, FilePlus2 } from 'lucide-react';
 import { supabase, callAdminFunction } from './client.js';
 import { PRICING, money, hourLabel } from '../data/site.js';
 import { prettyDate, stamp } from '../contract/ContractDocument.jsx';
@@ -16,16 +16,9 @@ export const STATUS = {
   completed: { label: 'Completed', tone: 'grey' },
   cancelled: { label: 'Cancelled', tone: 'grey' },
 };
-const HOLDS_DATE = ['accepted', 'rescheduled', 'confirmed'];
-const TABS = [
-  ['open', 'Open'], ['new', 'New'], ['accepted', 'Accepted'], ['confirmed', 'Confirmed'], ['declined', 'Declined'], ['all', 'All'],
-];
-const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-
-export function StatusChip({ status }) {
-  const s = STATUS[status] || { label: status, tone: 'grey' };
-  return <span className={'adm-chip tone-' + s.tone}>{s.label}</span>;
-}
+import { stage, range, overlap, reserved, times, today } from '../lib/booking.js';
+import { contractLink } from './client.js';
+import { ContractView } from '../contract/ContractApp.jsx';
 
 export default function AdminApp() {
   const [session, setSession] = useState(null);
@@ -86,199 +79,188 @@ function Dashboard({ session }) {
   const [contracts, setContracts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState('open');
-  const [q, setQ] = useState('');
-  const [selected, setSelected] = useState(() => new URLSearchParams(window.location.search).get('id'));
-
-  const load = useCallback(async () => {
-    setLoading(true); setError('');
-    const [b, c] = await Promise.all([
-      supabase.from('bookings').select('*').order('event_date', { ascending: true }),
-      supabase.from('contracts').select('id, booking_id, status, created_at').order('created_at', { ascending: false }),
+  const [tab,setTab]=useState('Active');
+  const [q,setQ]=useState('');
+  const [id,select]=useState(()=>new URLSearchParams(location.search).get('id'));
+  const [editing,edit]=useState(false);
+  function open(next,editor=false) {
+    const url=new URL(location.href);
+    if(next) url.searchParams.set('id',next); else url.searchParams.delete('id');
+    history.replaceState(null,'',url);
+    notify(''); select(next); edit(editor); window.scrollTo(0,0);
+  }
+  const load=useCallback(async()=>{
+    setLoading(true);setError('');
+    const [b,c]=await Promise.all([
+      supabase.from('bookings').select('*').order('event_date'),
+      supabase.from('contracts').select('id, booking_id, status, payment_status, payment_method, deposit, paid_amount, total, event_date, event_time, hours').neq('status','void')
     ]);
-    if (b.error || c.error) setError((b.error || c.error).message);
-    setBookings(b.data || []); setContracts(c.data || []); setLoading(false);
-  }, []);
-  useEffect(() => { load(); }, [load]);
-
-  const select = (id) => {
-    setSelected(id);
-    const url = new URL(window.location.href);
-    if (id) url.searchParams.set('id', id); else url.searchParams.delete('id');
-    window.history.replaceState(null, '', url);
-  };
-
-  const today = todayISO();
-  const takenDates = useMemo(() => {
-    const m = {};
-    bookings.filter((b) => HOLDS_DATE.includes(b.status)).forEach((b) => { (m[b.event_date] ||= []).push(b.id); });
-    return m;
-  }, [bookings]);
-  const conflictFor = (b) => (takenDates[b.event_date] || []).filter((id) => id !== b.id).length;
-  const contractFor = (id) => contracts.find((c) => c.booking_id === id && c.status !== 'void');
-
-  const shown = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    return bookings.filter((b) => {
-      if (tab === 'open' && !(['new', 'accepted', 'rescheduled', 'confirmed'].includes(b.status) && b.event_date >= today)) return false;
-      if (tab === 'accepted' && !['accepted', 'rescheduled'].includes(b.status)) return false;
-      if (!['open', 'all', 'accepted'].includes(tab) && b.status !== tab) return false;
-      if (term && ![b.name, b.email, b.phone, b.venue, b.event_type, b.notes].some((v) => (v || '').toLowerCase().includes(term))) return false;
-      return true;
-    });
-  }, [bookings, tab, q, today]);
-  const counts = useMemo(() => ({ new: bookings.filter((b) => b.status === 'new').length }), [bookings]);
-
-  const [creating, setCreating] = useState(false);
-  const [fresh, setFresh] = useState(null);
-  const current = creating ? null : bookings.find((b) => b.id === selected);
-  const replace = (row) => setBookings((list) => list.map((b) => (b.id === row.id ? row : b)));
-  const created = (row) => {
-    setBookings((list) => [...list, row].sort((x, y) => x.event_date.localeCompare(y.event_date)));
-    setCreating(false); setFresh(row.id); select(row.id);
-  };
-
-  return (
-    <main className={'adm' + (current || creating ? ' has-detail' : '')}>
-      <header className="adm-top">
-        <img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="150" />
-        <strong>Bookings</strong>
-        <span className="adm-who">{session.user.email}</span>
-        <button className="adm-btn primary" onClick={() => { setCreating(true); select(null); }}><FilePlus2 size={16} aria-hidden="true" /> New contract</button>
-        <button className="adm-btn ghost" onClick={load} title="Refresh"><RefreshCw size={16} aria-hidden="true" /> Refresh</button>
-        <button className="adm-btn ghost" onClick={() => supabase.auth.signOut()}><LogOut size={16} aria-hidden="true" /> Sign out</button>
-      </header>
-      <div className="adm-body">
-        <section className="adm-list" aria-label="Bookings">
-          <div className="adm-tabs" role="tablist">
-            {TABS.map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'on' : ''} onClick={() => setTab(key)}>{label}{key === 'new' && counts.new ? <b>{counts.new}</b> : null}</button>)}
+    if(b.error||c.error) setError((b.error||c.error).message);
+    else {setBookings(b.data);setContracts(c.data)}
+    setLoading(false);
+  },[]);
+  useEffect(()=>{load()},[load]);
+  const byId=new Map(contracts.map(c=>[c.booking_id,c]));
+  const selected=bookings.find(b=>b.id===id);
+  const active=b=>!['declined','cancelled','completed'].includes(b.status);
+  const conflicts=f=>bookings.filter(b=>b.id!==id && active(b) && reserved(byId.get(b.id)) && overlap(f,byId.get(b.id)));
+  const filters=['Active','New','Waiting','Booked','All'];
+  const rows=bookings.filter(b=>{
+    const c=byId.get(b.id);
+    if(tab!=='All' && (!active(b)||b.event_date<today()))return false;
+    if(tab==='New' && stage(b,c)!=='New inquiry')return false;
+    if(tab==='Waiting' && !['sent','signed'].includes(c?.status))return false;
+    if(tab==='Waiting' && reserved(c))return false;
+    if(tab==='Booked' && !reserved(c))return false;
+    return [b.name,b.email,b.phone,b.venue,b.event_type,b.notes].join(' ').toLowerCase().includes(q.trim().toLowerCase());
+  });
+  const [notice,notify]=useState('');
+  const onSaved=async (next,message='')=>{await load();open(next);notify(message)};
+  return <main className="adm">
+    <header className="adm-top"><img width="126" src="/treasure-booths-logo.webp" alt="Treasure Booths"/>
+      <span>Studio</span>
+      {!editing&&<><button className="adm-btn ghost" onClick={load} aria-label="Refresh"><RefreshCw size={17}/></button>
+        <button className="adm-btn ghost" onClick={()=>supabase.auth.signOut()} title={session.user.email} aria-label="Sign out"><LogOut size={17}/></button></>}
+    </header>
+    <div className={'adm-wrap'+(selected||editing?' focused':'')}>
+      {error&&<p className="adm-alert" role="alert">{error}</p>}
+      {notice&&<p className="adm-flash" role="status">{notice}</p>}
+      {editing?<ContractBuilder key={id||'new'} booking={selected} conflicts={conflicts} onCancel={()=>open(id)} onSaved={onSaved}/>:
+        selected?<Detail key={id} b={selected} conflicts={conflicts} onBack={()=>open(null)} edit={()=>open(id,true)} onRefresh={load} onDeleted={()=>onSaved(null)} />:
+        <>
+          <div className="adm-heading"><h1>Bookings</h1><button className="adm-btn primary" onClick={()=>open(null,true)}><FilePlus2 size={18}/>New quote</button></div>
+          <div className="adm-tools">
+            <nav>{filters.map(x=><button key={x} aria-pressed={x===tab} onClick={()=>setTab(x)}>{x}</button>)}</nav>
+            <label><Search size={18}/><input type="search" aria-label="Search bookings" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search bookings"/></label>
           </div>
-          <label className="adm-search"><Search size={16} aria-hidden="true" /><span className="sr-only">Search bookings</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, venue…" /></label>
-          {error && <p className="adm-alert" role="alert">{error}</p>}
-          {loading ? <p className="adm-muted">Loading bookings…</p> : shown.length === 0 ? <p className="adm-muted">No bookings here yet.</p> : (
-            <ul className="adm-rows">
-              {shown.map((b) => {
-                const ct = contractFor(b.id);
-                return (
-                  <li key={b.id}>
-                    <button className={'adm-row' + (b.id === selected ? ' on' : '') + (b.event_date < today ? ' past' : '')} onClick={() => select(b.id)}>
-                      <span className="adm-date"><b>{new Date(b.event_date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short' })}</b><i>{Number(b.event_date.slice(8, 10))}</i><small>{b.event_date.slice(0, 4)}</small></span>
-                      <span className="adm-main"><strong>{b.name}</strong><small>{b.event_type || 'Event'} · {PRICING[b.package]?.name || b.package} · {hourLabel(b.hours)}</small><small className="adm-venue">{b.venue}</small></span>
-                      <span className="adm-side"><StatusChip status={b.status} />{ct && <span className={'adm-chip tone-' + (ct.status === 'signed' ? 'green' : 'grey')}><FileText size={12} aria-hidden="true" /> {ct.status === 'signed' ? 'Signed' : ct.status === 'sent' ? 'Sent' : 'Draft'}</span>}{conflictFor(b) > 0 && <span className="adm-chip tone-red" title="Another accepted booking has this date"><AlertTriangle size={12} aria-hidden="true" /> Same date</span>}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-        <section className="adm-detail" aria-label="Booking details">
-          {creating
-            ? <NewContract takenDates={takenDates} onCancel={() => setCreating(false)} onCreated={created} />
-            : current
-            ? <Detail key={current.id} b={current} startContract={fresh === current.id} conflict={conflictFor(current)} onBack={() => select(null)} onChange={replace} onDeleted={(id) => { setBookings((l) => l.filter((x) => x.id !== id)); select(null); }} onContractsChange={load} />
-            : <p className="adm-muted adm-empty">Choose a booking to see its details, or start a new contract.</p>}
-        </section>
-      </div>
-    </main>
-  );
+          <section className="adm-inbox" aria-label="Bookings">
+            {loading?<p>Loading bookings…</p>:!rows.length?<p>{q?'No matches. Try another name or venue.':'No bookings in this view.'}</p>:
+             rows.map(b=>{
+              const c=byId.get(b.id),status=stage(b,c);
+              return <button className="adm-row" key={b.id} onClick={()=>open(b.id)}>
+                <span className="adm-date">{new Date(b.event_date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}<small>{range(b)}</small></span>
+                <span><strong>{b.name}</strong><small>{b.event_type||'Event'} · {PRICING[b.package]?.name}</small></span>
+                <span>{money(c?.total??b.quoted_total)}<small>{c?'Total':'Before travel'}</small></span>
+                <span className="adm-stage" data-state={status}>{status}</span>
+              </button>
+             })}
+          </section>
+        </>}
+    </div>
+  </main>;
 }
 
-const ACTIONS = {
-  accepted: { label: 'Accept', icon: Check, tone: 'blue', help: 'Tells the client their date is available and that a contract is coming.' },
-  declined: { label: 'Decline', icon: X, tone: 'red', help: 'Lets the client know kindly that you cannot take this booking.' },
-  rescheduled: { label: 'Reschedule', icon: CalendarClock, tone: 'purple', help: 'Moves the booking to a new date or time and tells the client.' },
-  confirmed: { label: 'Confirm', icon: BadgeCheck, tone: 'green', help: 'Sends the “You’re booked!” confirmation.' },
-  message: { label: 'Message', icon: MessageSquare, tone: 'grey', help: 'Sends the client a branded email with your message. The status does not change.' },
+const ACTIONS={
+  accepted:{label:'Accept inquiry',help:'Let the client know their date is available. This does not reserve it.'},
+  declined:{label:'Decline',help:'Close this inquiry.'},
+  rescheduled:{label:'Reschedule',help:'Update the date and start time.'},
+  message:{label:'Message',help:'Send a personal email.'}
 };
-
-function Detail({ b, conflict, startContract, onBack, onChange, onDeleted, onContractsChange }) {
-  const [action, setAction] = useState(null);
-  const [events, setEvents] = useState([]);
-  const [notes, setNotes] = useState(b.admin_notes || '');
-  const [savingNotes, setSavingNotes] = useState(false);
-  const [flash, setFlash] = useState('');
-
-  const loadEvents = useCallback(async () => {
-    const { data } = await supabase.from('booking_events').select('*').eq('booking_id', b.id).order('created_at', { ascending: false });
-    setEvents(data || []);
-  }, [b.id]);
-  useEffect(() => { loadEvents(); }, [loadEvents]);
-
-  async function saveNotes() {
-    setSavingNotes(true);
-    const { data, error } = await supabase.from('bookings').update({ admin_notes: notes || null }).eq('id', b.id).select('*').single();
-    setSavingNotes(false);
-    if (error) { setFlash('Could not save notes: ' + error.message); return; }
-    onChange(data); setFlash('Notes saved.');
+function Detail({b,conflicts,onBack,edit,onRefresh,onDeleted}){
+  const [action,setAction]=useState('');
+  const [events,setEvents]=useState([]);
+  const [notes,setNotes]=useState(b.admin_notes||'');
+  const [flash,setFlash]=useState('');
+  const [c,setContract]=useState();
+  const [busy,setBusy]=useState(false);
+  const [preview,setPreview]=useState(false);
+  const [method,setMethod]=useState('zelle');
+  const [receipt,setReceipt]=useState(true);
+  const load=useCallback(async()=>{
+    const [ct,log]=await Promise.all([
+      supabase.from('contracts').select('*').eq('booking_id',b.id).neq('status','void').maybeSingle(),
+      supabase.from('booking_events').select('*').eq('booking_id',b.id).order('created_at',{ascending:false})
+    ]);
+    if(ct.error||log.error){setFlash((ct.error||log.error).message);return}
+    setEvents(log.data); setContract(ct.data); setMethod(ct.data?.payment_method||'zelle');
+  },[b]);
+  useEffect(()=>{load()},[load]);
+  async function run(task){
+    setBusy(true);setFlash('');
+    try{
+      const message=await task();
+      setFlash(message);setAction('');await onRefresh();await load();
+    }catch(err){setFlash(err.message)}
+    finally{setBusy(false)}
   }
-  async function remove() {
-    if (!window.confirm(`Delete the request from ${b.name}? This cannot be undone.`)) return;
-    const { error } = await supabase.from('bookings').delete().eq('id', b.id);
-    if (error) { setFlash('Could not delete: ' + error.message); return; }
-    onDeleted(b.id);
+  function send(kind,extra={}){
+    const recipient=kind==='contract'?c.client_email:b.email;
+    const question=kind==='paid'?'Confirm you received '+money(c.deposit)+' by '+method+(receipt?' and email a receipt?':'?'):'Send to '+recipient+'?';
+    if(!window.confirm(question))return;
+    run(async()=>{
+      const r=await callAdminFunction({booking_id:b.id,action:kind,contract_id:c?.id,...extra});
+      return r.email_error?'Saved. Email failed — '+r.email_error:r.emailed?'Email sent.':'Saved.';
+    });
   }
-  const done = (result) => {
-    if (result.booking) onChange(result.booking);
-    setAction(null); loadEvents();
-    setFlash(result.emailed ? 'Done, and the client was emailed.' : result.email_error ? 'Saved, but the email did not send: ' + result.email_error : 'Saved.');
-  };
-
-  return (
-    <div className="adm-card">
-      <button className="adm-back adm-btn ghost" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" /> All bookings</button>
-      <div className="adm-head">
-        <div><h1>{b.name}</h1><p className="adm-muted">{b.source === 'admin' ? 'Added by you' : 'Requested'} {stamp(b.created_at)}</p></div>
-        <StatusChip status={b.status} />
+  useEffect(()=>{
+    if(notes===(b.admin_notes||''))return;
+    const warn=e=>{e.preventDefault();e.returnValue=''};
+    window.addEventListener('beforeunload',warn);
+    return ()=>window.removeEventListener('beforeunload',warn);
+  },[notes,b.admin_notes]);
+  const close=()=>{if(notes===(b.admin_notes||'')||confirm('Discard unsaved notes?'))onBack()};
+  if(c===undefined)return <><button className="adm-btn" onClick={onBack}>Bookings</button><p>{flash||'Loading details…'}</p></>;
+  if(preview)return <><button className="adm-btn" onClick={()=>setPreview(false)}>Back to booking</button><ContractView c={c} preview/></>;
+  const status=stage(b,c);
+  const signed=c?.status==='signed',sent=c?.status==='sent';
+  const closed=['cancelled','declined','completed'].includes(b.status);
+  const mismatch=c&&(c.event_date!==b.event_date || c.event_time!==b.event_time || c.hours!==b.hours || c.client_email!==b.email);
+  const collisions=conflicts(c||b);
+  return <>
+    <button className="adm-btn ghost" onClick={close}><ArrowLeft size={16}/>Bookings</button>
+    <div className="adm-heading"><h1>{b.name}</h1><span className="adm-stage" data-state={status}>{status}</span></div>
+    {flash&&<p className="adm-flash" role="status">{flash}</p>}
+    {events.some(e=>e.kind==='payment_review')&& !reserved(c)&&<p className="adm-warn">Check the Square payment in Activity before taking another deposit.</p>}
+    {mismatch&&<p role="alert" className="adm-warn">The agreement differs from the inquiry. Check contact and schedule before proceeding.</p>}
+    {!!collisions.length&&<p role="alert" className="adm-warn">Overlaps {collisions[0].name}, including setup.</p>}
+    <section className="adm-card">
+      <h2>{b.event_type||'Event'} · {prettyDate(b.event_date)}</h2>
+      <p>{range(b)} ET · {b.venue}</p>
+      <p><a href={'mailto:'+b.email}>{b.email}</a> · <a href={'tel:'+b.phone}>{b.phone}</a></p>
+      {b.notes&&<p className="adm-pre">{b.notes}</p>}
+      <div className="adm-bill"><span>{PRICING[b.package]?.name} · {hourLabel(b.hours)}<small>{b.backdrop}</small></span>
+      <span>{money(c?.total??b.quoted_total)}<small>{c?money(c.deposit)+(reserved(c)?' paid':' deposit'):'Before travel'}</small></span></div>
+      {b.promo&&<p>{b.promo}</p>}
+      <div className="adm-row-btns">
+        {!signed&&!closed&&<button className="adm-btn primary" onClick={()=>{if(notes===(b.admin_notes||'')||confirm('Discard unsaved notes?'))edit()}}>{sent?'Revise agreement':c?'Finish draft':'Prepare quote'}</button>}
+        {c&&<button className="adm-btn" onClick={()=>setPreview(true)}>Preview</button>}
+        {(sent||signed)&&<button className="adm-btn" onClick={()=>navigator.clipboard.writeText(contractLink(c.token)).then(()=>setFlash('Client link copied.')).catch(()=>prompt('Copy link',contractLink(c.token)))}>Copy link</button>}
+        {sent&&!closed&&<button disabled={busy} className="adm-btn" onClick={()=>send('contract')}>Resend</button>}
+        <button className="adm-btn" onClick={()=>setAction('message')}>Message</button>
       </div>
-      {conflict > 0 && <p className="adm-warn"><AlertTriangle size={16} aria-hidden="true" /> Another accepted or confirmed booking is on this date.</p>}
-      {flash && <p className="adm-flash" role="status">{flash}</p>}
-
-      <dl className="adm-facts">
-        <div><dt><Mail size={15} aria-hidden="true" /> Email</dt><dd><a href={'mailto:' + b.email}>{b.email}</a></dd></div>
-        <div><dt><Phone size={15} aria-hidden="true" /> Phone</dt><dd><a href={'tel:' + b.phone}>{b.phone}</a></dd></div>
-        <div><dt><CalendarDays size={15} aria-hidden="true" /> Date</dt><dd>{prettyDate(b.event_date)}</dd></div>
-        <div><dt><Clock3 size={15} aria-hidden="true" /> Start</dt><dd>{b.event_time || '—'}</dd></div>
-        <div className="wide"><dt><MapPin size={15} aria-hidden="true" /> Location</dt><dd>{b.venue}</dd></div>
-        <div><dt>Occasion</dt><dd>{b.event_type || '—'}</dd></div>
-        <div><dt>Package</dt><dd>{PRICING[b.package]?.name || b.package} · {hourLabel(b.hours)}</dd></div>
-        <div><dt>Quoted</dt><dd>{b.quoted_total != null ? money(b.quoted_total) + ' + travel' : '—'}</dd></div>
-        <div><dt>Backdrop</dt><dd>{b.backdrop || '—'}</dd></div>
-        {b.promo && <div className="wide"><dt>Promo</dt><dd>{b.promo}</dd></div>}
-        {b.notes && <div className="wide"><dt>Client notes</dt><dd className="adm-pre">{b.notes}</dd></div>}
-      </dl>
-
-      <div className="adm-actions">
-        {Object.entries(ACTIONS).map(([key, a]) => <button key={key} className={'adm-btn tone-' + a.tone + (action === key ? ' on' : '')} onClick={() => setAction(action === key ? null : key)}><a.icon size={16} aria-hidden="true" /> {a.label}</button>)}
-      </div>
-      {action && <ActionPanel kind={action} b={b} onDone={done} onCancel={() => setAction(null)} />}
-
-      <ContractBuilder booking={b} startOpen={startContract} onSaved={onContractsChange} onSent={() => { loadEvents(); onContractsChange(); }} onBooking={onChange} />
-
-      <section className="adm-sub">
-        <h2>Private notes</h2>
-        <textarea rows="3" value={notes} maxLength={5000} onChange={(e) => setNotes(e.target.value)} placeholder="Only you can see these." />
-        <button className="adm-btn" onClick={saveNotes} disabled={savingNotes || notes === (b.admin_notes || '')}>{savingNotes ? 'Saving…' : 'Save notes'}</button>
-      </section>
-
-      <section className="adm-sub">
-        <h2>Activity</h2>
-        {events.length === 0 ? <p className="adm-muted">Nothing yet.</p> : (
-          <ul className="adm-log">
-            {events.map((e) => <li key={e.id}><b>{eventLabel(e)}</b><span>{stamp(e.created_at)}</span>{e.detail?.message && <q>{e.detail.message}</q>}{e.detail?.email_error && e.detail.email_error !== 'not requested' && <em>Email not sent: {e.detail.email_error}</em>}</li>)}
-          </ul>
-        )}
-      </section>
-
-      <button className="adm-btn ghost danger" onClick={remove}><Trash2 size={16} aria-hidden="true" /> Delete request</button>
-    </div>
-  );
+      {signed&&!reserved(c)&&!closed&&c.deposit>0&&c.payment_status!=='paid'&&<div className="adm-record">
+        {c.payment_method==='square'&&c.payment_status==='pending'?<p>Waiting for Square to verify payment.</p>:<>
+          <label>Payment received by<select value={method} onChange={e=>setMethod(e.target.value)}>{['zelle','cash','square','other'].map(x=><option key={x} value={x}>{x.toUpperCase()}</option>)}</select></label>
+          <label className="adm-check"><input type="checkbox" checked={receipt} onChange={e=>setReceipt(e.target.checked)}/>Email receipt</label>
+          <button className="adm-btn primary" disabled={busy||!!collisions.length} onClick={()=>send('paid',{method,notify:receipt})}>Verify {money(c.deposit)} received</button>
+        </>}
+      </div>}
+      {action&&<ActionPanel key={action} kind={action} b={b} conflicts={conflicts} onCancel={()=>setAction('')} onDone={r=>run(async()=>r.email_error?'Email failed — '+r.email_error:r.emailed?'Email sent.':'Saved.')}/>}
+    </section>
+    <details className="adm-card"><summary>Private notes</summary>
+      <textarea value={notes} maxLength={5000} rows={4} onChange={e=>setNotes(e.target.value)}/>
+      <button className="adm-btn" disabled={busy||notes===(b.admin_notes||'')} onClick={()=>run(async()=>{const {error}=await supabase.from('bookings').update({admin_notes:notes||null}).eq('id',b.id);if(error)throw error;return 'Notes saved.'})}>Save notes</button>
+    </details>
+    <details className="adm-card"><summary>Activity · {events.length}</summary>
+      {events.map(e=><p key={e.id}>{eventLabel(e)} · {stamp(e.created_at)} {e.detail?.message}
+        {(e.detail?.email_error&&e.detail.email_error!=='not requested'||e.detail?.error)&&<strong> · Email failed</strong>}</p>)}
+    </details>
+    <details className="adm-card"><summary>More actions</summary><div className="adm-row-btns">
+      {!c&&!closed&&['accepted','rescheduled','declined'].map(k=><button key={k} className="adm-btn" onClick={()=>{setAction(k);setTimeout(()=>document.querySelector('.adm-sub')?.scrollIntoView({block:'center'}),0)}}>{ACTIONS[k].label}</button>)}
+      {(sent||signed)&&<a className="adm-btn" target="_blank" rel="noreferrer" href={contractLink(c.token)}>Open client page</a>}
+      {c&&!reserved(c)&&c.payment_status==='unpaid'&&<button className="adm-btn danger" disabled={busy} onClick={()=>confirm('Void this agreement and deactivate its link?')&&run(async()=>{const {error}=await supabase.from('contracts').update({status:'void'}).eq('id',c.id).eq('payment_status','unpaid').select('id').single();if(error)throw error;return 'Agreement voided. You can issue a replacement.'})}>Void agreement</button>}
+      {!c&&<button className="adm-btn danger" onClick={()=>confirm('Delete this inquiry permanently?')&&run(async()=>{const {error}=await supabase.from('bookings').delete().eq('id',b.id);if(error)throw error;await onDeleted();return ''})}>Delete inquiry</button>}
+      {signed&&<p>For a date change, agree in writing and retain the original signed copy.</p>}
+    </div></details>
+  </>;
 }
 
 function eventLabel(e) {
   const d = e.detail || {};
   const mailed = d.emailed ? ' · emailed' : '';
   switch (e.kind) {
+    case 'quote_saved': return 'Quote saved · revision '+d.revision;
+    case 'payment_review': return 'Review Square payment';
     case 'email_received': return 'Client got the “request received” email' + (d.emailed ? '' : ' (failed)');
     case 'accepted': return 'Accepted' + mailed;
     case 'declined': return 'Declined' + mailed;
@@ -296,61 +278,7 @@ function eventLabel(e) {
 
 
 
-// A contract for a client who booked by phone, text or DM rather than the website form.
-// It saves a booking first (marked "Added by you"), then opens the contract editor on it.
-function NewContract({ takenDates, onCancel, onCreated }) {
-  const [f, setF] = useState({ name: '', email: '', phone: '', event_type: '', event_date: '', event_time: '', venue: '', package: 'prints', hours: 3 });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
-  const taken = f.event_date && (takenDates[f.event_date] || []).length > 0;
-
-  async function go(e) {
-    e.preventDefault(); setError(''); setBusy(true);
-    const hours = Number(f.hours);
-    const row = {
-      name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), event_type: f.event_type.trim() || null,
-      event_date: f.event_date, event_time: f.event_time.trim() || null, venue: f.venue.trim(), package: f.package, hours,
-      quoted_total: PRICING[f.package].tiers[hours - 2],
-    };
-    const ins = await supabase.from('bookings').insert(row).select('id').single();
-    if (ins.error) { setBusy(false); setError(ins.error.message); return; }
-    // The public insert rules only allow status "new", so mark it accepted and admin-made right after.
-    const up = await supabase.from('bookings').update({ status: 'accepted', source: 'admin' }).eq('id', ins.data.id).select('*').single();
-    setBusy(false);
-    if (up.error) { setError(up.error.message); return; }
-    onCreated(up.data);
-  }
-
-  return (
-    <form className="adm-card adm-new" onSubmit={go}>
-      <button type="button" className="adm-back adm-btn ghost" onClick={onCancel}><ArrowLeft size={16} aria-hidden="true" /> All bookings</button>
-      <div className="adm-head"><div><h1>New contract</h1><p className="adm-muted">For a client who booked by phone, text or message. Next you can edit the price, fees, notes and terms before sending.</p></div></div>
-      <div className="adm-pair">
-        <label>Client name<input required maxLength={100} value={f.name} onChange={set('name')} autoComplete="off" /></label>
-        <label>Email<input required type="email" maxLength={200} value={f.email} onChange={set('email')} autoComplete="off" /></label>
-      </div>
-      <div className="adm-pair">
-        <label>Phone<input required type="tel" maxLength={30} value={f.phone} onChange={set('phone')} autoComplete="off" /></label>
-        <label>Occasion<input maxLength={60} value={f.event_type} onChange={set('event_type')} placeholder="Wedding, birthday…" /></label>
-      </div>
-      <div className="adm-pair">
-        <label>Event date<input required type="date" value={f.event_date} onChange={set('event_date')} /></label>
-        <label>Start time<input maxLength={20} value={f.event_time} onChange={set('event_time')} placeholder="6:00 PM" /></label>
-      </div>
-      {taken && <p className="adm-warn"><AlertTriangle size={16} aria-hidden="true" /> You already have an accepted or confirmed booking on this date.</p>}
-      <label>Location<input required maxLength={300} value={f.venue} onChange={set('venue')} placeholder="Venue name and address" /></label>
-      <div className="adm-pair">
-        <label>Package<select value={f.package} onChange={set('package')}>{Object.entries(PRICING).map(([k, p]) => <option key={k} value={k}>{p.name}</option>)}</select></label>
-        <label>Hours<select value={f.hours} onChange={set('hours')}>{[2, 3, 4, 5].map((h) => <option key={h} value={h}>{hourLabel(h)} · {money(PRICING[f.package].tiers[h - 2])}</option>)}</select></label>
-      </div>
-      {error && <p className="adm-alert" role="alert">{error}</p>}
-      <div className="adm-row-btns"><button className="adm-btn primary" disabled={busy}>{busy ? 'Creating…' : 'Create and edit contract'}</button><button type="button" className="adm-btn ghost" onClick={onCancel}>Cancel</button></div>
-    </form>
-  );
-}
-
-function ActionPanel({ kind, b, onDone, onCancel }) {
+function ActionPanel({ kind, b, conflicts, onDone, onCancel }) {
   const a = ACTIONS[kind];
   const [message, setMessage] = useState('');
   const [notify, setNotify] = useState(true);
@@ -361,14 +289,16 @@ function ActionPanel({ kind, b, onDone, onCancel }) {
   async function go(e) {
     e.preventDefault(); setError(''); setBusy(true);
     try {
+      if(kind==='rescheduled' && conflicts({event_date:newDate,event_time:newTime,hours:b.hours}).length) throw new Error('Conflicts with a reserved event.');
+      if((notify||kind==='message')&&!confirm(a.label+' and email '+b.email+'?'))return;
       onDone(await callAdminFunction({ booking_id: b.id, action: kind, message, notify: kind === 'message' ? true : notify, new_date: newDate, new_time: newTime }));
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   return (
-    <form className={'adm-sub adm-action tone-' + a.tone} onSubmit={go}>
+    <form className="adm-sub adm-action" onSubmit={go}>
       <h2>{a.label}</h2>
       <p className="adm-muted">{a.help}</p>
-      {kind === 'rescheduled' && <div className="adm-pair"><label>New date<input type="date" required value={newDate} onChange={(e) => setNewDate(e.target.value)} /></label><label>Start time<input value={newTime} maxLength={20} onChange={(e) => setNewTime(e.target.value)} placeholder="6:00 PM" /></label></div>}
+      {kind === 'rescheduled' && <div className="adm-pair"><label>New date<input type="date" required min={today()} value={newDate} onChange={(e) => setNewDate(e.target.value)} /></label><label>Start time<select required value={newTime} onChange={e=>setNewTime(e.target.value)}><option value="">Choose time</option>{times.map(t=><option key={t}>{t}</option>)}</select></label></div>}
       <label>{kind === 'message' ? 'Message' : 'Personal note (optional)'}<textarea rows="3" required={kind === 'message'} maxLength={3000} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={kind === 'declined' ? 'We already have an event that night, but…' : 'Added to the email in a highlighted box.'} /></label>
       {kind !== 'message' && <label className="adm-check"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} /> Email the client</label>}
       {error && <p className="adm-alert" role="alert">{error}</p>}

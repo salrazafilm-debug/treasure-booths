@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   if (!c) return json({ ok: true, skipped: true });
   await emailAdmin(`💸 Zelle deposit reported: ${money(c.deposit)} from ${c.client_name}`, 'A client says they sent a Zelle deposit', [
     `${c.client_name} says they sent ${money(c.deposit)} by Zelle for ${prettyDate(c.event_date)}.`,
-    'Check your bank app. When it has arrived, open the booking and press "Mark deposit paid" to send them their receipt.',
+    'Check your bank app. When it has arrived, open the booking and verify the amount received to send them their receipt.',
   ], c);
   return json({ ok: true });
 });
