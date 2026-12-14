@@ -66,10 +66,11 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
   function jump(i){go(i);report('');window.scrollTo(0,0)}
   async function submit(e){
     e.preventDefault();
-    if(step===0&&(!form.client_name.trim()||!form.client_phone.trim()))return report('Enter a name and phone number.');
+    if(step===0&&!form.client_name.trim())return report('Enter the client’s name. Everything else can be left for the client to fill in.');
+    if(step===0&&form.client_email.trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.client_email.trim()))return report('Check the email address, or leave it blank.');
     if(step===1){
       if(!form.backdrop.trim())return report('Enter the backdrop or choose White.');
-      if(!form.event_type.trim()||!form.venue_address.trim()||minutes(form.event_time)==null)return report('Check the occasion, address and time.');
+      if(minutes(form.event_time)==null)return report('Choose a start time.');
     }
     if(step>=2){
       if(priceError(form))return report(priceError(form));
@@ -80,7 +81,10 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
     if(!e.nativeEvent.submitter)return;
     const send=e.nativeEvent.submitter?.value==='send';
     if(current?.status==='sent'&&!send)return;
-    if(send&&!confirm((current?.status==='sent'?'Replace the previous link and send the revised agreement to ':'Send the agreement to ')+form.client_email+' for '+money(form.total)+'?'))return;
+    const noEmail=!form.client_email.trim();
+    if(send&&!confirm(noEmail
+      ?(current?.status==='sent'?'Replace the previous link? ':'')+'There is no email, so nothing is emailed. Create the client link for '+money(form.total)+' so you can copy and text it?'
+      :(current?.status==='sent'?'Replace the previous link and send the revised agreement to ':'Send the agreement to ')+form.client_email+' for '+money(form.total)+'?'))return;
     setBusy(true);report('');
     try{
       let {data,error}=await supabase.rpc('save_quote',{p_booking:b?.id||null,p_contract:current?.id||null,p_revision:current?.revision??null,p_form:draft});
@@ -93,7 +97,8 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
       if(send){
         try{
           const r=await callAdminFunction({booking_id:data.booking_id,contract_id:data.id,action:'contract',revision:data.revision});
-          note=r.emailed?'Agreement emailed to '+form.client_email:'Email failed. Use Resend or copy the link.';
+          note=noEmail?'Client link ready. Use Copy link and text it to the client; they add their missing details when they sign.'
+            :r.emailed?'Agreement emailed to '+form.client_email:'Email failed. Use Resend or copy the link.';
         }catch(err){note='Saved. Could not send — '+err.message}
       }
       await onSaved(data.booking_id,note);
@@ -109,17 +114,18 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
     <form className="adm-card adm-editor" onSubmit={submit}>
       {step===0&&<>
         {field('client_name','Client name')}
-        <div className="adm-pair">{field('client_email','Email','email',{maxLength:200})}{field('client_phone','Phone','tel',{maxLength:30})}</div>
+        <div className="adm-pair">{field('client_email','Email (optional)','email',{maxLength:200,required:false})}{field('client_phone','Phone (optional)','tel',{maxLength:30,required:false})}</div>
+        <p className="adm-muted">Leave anything you don’t have blank. The client adds their email, phone and event address on their agreement before signing.</p>
       </>}
       {step===1&&<>
-        <div className="adm-pair"><label>Occasion<select required value={customType?'other':form.event_type} onChange={e=>{setOther(e.target.value==='other');set('event_type',e.target.value==='other'?'':e.target.value)}}>
+        <div className="adm-pair"><label>Occasion (optional)<select value={customType?'other':form.event_type} onChange={e=>{setOther(e.target.value==='other');set('event_type',e.target.value==='other'?'':e.target.value)}}>
           <option value="">Choose…</option>{occasions.map(x=><option key={x}>{x}</option>)}<option value="other">Other…</option>
         </select></label>{field('guest_count','Guests (optional)','number',{min:0,max:100000,required:false})}</div>
-        {customType&&field('event_type','Custom occasion','text',{maxLength:60})}
+        {customType&&field('event_type','Custom occasion','text',{maxLength:60,required:false})}
         <div className="adm-pair">{field('event_date','Event date','date',{min:today()})}
           {select('event_time','Start time (ET)',form.event_time&&!times.includes(form.event_time)&&minutes(form.event_time)!=null?[form.event_time,...times]:times)}</div>
         {field('venue_name','Venue name (optional)','text',{maxLength:200,required:false})}
-        {field('venue_address','Address','text',{maxLength:300})}
+        {field('venue_address','Address (optional)','text',{maxLength:300,required:false})}
         {field('backdrop','Backdrop','text',{maxLength:250,list:'backdrops'})}
         <datalist id="backdrops"><option>White (included)</option><option>Client provided</option><option>Custom</option></datalist>
       </>}
@@ -143,8 +149,10 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
         </details>
       </>}
       {step===3&&<>
-        <h2>{form.client_name}</h2><p>{form.client_email} · {form.client_phone}</p>
-        <p>{form.event_type} · {form.event_date} · {range(form)} ET<br/>{form.venue_name} {form.venue_address}</p>
+        <h2>{form.client_name}</h2><p>{[form.client_email,form.client_phone].filter(x=>x.trim()).join(' · ')||'No contact details yet'}</p>
+        <p>{[form.event_type,form.event_date,range(form)+' ET'].filter(Boolean).join(' · ')}<br/>{[form.venue_name,form.venue_address].filter(x=>x?.trim()).join(' ')||'No address yet'}</p>
+        {(()=>{const missing=[!form.client_email.trim()&&'email',!form.client_phone.trim()&&'phone',!form.venue_address.trim()&&'event address'].filter(Boolean);
+          return missing.length?<p className="adm-warn">The client will be asked for their {missing.join(', ')} before signing.{!form.client_email.trim()&&' No email will be sent: copy the link and text it.'}</p>:null})()}
         <p>{draft.package_name} · {hourLabel(form.hours)} · {form.backdrop}</p>
         <button className="adm-btn" type="button" onClick={()=>show(true)}>Preview client page</button>
         {current?.status==='sent'&&<p>Sending this revision will deactivate the previous link.</p>}
@@ -155,7 +163,7 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
       <div className="adm-row-btns">
         {step>0&&<button type="button" className="adm-btn" disabled={busy} onClick={()=>jump(step-1)}>Previous</button>}
         {step===3&&current?.status!=='sent'&&<button className="adm-btn" value="draft" disabled={busy}>Save draft</button>}
-        <button key={step} className="adm-btn primary" disabled={busy} value={step===3?'send':'next'}>{busy?'Saving…':step===3?'Send agreement':'Continue'}<ArrowRight size={16}/></button>
+        <button key={step} className="adm-btn primary" disabled={busy} value={step===3?'send':'next'}>{busy?'Saving…':step===3?(form.client_email.trim()?'Send agreement':'Create client link'):'Continue'}<ArrowRight size={16}/></button>
       </div>
     </form>}
   </>;
@@ -167,9 +175,9 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
 async function saveExistingSchema(booking, current, draft) {
   const {custom,autoDeposit,...fields}=draft;
   const row={
-    name:fields.client_name.trim(),email:fields.client_email.trim(),phone:fields.client_phone.trim(),
-    event_type:fields.event_type,event_date:fields.event_date,event_time:fields.event_time,
-    venue:fields.venue_address.trim(),package:fields.package,hours:fields.hours,
+    name:fields.client_name.trim(),email:fields.client_email.trim()||null,phone:fields.client_phone.trim()||null,
+    event_type:fields.event_type||null,event_date:fields.event_date,event_time:fields.event_time,
+    venue:fields.venue_address.trim()||null,package:fields.package,hours:fields.hours,
     quoted_total:fields.package_price,backdrop:fields.backdrop,
   };
   let id=booking?.id;

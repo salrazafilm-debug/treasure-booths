@@ -220,7 +220,8 @@ function Detail({b,conflicts,onBack,edit,onRefresh,onDeleted}){
   const status=stage(b,c);
   const signed=c?.status==='signed',sent=c?.status==='sent';
   const closed=['cancelled','declined','completed'].includes(b.status);
-  const mismatch=c&&(c.event_date!==b.event_date || c.event_time!==b.event_time || c.hours!==b.hours || c.client_email!==b.email);
+  const mismatch=c&&(c.event_date!==b.event_date || c.event_time!==b.event_time || c.hours!==b.hours || (c.client_email||'')!==(b.email||''));
+  const missing=[!b.email&&'email',!b.phone&&'phone',!b.venue&&'event address'].filter(Boolean);
   const collisions=conflicts(c||b);
   return <>
     <button className="adm-btn ghost" onClick={close}><ArrowLeft size={16}/>Bookings</button>
@@ -231,8 +232,9 @@ function Detail({b,conflicts,onBack,edit,onRefresh,onDeleted}){
     {!!collisions.length&&<p role="alert" className="adm-warn">Overlaps {collisions[0].name}, including setup.</p>}
     <section className="adm-card">
       <h2>{b.event_type||'Event'} · {prettyDate(b.event_date)}</h2>
-      <p>{range(b)} ET · {b.venue}</p>
-      <p><a href={'mailto:'+b.email}>{b.email}</a> · <a href={'tel:'+b.phone}>{b.phone}</a></p>
+      <p>{range(b)} ET{b.venue?' · '+b.venue:''}</p>
+      {(b.email||b.phone)&&<p>{b.email&&<a href={'mailto:'+b.email}>{b.email}</a>}{b.email&&b.phone&&' · '}{b.phone&&<a href={'tel:'+b.phone}>{b.phone}</a>}</p>}
+      {missing.length>0&&<p className="adm-muted">Waiting for the client to add their {missing.join(', ')} when they sign.</p>}
       {b.notes&&<p className="adm-pre">{b.notes}</p>}
       <div className="adm-bill"><span>{PRICING[b.package]?.name} · {hourLabel(b.hours)}<small>{b.backdrop}</small></span>
       <span>{money(c?.total??b.quoted_total)}<small>{c?money(c.deposit)+(reserved(c)?' paid':' deposit'):'Before travel'}</small></span></div>
@@ -241,8 +243,8 @@ function Detail({b,conflicts,onBack,edit,onRefresh,onDeleted}){
         {!signed&&!closed&&<button className="adm-btn primary" onClick={()=>{if(notes===(b.admin_notes||'')||confirm('Discard unsaved notes?'))edit()}}>{sent?'Revise agreement':c?'Finish draft':'Prepare quote'}</button>}
         {c&&<button className="adm-btn" onClick={()=>setPreview(true)}>Preview</button>}
         {(sent||signed)&&<button className="adm-btn" onClick={()=>navigator.clipboard.writeText(contractLink(c.token)).then(()=>setFlash('Client link copied.')).catch(()=>prompt('Copy link',contractLink(c.token)))}>Copy link</button>}
-        {sent&&!closed&&<button disabled={busy} className="adm-btn" onClick={()=>send('contract')}>Resend</button>}
-        <button className="adm-btn" onClick={()=>setAction('message')}>Message</button>
+        {sent&&!closed&&c.client_email&&<button disabled={busy} className="adm-btn" onClick={()=>send('contract')}>Resend</button>}
+        {b.email&&<button className="adm-btn" onClick={()=>setAction('message')}>Message</button>}
       </div>
       {signed&&!reserved(c)&&!closed&&c.deposit>0&&c.payment_status!=='paid'&&<div className="adm-record">
         {['stripe','square'].includes(c.payment_method)&&c.payment_status==='pending'?<p>Waiting for the card payment to finish.</p>:<>

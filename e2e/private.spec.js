@@ -116,6 +116,70 @@ test('client contract: review, draw-sign, then pay the deposit by Zelle', async 
   expect(errors).toEqual([]);
 });
 
+test('client adds the details the admin left blank before signing', async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  let contract = { ...CONTRACT, client_email: '', client_phone: null, venue_address: null, event_type: null };
+  let signedWith = null;
+  await page.route(API + '/rest/v1/rpc/get_contract', (route) => route.fulfill({ json: contract }));
+  await page.route(API + '/rest/v1/rpc/sign_contract', async (route) => {
+    signedWith = route.request().postDataJSON();
+    contract = { ...contract, ...signedWith.p_details, status: 'signed', signed_at: '2089-12-02T15:00:00Z', signer_name: signedWith.p_name, signature_data: signedWith.p_signature };
+    await route.fulfill({ json: contract });
+  });
+  await page.route(API + '/functions/v1/contract-notify', (route) => route.fulfill({ json: { ok: true } }));
+
+  await page.goto('/contract/#' + TOKEN);
+  await page.getByRole('button',{name:'English',exact:true}).click();
+  if(page.viewportSize().width<=820) await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await page.getByRole('button',{name:/^Continue$/}).click();
+
+  const ask = page.locator('.cp-missing');
+  await expect(ask).toBeVisible();
+  await expect(ask.getByLabel(/Your email/)).toBeVisible();
+  await expect(ask.getByLabel(/Your phone/)).toBeVisible();
+  await expect(ask.getByLabel(/Event address/)).toBeVisible();
+  await expect(ask.getByLabel(/Occasion/)).toBeVisible();
+
+  const cta = page.getByRole('button', { name: /sign agreement/i });
+  await cta.click();
+  await expect(page.getByRole('alert')).toContainText('your email');
+  await ask.getByLabel(/Your email/).fill('not-an-email');
+  await ask.getByLabel(/Your phone/).fill('2025550199');
+  await ask.getByLabel(/Event address/).fill('9 Harbor Rd, Annapolis, MD');
+  await cta.click();
+  await expect(page.getByRole('alert')).toContainText('check your email');
+  await ask.getByLabel(/Your email/).fill('roman@example.com');
+
+  await page.getByLabel(/I have read and agree/).check();
+  await page.getByRole('button', { name: 'Add your signature' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add your signature' });
+  await dialog.getByRole('button', { name: 'Adopt and sign' }).click();
+  await cta.click();
+
+  await expect(page.getByText(/This page is your copy/)).toBeVisible();
+  expect(signedWith.p_details).toEqual({ client_email: 'roman@example.com', client_phone: '2025550199', venue_address: '9 Harbor Rd, Annapolis, MD' });
+  expect(errors).toEqual([]);
+});
+
+test('a complete agreement does not ask for extra details', async ({ page }) => {
+  let signedWith = null;
+  await page.route(API + '/rest/v1/rpc/get_contract', (route) => route.fulfill({ json: CONTRACT }));
+  await page.route(API + '/rest/v1/rpc/sign_contract', async (route) => { signedWith = route.request().postDataJSON(); await route.fulfill({ json: { ...CONTRACT, status: 'signed', signed_at: '2089-12-02T15:00:00Z', signer_name: 'Roman Garcia' } }); });
+  await page.route(API + '/functions/v1/contract-notify', (route) => route.fulfill({ json: { ok: true } }));
+  await page.goto('/contract/#' + TOKEN);
+  await page.getByRole('button',{name:'English',exact:true}).click();
+  if(page.viewportSize().width<=820) await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await page.getByRole('button',{name:/^Continue$/}).click();
+  await expect(page.getByRole('button', { name: /sign agreement/i })).toBeVisible();
+  await expect(page.locator('.cp-missing')).toHaveCount(0);
+  await page.getByLabel(/I have read and agree/).check();
+  await page.getByRole('button', { name: 'Add your signature' }).click();
+  await page.getByRole('dialog', { name: 'Add your signature' }).getByRole('button', { name: 'Adopt and sign' }).click();
+  await page.getByRole('button', { name: /sign agreement/i }).click();
+  await expect(page.getByText(/This page is your copy/)).toBeVisible();
+  expect(signedWith).not.toHaveProperty('p_details');
+});
+
 test('contract link without a valid token shows a friendly message', async ({ page }) => {
   await page.goto('/contract/');
   await expect(page.getByRole('heading', { name: 'Contract not found' })).toBeVisible();
