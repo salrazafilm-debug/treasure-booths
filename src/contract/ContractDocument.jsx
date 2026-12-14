@@ -98,7 +98,7 @@ export function ContractDocument({ c }) {
 
 function Booth() {
   const id = React.useId();
-  return <svg className="tb-booth" viewBox="327 24 346 1436" aria-hidden="true">
+  return <svg className="tb-booth" preserveAspectRatio="xMidYMax meet" viewBox="327 24 346 1436" aria-hidden="true">
     <defs><clipPath id={id}>
       <path clipRule="evenodd" d="M500 37a162 161 0 1 1 0 322a162 161 0 1 1 0 -322 M500 90a115 110 0 1 0 0 220a115 110 0 1 0 0 -220"/>
       <path d="M457 353h86v7l-26 15v21h24v25h-22v9h-39v-9h-22v-25h25v-21l-26-15Z"/>
@@ -108,7 +108,7 @@ function Booth() {
       <rect x="381" y="1400" width="52" height="48" rx="18"/><rect x="566" y="1400" width="52" height="48" rx="18"/>
     </clipPath></defs>
     <image href="/booth-full.webp" width="1000" height="1527" clipPath={'url(#'+id+')'}/>
-    <rect x="436" y="561" width="128" height="174" fill="#faedda"/>
+    <rect x="435" y="560" width="130" height="176" fill="#faedda"/>
     <image href="/treasure-booths-logo.webp" x="439" y="621" width="122" height="48"/>
   </svg>;
 }
@@ -116,7 +116,7 @@ function Booth() {
 export function BookingSummary({ c, children }) {
   const paid = reserved(c);
   return <aside className="cp-summary">
-    <div className="tb-scene"><Booth/>
+    <div className="tb-scene"><div className="booth-stage"><Booth/></div>
       <div><small>{c.event_type || 'Your event'}</small>
       <h2>{shortDate(c.event_date)}</h2>
       <span>{range(c)}</span></div>

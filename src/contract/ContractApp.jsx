@@ -95,6 +95,7 @@ export default function ContractApp() {
 
 
 export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, preview = false }) {
+  const [opened,setOpened]=useState(false);
   const [confirmed,confirmDetails]=useState(false);
   const panel=useRef(null);
   function move(next){
@@ -124,10 +125,14 @@ export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, pr
         <li key={label} aria-current={step===i?'step':undefined} className={step>i?'done':''}>
           <span>{step>i?<Check size={14}/>:i+1}</span>{label}</li>)}</ol>
     </header>
-    <div className="cp-grid">
-      <BookingSummary c={c}/>
+    <div className={'cp-grid '+(step===0&&!opened?'summary-first':step===0?'event-open':'later-step')}>
+      
+      <BookingSummary c={c}>
+        {step===0&&!opened&&<button className="mobile-next" onClick={()=>{setOpened(true);window.scrollTo(0,0);requestAnimationFrame(()=>panel.current?.focus({preventScroll:true}))}}>Continue <ArrowRight size={18}/></button>}
+      </BookingSummary>
       <section key={step} className="cp-panel" tabIndex={-1} ref={panel}>
         {step===0?<div className="welcome-tb">
+          <button className="mobile-prev" onClick={()=>{setOpened(false);window.scrollTo(0,0)}}>← Booking summary</button>
           <div className="tb-kicker">Your event details</div>
           <h1>Welcome, <em>{c.client_name}</em></h1>
           <p>Take a moment to check your booking before you sign.</p>

@@ -53,6 +53,11 @@ test('client contract: review, draw-sign, then pay the deposit by Zelle', async 
 
   await page.goto('/contract/#' + TOKEN);
   await expect(page.locator('[aria-current="step"]')).toHaveText('1Details');
+  if(page.viewportSize().width<=820){
+    await expect(page.locator('.cp-panel')).toBeHidden();
+    await page.getByRole('button',{name:'Continue',exact:true}).click();
+    await expect(page.locator('.cp-summary')).toBeHidden();
+  }
   await page.getByRole('button',{name:/Confirm details/}).click();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   await expect(page.getByRole('heading', { name: 'Rental Agreement', level: 1 })).toBeVisible();
@@ -119,6 +124,11 @@ test('signature dialog fits a phone screen', async ({ page }) => {
   await page.route(API + '/rest/v1/rpc/get_contract', (route) => route.fulfill({ json: CONTRACT }));
   await page.goto('/contract/#' + TOKEN);
   await expect(page.locator('[aria-current="step"]')).toHaveText('1Details');
+  if(page.viewportSize().width<=820){
+    await expect(page.locator('.cp-panel')).toBeHidden();
+    await page.getByRole('button',{name:'Continue',exact:true}).click();
+    await expect(page.locator('.cp-summary')).toBeHidden();
+  }
   await page.getByRole('button',{name:/Confirm details/}).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await page.getByRole('button', { name: 'Add your signature' }).click();
