@@ -23,10 +23,10 @@ function fromBooking(b) {
 }
 const fromContract = (c) => Object.fromEntries(FIELDS.map((k) => [k, c[k] ?? '']));
 
-export function ContractBuilder({ booking, onSaved, onSent, onBooking }) {
+export function ContractBuilder({ booking, onSaved, onSent, onBooking, startOpen = false }) {
   const [list, setList] = useState([]);
   const [loaded, setLoaded] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [form, setForm] = useState(() => fromBooking(booking));
   const [depositTouched, setDepositTouched] = useState(false);
   const [busy, setBusy] = useState('');

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { LogOut, RefreshCw, Search, ArrowLeft, Mail, Phone, CalendarDays, Clock3, MapPin, Check, X, CalendarClock, BadgeCheck, MessageSquare, Trash2, AlertTriangle, FileText } from 'lucide-react';
+import { LogOut, RefreshCw, Search, ArrowLeft, Mail, Phone, CalendarDays, Clock3, MapPin, Check, X, CalendarClock, BadgeCheck, MessageSquare, Trash2, AlertTriangle, FileText, FilePlus2 } from 'lucide-react';
 import { supabase, callAdminFunction } from './client.js';
 import { PRICING, money, hourLabel } from '../data/site.js';
 import { prettyDate, stamp } from '../contract/ContractDocument.jsx';
@@ -129,15 +129,22 @@ function Dashboard({ session }) {
   }, [bookings, tab, q, today]);
   const counts = useMemo(() => ({ new: bookings.filter((b) => b.status === 'new').length }), [bookings]);
 
-  const current = bookings.find((b) => b.id === selected);
+  const [creating, setCreating] = useState(false);
+  const [fresh, setFresh] = useState(null);
+  const current = creating ? null : bookings.find((b) => b.id === selected);
   const replace = (row) => setBookings((list) => list.map((b) => (b.id === row.id ? row : b)));
+  const created = (row) => {
+    setBookings((list) => [...list, row].sort((x, y) => x.event_date.localeCompare(y.event_date)));
+    setCreating(false); setFresh(row.id); select(row.id);
+  };
 
   return (
-    <main className={'adm' + (current ? ' has-detail' : '')}>
+    <main className={'adm' + (current || creating ? ' has-detail' : '')}>
       <header className="adm-top">
         <img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="150" />
         <strong>Bookings</strong>
         <span className="adm-who">{session.user.email}</span>
+        <button className="adm-btn primary" onClick={() => { setCreating(true); select(null); }}><FilePlus2 size={16} aria-hidden="true" /> New contract</button>
         <button className="adm-btn ghost" onClick={load} title="Refresh"><RefreshCw size={16} aria-hidden="true" /> Refresh</button>
         <button className="adm-btn ghost" onClick={() => supabase.auth.signOut()}><LogOut size={16} aria-hidden="true" /> Sign out</button>
       </header>
@@ -166,9 +173,11 @@ function Dashboard({ session }) {
           )}
         </section>
         <section className="adm-detail" aria-label="Booking details">
-          {current
-            ? <Detail key={current.id} b={current} conflict={conflictFor(current)} onBack={() => select(null)} onChange={replace} onDeleted={(id) => { setBookings((l) => l.filter((x) => x.id !== id)); select(null); }} onContractsChange={load} />
-            : <p className="adm-muted adm-empty">Choose a booking to see its details.</p>}
+          {creating
+            ? <NewContract takenDates={takenDates} onCancel={() => setCreating(false)} onCreated={created} />
+            : current
+            ? <Detail key={current.id} b={current} startContract={fresh === current.id} conflict={conflictFor(current)} onBack={() => select(null)} onChange={replace} onDeleted={(id) => { setBookings((l) => l.filter((x) => x.id !== id)); select(null); }} onContractsChange={load} />
+            : <p className="adm-muted adm-empty">Choose a booking to see its details, or start a new contract.</p>}
         </section>
       </div>
     </main>
@@ -183,7 +192,7 @@ const ACTIONS = {
   message: { label: 'Message', icon: MessageSquare, tone: 'grey', help: 'Sends the client a branded email with your message. The status does not change.' },
 };
 
-function Detail({ b, conflict, onBack, onChange, onDeleted, onContractsChange }) {
+function Detail({ b, conflict, startContract, onBack, onChange, onDeleted, onContractsChange }) {
   const [action, setAction] = useState(null);
   const [events, setEvents] = useState([]);
   const [notes, setNotes] = useState(b.admin_notes || '');
@@ -219,7 +228,7 @@ function Detail({ b, conflict, onBack, onChange, onDeleted, onContractsChange })
     <div className="adm-card">
       <button className="adm-back adm-btn ghost" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" /> All bookings</button>
       <div className="adm-head">
-        <div><h1>{b.name}</h1><p className="adm-muted">Requested {stamp(b.created_at)}</p></div>
+        <div><h1>{b.name}</h1><p className="adm-muted">{b.source === 'admin' ? 'Added by you' : 'Requested'} {stamp(b.created_at)}</p></div>
         <StatusChip status={b.status} />
       </div>
       {conflict > 0 && <p className="adm-warn"><AlertTriangle size={16} aria-hidden="true" /> Another accepted or confirmed booking is on this date.</p>}
@@ -244,7 +253,7 @@ function Detail({ b, conflict, onBack, onChange, onDeleted, onContractsChange })
       </div>
       {action && <ActionPanel kind={action} b={b} onDone={done} onCancel={() => setAction(null)} />}
 
-      <ContractBuilder booking={b} onSaved={onContractsChange} onSent={() => { loadEvents(); onContractsChange(); }} onBooking={onChange} />
+      <ContractBuilder booking={b} startOpen={startContract} onSaved={onContractsChange} onSent={() => { loadEvents(); onContractsChange(); }} onBooking={onChange} />
 
       <section className="adm-sub">
         <h2>Private notes</h2>
@@ -286,6 +295,60 @@ function eventLabel(e) {
 }
 
 
+
+// A contract for a client who booked by phone, text or DM rather than the website form.
+// It saves a booking first (marked "Added by you"), then opens the contract editor on it.
+function NewContract({ takenDates, onCancel, onCreated }) {
+  const [f, setF] = useState({ name: '', email: '', phone: '', event_type: '', event_date: '', event_time: '', venue: '', package: 'prints', hours: 3 });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const taken = f.event_date && (takenDates[f.event_date] || []).length > 0;
+
+  async function go(e) {
+    e.preventDefault(); setError(''); setBusy(true);
+    const hours = Number(f.hours);
+    const row = {
+      name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), event_type: f.event_type.trim() || null,
+      event_date: f.event_date, event_time: f.event_time.trim() || null, venue: f.venue.trim(), package: f.package, hours,
+      quoted_total: PRICING[f.package].tiers[hours - 2],
+    };
+    const ins = await supabase.from('bookings').insert(row).select('id').single();
+    if (ins.error) { setBusy(false); setError(ins.error.message); return; }
+    // The public insert rules only allow status "new", so mark it accepted and admin-made right after.
+    const up = await supabase.from('bookings').update({ status: 'accepted', source: 'admin' }).eq('id', ins.data.id).select('*').single();
+    setBusy(false);
+    if (up.error) { setError(up.error.message); return; }
+    onCreated(up.data);
+  }
+
+  return (
+    <form className="adm-card adm-new" onSubmit={go}>
+      <button type="button" className="adm-back adm-btn ghost" onClick={onCancel}><ArrowLeft size={16} aria-hidden="true" /> All bookings</button>
+      <div className="adm-head"><div><h1>New contract</h1><p className="adm-muted">For a client who booked by phone, text or message. Next you can edit the price, fees, notes and terms before sending.</p></div></div>
+      <div className="adm-pair">
+        <label>Client name<input required maxLength={100} value={f.name} onChange={set('name')} autoComplete="off" /></label>
+        <label>Email<input required type="email" maxLength={200} value={f.email} onChange={set('email')} autoComplete="off" /></label>
+      </div>
+      <div className="adm-pair">
+        <label>Phone<input required type="tel" maxLength={30} value={f.phone} onChange={set('phone')} autoComplete="off" /></label>
+        <label>Occasion<input maxLength={60} value={f.event_type} onChange={set('event_type')} placeholder="Wedding, birthday…" /></label>
+      </div>
+      <div className="adm-pair">
+        <label>Event date<input required type="date" value={f.event_date} onChange={set('event_date')} /></label>
+        <label>Start time<input maxLength={20} value={f.event_time} onChange={set('event_time')} placeholder="6:00 PM" /></label>
+      </div>
+      {taken && <p className="adm-warn"><AlertTriangle size={16} aria-hidden="true" /> You already have an accepted or confirmed booking on this date.</p>}
+      <label>Location<input required maxLength={300} value={f.venue} onChange={set('venue')} placeholder="Venue name and address" /></label>
+      <div className="adm-pair">
+        <label>Package<select value={f.package} onChange={set('package')}>{Object.entries(PRICING).map(([k, p]) => <option key={k} value={k}>{p.name}</option>)}</select></label>
+        <label>Hours<select value={f.hours} onChange={set('hours')}>{[2, 3, 4, 5].map((h) => <option key={h} value={h}>{hourLabel(h)} · {money(PRICING[f.package].tiers[h - 2])}</option>)}</select></label>
+      </div>
+      {error && <p className="adm-alert" role="alert">{error}</p>}
+      <div className="adm-row-btns"><button className="adm-btn primary" disabled={busy}>{busy ? 'Creating…' : 'Create and edit contract'}</button><button type="button" className="adm-btn ghost" onClick={onCancel}>Cancel</button></div>
+    </form>
+  );
+}
 
 function ActionPanel({ kind, b, onDone, onCancel }) {
   const a = ACTIONS[kind];
