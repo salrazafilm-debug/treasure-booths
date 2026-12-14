@@ -90,7 +90,7 @@ export function jsonLd(route) {
 
 export function renderHead(route, { fonts = [] } = {}) {
   const url = abs(route.path);
-  const robots = route.indexable ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow';
+  const robots = route.private ? 'noindex,nofollow' : route.indexable ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow';
   const img = abs(SITE.ogImage);
   const tags = [
     `<title>${esc(route.title)}</title>`,

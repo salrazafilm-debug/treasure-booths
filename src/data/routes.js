@@ -43,6 +43,9 @@ export function allRoutes() {
   }));
   routes.push({ path: '/privacy/', type: 'privacy', title: 'Privacy notice' + brand, description: 'How Treasure Booths handles the details you send with a booking request.', indexable: false, crumbs: [] });
   routes.push({ path: '/terms/', type: 'terms', title: 'Booking terms' + brand, description: 'Booking terms for Treasure Booths photo booth rentals.', indexable: false, crumbs: [] });
+  // Private app pages: prerendered as empty shells that load their code on demand. Never indexed or followed.
+  routes.push({ path: '/admin/', type: 'admin', title: 'Bookings admin' + brand, description: 'Private bookings admin for Treasure Booths.', indexable: false, private: true, crumbs: [] });
+  routes.push({ path: '/contract/', type: 'contract', title: 'Your photo booth contract' + brand, description: 'Your Treasure Booths booking contract.', indexable: false, private: true, crumbs: [] });
   return routes.map((r) => ({ indexable: true, ...r }));
 }
 

@@ -4,6 +4,8 @@ test.beforeEach(async({page})=>{await page.addInitScript(()=>{try{sessionStorage
 test('layout, pricing and the booking form on desktop and mobile',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://api.web3forms.com/submit',async route=>{const body=route.request().postDataJSON();expect(body.access_key).toBe('b0c8a8d8-454a-447a-b8b1-610ebb494a5a');expect(body.package).toContain('Forever Treasures');expect(body.hours).toBe('5+ hours');expect(body.total).toBe('$575 + travel');expect(body.event_date).toBe('2090-12-20');await route.fulfill({json:{success:true}});});
+ const saved=[];await page.route('https://sfiqulwxfkqzzrzpvgfs.supabase.co/rest/v1/bookings',async route=>{expect(route.request().headers().apikey).toBe('test-anon-key');saved.push(route.request().postDataJSON());await route.fulfill({status:201,body:''});});
+ const notified=[];await page.route('https://sfiqulwxfkqzzrzpvgfs.supabase.co/functions/v1/booking-received',async route=>{notified.push(route.request().postDataJSON());await route.fulfill({json:{ok:true}});});
  await page.goto('/');await expect(page.getByRole('heading',{level:1})).toContainText('Photo Booth');
  for(const vp of [{width:1440,height:1000},{width:390,height:844}]){await page.setViewportSize(vp);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();}
  await expect(page.locator('#why')).toContainText('Bruce & Elena');
@@ -21,6 +23,8 @@ test('layout, pricing and the booking form on desktop and mobile',async({page})=
  await page.locator('.consent input').check();
  await page.getByRole('button',{name:/send form/i}).click();
  await expect(page.getByRole('heading',{name:/Your request is in\./})).toBeVisible();await expect(page.locator('.party-strip')).toContainText('Browser');expect(errors).toEqual([]);
+ expect(saved).toHaveLength(1);expect(saved[0]).toMatchObject({name:'Browser Test Guest',email:'browser@example.com',package:'prints',hours:5,quoted_total:575,event_date:'2090-12-20',venue:'Example Hall, 100 Main St, Washington DC 20001'});expect(saved[0].id).toMatch(/^[0-9a-f-]{36}$/);
+ await expect.poll(()=>notified.length).toBe(1);expect(notified[0].id).toBe(saved[0].id);
 });
 test('legal pages and contact details',async({page})=>{
  await page.goto('/privacy/');await expect(page.getByRole('heading',{name:'Privacy notice'})).toBeVisible();

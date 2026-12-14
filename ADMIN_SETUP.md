@@ -1,0 +1,93 @@
+# Bookings admin, emails, contracts and deposits: setup
+
+The code for all of this is in the repo. It only works once these one-time steps are done in Supabase, Resend, Square and GitHub. Nothing secret goes in the repo or in chat: secret keys go straight into Supabase.
+
+| What | Where it lives |
+| --- | --- |
+| Database tables, security rules, contract functions | `supabase/migrations/20261213000000_admin_bookings.sql` |
+| Client emails (received, accepted, declined, rescheduled, confirmed, contract, message) | `supabase/functions/booking-received`, `supabase/functions/send-booking-email` |
+| Card deposits | `supabase/functions/square-checkout`, `supabase/functions/square-webhook` |
+| Admin page | https://treasurebooths.com/admin/ (`src/admin/`) |
+| Client contract page | `https://treasurebooths.com/contract/#<token>` (`src/contract/`) |
+| Zelle details and default deposit % | `PAYMENTS` in `src/data/site.js` |
+| Default contract terms | `src/contract/terms.js` (review these; each contract keeps its own copy and can be edited) |
+
+## 1. Database (Supabase, project `sfiqulwxfkqzzrzpvgfs`)
+
+1. Open the Supabase dashboard → **SQL Editor** → New query.
+2. Paste the whole file `supabase/migrations/20261213000000_admin_bookings.sql` and **Run**.
+3. Add yourself as the admin (use the email you will sign in with):
+   ```sql
+   insert into public.admin_users (email) values ('your-email@example.com');
+   ```
+   The admin list is only readable by Supabase itself, so your email is never in the website or the repo.
+
+Or, with the Supabase MCP connected in Claude Code, ask Claude to apply the migration.
+
+## 2. Admin sign-in (magic link)
+
+1. **Authentication → Users → Add user → Create new user** with the same admin email (tick *Auto confirm*).
+2. **Authentication → Sign In / Providers**: keep **Email** on, and turn **off** "Allow new users to sign up". The admin page never creates accounts, and only emails in `admin_users` can see anything even if someone did sign up.
+3. **Authentication → URL Configuration**: Site URL `https://treasurebooths.com`, and add these Redirect URLs:
+   - `https://treasurebooths.com/admin/`
+   - `http://localhost:5173/admin/` (only if you test locally)
+
+## 3. Website build variables (GitHub)
+
+Repo → **Settings → Secrets and variables → Actions → Variables** → New repository variable:
+
+- `SUPABASE_ANON_KEY` = the **anon / publishable** key from Supabase → Project Settings → API Keys. It is public by design.
+- `SUPABASE_URL` (optional) = `https://sfiqulwxfkqzzrzpvgfs.supabase.co`
+
+Then re-run the "Deploy Treasure Booths to GitHub Pages" workflow (or push to `main`). Until the anon key is set, the site keeps working exactly as before (Web3Forms email only) and `/admin/` says it is not set up.
+
+Never put the **service_role** key anywhere in the website or GitHub.
+
+## 4. Emails (Resend)
+
+1. Revoke the Resend key that was pasted in chat earlier: resend.com → API Keys.
+2. resend.com → **Domains → Add domain** → `mail.treasurebooths.com`. Add the DNS records Resend shows at your DNS provider and wait for **Verified**.
+3. Create a new API key with **Sending access** for that domain only.
+4. Supabase → **Edge Functions → Secrets** (Project Settings → Edge Functions), add:
+   - `RESEND_API_KEY` = the new key
+   - `EMAIL_FROM` = `Treasure Booths <bookings@mail.treasurebooths.com>` (optional; this is the default)
+   - `EMAIL_REPLY_TO` = the inbox where client replies should go (optional but recommended)
+   - `SITE_URL` = `https://treasurebooths.com` (optional; default)
+
+Web3Forms stays on as your "new request" alert email.
+
+## 5. Card deposits (Square)
+
+1. developer.squareup.com → your application → **Credentials** (Production). Copy the **Access token**. Under **Locations**, copy your **Location ID**.
+2. Add Supabase Edge Function secrets:
+   - `SQUARE_ACCESS_TOKEN` = the access token
+   - `SQUARE_LOCATION_ID` = the location ID
+   - `SQUARE_ENVIRONMENT` = `production` (or `sandbox` with sandbox credentials to test)
+3. Square Developer → **Webhooks → Add subscription**:
+   - URL: `https://sfiqulwxfkqzzrzpvgfs.supabase.co/functions/v1/square-webhook`
+   - Events: `payment.created`, `payment.updated`
+   - Copy the **Signature key** and add secrets `SQUARE_WEBHOOK_SIGNATURE_KEY` = signature key, `SQUARE_WEBHOOK_URL` = the exact URL above.
+
+When a client pays by card, Square marks the contract paid automatically. Zelle payments (to 240-601-9451, Anthony Salas) show as "pending" when the client taps "I sent the Zelle payment"; check your bank, then press **Mark deposit paid** in the admin.
+
+## 6. Deploy the Edge Functions
+
+In a terminal in this repo:
+
+```sh
+npx supabase login
+npx supabase functions deploy booking-received --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
+npx supabase functions deploy send-booking-email --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
+npx supabase functions deploy square-checkout --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
+npx supabase functions deploy square-webhook --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
+```
+
+`--no-verify-jwt` is intended: each function checks its caller itself (admin sign-in, a contract's secret token, or Square's signature).
+
+## How it works day to day
+
+1. A client sends the booking form → it is emailed to you (Web3Forms), saved to the database, and the client gets a branded "we got your request" email.
+2. Open https://treasurebooths.com/admin/, sign in with the emailed link, pick the booking.
+3. **Accept / Decline / Reschedule / Confirm / Message**: each can add a personal note and emails the client. A red "Same date" tag warns when another accepted or confirmed booking has that date (dates are not blocked automatically).
+4. **Contract**: opens a builder pre-filled from the request (package, hours, price, date, time, location, backdrop). Add venue name, guest count, travel fee, discount, deposit (20% by default) and notes; the preview on the right is exactly what the client sees. **Send to client** emails them their private link.
+5. The client reviews, draws their signature, types their name and signs, then pays the deposit by card (Square) or Zelle. After signing, the link becomes their receipt; signed contracts are locked. To change a signed contract, **Void** it and send a new one.

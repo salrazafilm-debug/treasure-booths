@@ -31,6 +31,10 @@ jobs:
         env:
           # Public form key from web3forms.com (set under Settings > Secrets and variables > Actions > Variables)
           VITE_WEB3FORMS_KEY: ${{ vars.WEB3FORMS_KEY }}
+          # Public Supabase values for bookings, the admin area and contracts (anon key is public by design;
+          # Row Level Security protects the data). URL falls back to the project URL in src/lib/backend.js.
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

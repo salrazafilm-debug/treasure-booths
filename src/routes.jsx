@@ -1,5 +1,6 @@
 import React from 'react';
 import { Website, Legal } from './app.jsx';
+import { PrivateApp } from './private.jsx';
 import { CityPage, HubPage, AreasPage, PricingPage, AboutPage, FaqPage, BookPage, OccasionPage, NotFoundPage } from './pages.jsx';
 
 export function RouteView({ route }) {
@@ -16,6 +17,8 @@ export function RouteView({ route }) {
     case 'faq': return <FaqPage route={route} />;
     case 'book': return <BookPage route={route} />;
     case 'occasion': return <OccasionPage route={route} />;
+    case 'admin': return <PrivateApp kind="admin" />;
+    case 'contract': return <PrivateApp kind="contract" />;
     default: return <NotFoundPage />;
   }
 }
