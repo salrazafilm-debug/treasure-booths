@@ -40,20 +40,36 @@ Deno.serve(async (req) => {
   if (!contractId) return new Response('ignored');
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-  const { data: c } = await db.from('contracts').select('id, booking_id, payment_status').eq('id', contractId).maybeSingle();
+  const { data: c, error: lookupError } = await db.from('contracts').select('*').eq('id', contractId).maybeSingle();
+  if (lookupError) return new Response('retry', { status: 503 });
   if (!c || c.payment_status === 'paid') return new Response('ok');
-  // Deposit amounts are whole dollars; amount_subtotal excludes any sales tax Stripe added.
-  const amount = Math.round(Number(session.amount_subtotal ?? session.amount_total ?? 0) / 100);
+  // Deposits are whole dollars; amount_subtotal is before any sales tax Stripe added.
+  const subtotalCents = Number(session.amount_subtotal ?? 0);
+  const amount = Math.round(subtotalCents / 100);
   const taxCents = Number(session.total_details?.amount_tax || 0);
-  const { data: paid } = await db.from('contracts')
-    .update({ payment_status: 'paid', payment_method: 'stripe', paid_amount: amount, paid_at: new Date().toISOString(), receipt_email_sent_at: new Date().toISOString(), stripe_session_id: session.id, stripe_payment_intent: session.payment_intent || null })
-    .eq('id', c.id).neq('payment_status', 'paid').select('*').maybeSingle();
+  const review = async (why: string) => {
+    const { error } = await db.from('booking_events').insert({ booking_id: c.booking_id, kind: 'payment_review', detail: { message: why, stripe_session_id: session.id } });
+    if (error) return new Response('retry', { status: 503 });
+    await emailAdmin('Card payment needs review', 'Payment received, reservation on hold', [why, 'Check the payment in Stripe and contact the client.'], c);
+    return new Response('review');
+  };
+  if (c.status !== 'signed' || !c.deposit || session.currency !== 'usd' || subtotalCents !== Number(c.deposit) * 100) {
+    return review(`Stripe payment of $${(subtotalCents / 100).toFixed(2)} does not match this agreement's $${c.deposit} deposit, or the agreement is no longer signed.`);
+  }
+  const { data: paid, error: paymentError } = await db.from('contracts')
+    .update({ payment_status: 'paid', payment_method: 'stripe', paid_amount: amount, paid_at: new Date().toISOString(), receipt_email_sent_at: null, stripe_session_id: session.id, stripe_payment_intent: session.payment_intent || null })
+    .eq('id', c.id).eq('status', 'signed').neq('payment_status', 'paid').select('*').maybeSingle();
+  if (paymentError) {
+    if (paymentError.code !== 'P0001') return new Response('retry', { status: 503 });
+    return review(paymentError.message); // e.g. another paid event overlaps this date
+  }
   if (!paid) return new Response('ok'); // another delivery of this event got here first
   await confirmBookingOnPayment(db, c.booking_id);
   const [receipt] = await Promise.all([
     emailDepositReceipt(paid),
     emailAdmin(`💳 Deposit paid: ${money(amount)} from ${paid.client_name}`, 'Card deposit received', [`${paid.client_name} paid ${money(amount)}${taxCents ? ` plus $${(taxCents / 100).toFixed(2)} sales tax` : ''} by card through Stripe. The booking is now confirmed.`], paid),
   ]);
+  if (receipt.ok) await db.from('contracts').update({ receipt_email_sent_at: new Date().toISOString() }).eq('id', c.id);
   await db.from('booking_events').insert({ booking_id: c.booking_id, kind: 'deposit_paid', detail: { method: 'stripe', amount, tax_cents: taxCents, stripe_session_id: session.id, emailed: receipt.ok, email_error: receipt.error || null } });
   return new Response('ok');
 });

@@ -1,183 +1,199 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { FileText, Save, Send, Link2, Printer, ExternalLink, Ban, Plus, BadgeDollarSign, ChevronDown, ChevronUp } from 'lucide-react';
-import { supabase, callAdminFunction, contractLink } from './client.js';
-import { PRICING, PAYMENTS, money, hourLabel } from '../data/site.js';
-import { ContractDocument, BookingSummary, stamp } from '../contract/ContractDocument.jsx';
+import React, {useEffect,useState} from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { supabase, callAdminFunction } from './client.js';
+import { PRICING, money, hourLabel } from '../data/site.js';
+import { ContractView } from '../contract/ContractApp.jsx';
 import { DEFAULT_TERMS } from '../contract/terms.js';
+import { occasions,times,range,clock,standard,price,priceError,minutes,today,depositFor } from '../lib/booking.js';
 
-const FIELDS = ['client_name', 'client_email', 'client_phone', 'event_type', 'event_date', 'event_time', 'venue_name', 'venue_address', 'guest_count', 'package', 'package_name', 'hours', 'package_price', 'travel_fee', 'discount', 'total', 'deposit', 'backdrop', 'notes', 'terms'];
-const int = (v) => Math.max(0, Math.round(Number(v) || 0));
-const defaultDeposit = (total) => Math.round((total * PAYMENTS.depositPercent) / 100);
-
-// A new contract starts from everything the client already told us in their booking request.
-function fromBooking(b) {
-  const pkg = PRICING[b.package] ? b.package : 'prints';
-  const hours = Math.min(5, Math.max(2, Number(b.hours) || 2));
-  const price = PRICING[pkg].tiers[hours - 2];
-  return {
-    client_name: b.name, client_email: b.email, client_phone: b.phone || '', event_type: b.event_type || '',
-    event_date: b.event_date, event_time: b.event_time || '', venue_name: '', venue_address: b.venue || '', guest_count: '',
-    package: pkg, package_name: PRICING[pkg].name, hours, package_price: price, travel_fee: 0, discount: 0,
-    total: price, deposit: defaultDeposit(price), backdrop: b.backdrop || 'White (included)', notes: '', terms: DEFAULT_TERMS,
-  };
+function initial(b,c) {
+  const base={package:b?.package||'prints',hours:b?.hours||3};
+  const amount=b?.quoted_total??standard(base);
+  const f={...base,client_name:b?.name||'',client_phone:b?.phone||'',client_email:b?.email||'',
+    event_type:b?.event_type||'',event_date:b?.event_date||'',event_time:b?b.event_time||'':'6:00 PM',
+    guest_count:'',venue_name:'',venue_address:b?.venue||'',backdrop:b?.backdrop||'White (included)',
+    notes:'',terms:DEFAULT_TERMS,package_price:amount,travel_fee:0,discount:0};
+  if(c) for(const key of Object.keys(f)) f[key]=c[key]??'';
+  if(minutes(f.event_time)!=null)f.event_time=clock(minutes(f.event_time));
+  return price({...f,deposit:c?.deposit,custom:c?.custom_price??(f.package_price!==standard(f)),
+    autoDeposit:c?.auto_deposit??(!c||c.deposit===depositFor(c.total))});
 }
-const fromContract = (c) => Object.fromEntries(FIELDS.map((k) => [k, c[k] ?? '']));
-
-export function ContractBuilder({ booking, onSaved, onSent, onBooking, startOpen = false }) {
-  const [list, setList] = useState([]);
-  const [loaded, setLoaded] = useState(false);
-  const [open, setOpen] = useState(startOpen);
-  const [form, setForm] = useState(() => fromBooking(booking));
-  const [depositTouched, setDepositTouched] = useState(false);
-  const [busy, setBusy] = useState('');
-  const [msg, setMsg] = useState('');
-  const [payMethod, setPayMethod] = useState('zelle');
-  const [notifyPaid, setNotifyPaid] = useState(true);
-
-  const current = list.find((c) => c.status !== 'void') || null;
-  const locked = current && current.status === 'signed';
-
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.from('contracts').select('*').eq('booking_id', booking.id).order('created_at', { ascending: false });
-    if (error) { setMsg(error.message); return; }
-    setList(data || []); setLoaded(true);
-    const live = (data || []).find((c) => c.status !== 'void');
-    if (live) { setForm(fromContract(live)); setDepositTouched(true); }
-  }, [booking.id]);
-  useEffect(() => { load(); }, [load]);
-
-  const set = (k, v) => setForm((f) => {
-    const next = { ...f, [k]: v };
-    if (k === 'package' || k === 'hours') {
-      const pkg = PRICING[next.package] ? next.package : 'prints';
-      next.package_name = PRICING[pkg].name;
-      next.package_price = PRICING[pkg].tiers[(Number(next.hours) || 2) - 2];
+const steps=['Client','Event','Quote','Review'];
+export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
+  const [current,setCurrent]=useState(b?undefined:null);
+  const [form,setForm]=useState(()=>initial(b));
+  const [step,go]=useState(0);
+  const [error,report]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [dirty,change]=useState(false);
+  const [preview,show]=useState(false);
+  const [other,setOther]=useState(false);
+  useEffect(()=>{
+    if(!b)return;
+    let active=true;
+    supabase.from('contracts').select('*').eq('booking_id',b.id).neq('status','void').maybeSingle().then(({data,error})=>{
+      if(!active)return;
+      if(error||data?.status==='signed'){report(error?.message||'Signed agreements are locked.');return}
+      setForm(initial(b,data));setCurrent(data);
+    });
+    return ()=>{active=false};
+  },[b?.id]);
+  useEffect(()=>{
+    if(!dirty)return;
+    const warn=e=>{e.preventDefault();e.returnValue=''};
+    window.addEventListener('beforeunload',warn);
+    return ()=>window.removeEventListener('beforeunload',warn);
+  },[dirty]);
+  function set(k,v){
+    change(true);report('');
+    setForm(old=>{
+      const next={...old,[k]:v};
+      if(!next.custom && ['package','hours','custom'].includes(k))next.package_price=standard(next);
+      return price(next);
+    });
+  }
+  function field(k,label,type='text',options={}){
+    return <label>{label}<input type={type} value={form[k]} maxLength={100} required onChange={e=>set(k,e.target.value)} {...options}/></label>
+  }
+  function select(k,label,choices){
+    return <label>{label}<select required value={form[k]} onChange={e=>set(k,e.target.value)}>
+      <option value="">Choose…</option>{choices.map(x=><option key={x}>{x}</option>)}
+    </select></label>
+  }
+  const customType=other||!!form.event_type&&!occasions.includes(form.event_type);
+  const collisions=conflicts(form);
+  const draft={...form,package_name:PRICING[form.package].name,status:'draft',guest_count:form.guest_count||null};
+  function jump(i){go(i);report('');window.scrollTo(0,0)}
+  async function submit(e){
+    e.preventDefault();
+    if(step===0&&(!form.client_name.trim()||!form.client_phone.trim()))return report('Enter a name and phone number.');
+    if(step===1){
+      if(!form.backdrop.trim())return report('Enter the backdrop or choose White.');
+      if(!form.event_type.trim()||!form.venue_address.trim()||minutes(form.event_time)==null)return report('Check the occasion, address and time.');
     }
-    next.total = Math.max(0, int(next.package_price) + int(next.travel_fee) - int(next.discount));
-    if (k === 'deposit') setDepositTouched(true);
-    else if (!depositTouched) next.deposit = defaultDeposit(next.total);
-    return next;
-  });
-
-  const row = useMemo(() => ({
-    ...form, booking_id: booking.id, hours: Number(form.hours) || 2,
-    package_price: int(form.package_price), travel_fee: int(form.travel_fee), discount: int(form.discount), total: int(form.total), deposit: int(form.deposit),
-    guest_count: form.guest_count === '' || form.guest_count === null ? null : int(form.guest_count),
-  }), [form, booking.id]);
-
-  async function save() {
-    setBusy('save'); setMsg('');
-    const q = current ? supabase.from('contracts').update(row).eq('id', current.id) : supabase.from('contracts').insert(row);
-    const { data, error } = await q.select('*').single();
-    setBusy('');
-    if (error) { setMsg('Could not save: ' + error.message); return null; }
-    await load(); onSaved?.();
-    setMsg(current?.status === 'sent' ? 'Saved. The client’s link already shows these changes.' : 'Draft saved.');
-    return data;
+    if(step>=2){
+      if(priceError(form))return report(priceError(form));
+      if(collisions.length)return report('Choose another time. Setup or service overlaps a reserved booking.');
+      if(!form.terms.trim())return report('Include the rental terms.');
+    }
+    if(step<3)return jump(step+1);
+    if(!e.nativeEvent.submitter)return;
+    const send=e.nativeEvent.submitter?.value==='send';
+    if(current?.status==='sent'&&!send)return;
+    if(send&&!confirm((current?.status==='sent'?'Replace the previous link and send the revised agreement to ':'Send the agreement to ')+form.client_email+' for '+money(form.total)+'?'))return;
+    setBusy(true);report('');
+    try{
+      let {data,error}=await supabase.rpc('save_quote',{p_booking:b?.id||null,p_contract:current?.id||null,p_revision:current?.revision??null,p_form:draft});
+      if(error?.code==='PGRST202') {
+        ({data,error}=await saveExistingSchema(b,current,draft));
+      }
+      if(error)throw error;
+      change(false);
+      let note='Draft saved.';
+      if(send){
+        try{
+          const r=await callAdminFunction({booking_id:data.booking_id,contract_id:data.id,action:'contract',revision:data.revision});
+          note=r.emailed?'Agreement emailed to '+form.client_email:'Email failed. Use Resend or copy the link.';
+        }catch(err){note='Saved. Could not send — '+err.message}
+      }
+      await onSaved(data.booking_id,note);
+    } catch(err){report(err.message)}
+    finally{setBusy(false)}
   }
-  async function send() {
-    const saved = await save();
-    if (!saved) return;
-    setBusy('send');
-    try {
-      const r = await callAdminFunction({ booking_id: booking.id, action: 'contract', contract_id: saved.id });
-      await load(); onSent?.();
-      setMsg(r.emailed ? 'Contract sent! The client got an email with their private link.' : 'Contract is ready, but the email did not send' + (r.email_error ? ': ' + r.email_error : '') + '. Copy the link and send it yourself.');
-    } catch (err) { setMsg(err.message); }
-    setBusy('');
-  }
-  async function voidIt() {
-    if (!window.confirm('Void this contract? The client link will stop working. You can then make a new one.')) return;
-    const { error } = await supabase.from('contracts').update({ status: 'void' }).eq('id', current.id);
-    if (error) { setMsg(error.message); return; }
-    await load(); onSaved?.();
-    setForm(fromBooking(booking)); setDepositTouched(false); setMsg('Contract voided.');
-  }
-  async function markPaid() {
-    const amount = int(current.deposit) || int(current.total);
-    if (!window.confirm(`Mark the ${money(amount)} deposit as received by ${payMethod}?${notifyPaid ? ' The client will get a receipt email.' : ''}`)) return;
-    setBusy('paid');
-    try {
-      const r = await callAdminFunction({ booking_id: booking.id, action: 'paid', method: payMethod, notify: notifyPaid });
-      if (r.booking) onBooking?.(r.booking);
-      await load(); onSent?.();
-      setMsg(r.emailed ? 'Deposit marked paid and the client got their receipt. The booking is now confirmed.' : 'Deposit marked paid. The booking is now confirmed.' + (r.email_error ? ' Receipt email not sent: ' + r.email_error : ''));
-    } catch (err) { setMsg(err.message); }
-    setBusy('');
-  }
-  async function copy() {
-    try { await navigator.clipboard.writeText(contractLink(current.token)); setMsg('Client link copied.'); }
-    catch { window.prompt('Copy the client link:', contractLink(current.token)); }
-  }
-
-  const preview = locked ? current : { ...row, status: current?.status || 'draft', sent_at: current?.sent_at };
-  const statusLabel = !current ? 'No contract yet' : current.status === 'signed' ? `Signed by ${current.signer_name} · ${stamp(current.signed_at)}` : current.status === 'sent' ? `Sent ${stamp(current.sent_at)} · awaiting signature` : 'Draft (not sent)';
-  const payLabel = current && current.status === 'signed' ? (current.payment_status === 'paid' ? `Deposit paid ${money(current.paid_amount || current.deposit)} (${current.payment_method})` : current.payment_status === 'pending' ? `Deposit pending (${current.payment_method})` : 'Deposit not paid') : '';
-  const DEPOSIT_LABEL = `Deposit ($) · default ${PAYMENTS.depositPercent}%`;
-  // A plain function (not a component) so inputs keep focus while typing.
-  const F = ({ k, label, type = 'text', ...p }) => <label className="adm-f" key={k}><span>{label}</span><input type={type} value={form[k] ?? ''} disabled={locked} onChange={(e) => set(k, e.target.value)} {...p} /></label>;
-
-  return (
-    <section className="adm-sub adm-contract">
-      <button type="button" className="adm-contract-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <FileText size={20} aria-hidden="true" />
-        <span><strong>Contract</strong><small>{loaded ? statusLabel : 'Loading…'}{payLabel ? ' · ' + payLabel : ''}</small></span>
-        {open ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
-      </button>
-      {msg && <p className="adm-flash" role="status">{msg}</p>}
-      {open && (
-        <div className="adm-builder">
-          <div className="adm-builder-form">
-            {locked && <p className="adm-warn">This contract is signed, so its details are locked. Void it to issue a new one.</p>}
-            <fieldset><legend>Client</legend>
-              {F({k: "client_name", label: "Name", maxLength: 100})}
-              {F({k: "client_email", label: "Email", type: "email", maxLength: 200})}
-              {F({k: "client_phone", label: "Phone", maxLength: 30})}
-            </fieldset>
-            <fieldset><legend>Event</legend>
-              {F({k: "event_type", label: "Occasion", maxLength: 60})}
-              <div className="adm-pair">{F({k: "event_date", label: "Date", type: "date"})}{F({k: "event_time", label: "Start time", maxLength: 20})}</div>
-              {F({k: "venue_name", label: "Venue name", maxLength: 200, placeholder: "The Grand Ballroom"})}
-              {F({k: "venue_address", label: "Address", maxLength: 300})}
-              <div className="adm-pair">{F({k: "guest_count", label: "Guest count", type: "number", min: "0"})}{F({k: "backdrop", label: "Backdrop", maxLength: 250})}</div>
-            </fieldset>
-            <fieldset><legend>Package & price</legend>
-              <div className="adm-pair">
-                <label className="adm-f"><span>Package</span><select value={form.package} disabled={locked} onChange={(e) => set('package', e.target.value)}>{Object.entries(PRICING).map(([k, p]) => <option key={k} value={k}>{p.name} ({k === 'prints' ? 'prints' : 'digital'})</option>)}</select></label>
-                <label className="adm-f"><span>Hours</span><select value={form.hours} disabled={locked} onChange={(e) => set('hours', Number(e.target.value))}>{[2, 3, 4, 5].map((h) => <option key={h} value={h}>{hourLabel(h)}</option>)}</select></label>
-              </div>
-              <div className="adm-pair">{F({k: "package_price", label: "Package price ($)", type: "number", min: "0"})}{F({k: "travel_fee", label: "Travel fee ($)", type: "number", min: "0"})}</div>
-              <div className="adm-pair">{F({k: "discount", label: "Discount ($)", type: "number", min: "0"})}{F({k: "deposit", label: DEPOSIT_LABEL, type: "number", min: "0"})}</div>
-              <p className="adm-totalline">Total <b>{money(int(form.total))}</b> · Balance after deposit <b>{money(Math.max(0, int(form.total) - int(form.deposit)))}</b></p>
-            </fieldset>
-            <fieldset><legend>Notes & terms</legend>
-              <label className="adm-f"><span>Notes for this event</span><textarea rows="3" maxLength={4000} value={form.notes ?? ''} disabled={locked} onChange={(e) => set('notes', e.target.value)} placeholder="Print design theme, arrival details, parking…" /></label>
-              <label className="adm-f"><span>Terms (blank line between sections; “Title. Text” becomes a heading)</span><textarea rows="8" maxLength={20000} value={form.terms ?? ''} disabled={locked} onChange={(e) => set('terms', e.target.value)} /></label>
-            </fieldset>
-            <div className="adm-row-btns">
-              {!locked && <button type="button" className="adm-btn" onClick={save} disabled={!!busy}><Save size={16} aria-hidden="true" /> {busy === 'save' ? 'Saving…' : 'Save draft'}</button>}
-              {!locked && <button type="button" className="adm-btn primary" onClick={send} disabled={!!busy}><Send size={16} aria-hidden="true" /> {busy === 'send' ? 'Sending…' : current?.status === 'sent' ? 'Save & resend to client' : 'Send to client'}</button>}
-              <button type="button" className="adm-btn ghost" onClick={() => window.print()}><Printer size={16} aria-hidden="true" /> Print / PDF</button>
-              {current && current.status !== 'draft' && <button type="button" className="adm-btn ghost" onClick={copy}><Link2 size={16} aria-hidden="true" /> Copy client link</button>}
-              {current && current.status !== 'draft' && <a className="adm-btn ghost" href={contractLink(current.token)} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Open client page</a>}
-              {current && current.status !== 'draft' && <button type="button" className="adm-btn ghost danger" onClick={voidIt}><Ban size={16} aria-hidden="true" /> Void</button>}
-              {!current && list.length > 0 && <span className="adm-muted"><Plus size={14} aria-hidden="true" /> Fill in the form to issue a new contract.</span>}
-            </div>
-            {locked && current.payment_status !== 'paid' && (
-              <div className="adm-pay">
-                <strong><BadgeDollarSign size={18} aria-hidden="true" /> Record the deposit</strong>
-                <p className="adm-muted">Card payments through Stripe are marked paid automatically. For Zelle ({PAYMENTS.zelle.phone}, {PAYMENTS.zelle.name}) or cash, check your account, then:</p>
-                <div className="adm-row-btns"><select value={payMethod} onChange={(e) => setPayMethod(e.target.value)} aria-label="Payment method"><option value="zelle">Zelle</option><option value="cash">Cash</option><option value="stripe">Card (Stripe)</option><option value="other">Other</option></select><label className="adm-check"><input type="checkbox" checked={notifyPaid} onChange={(e) => setNotifyPaid(e.target.checked)} /> Email a receipt</label><button type="button" className="adm-btn primary" onClick={markPaid} disabled={!!busy}>{busy === 'paid' ? 'Saving…' : 'Mark deposit paid'}</button></div>
-              </div>
-            )}
-          </div>
-          <div className="adm-preview">
-            <p className="adm-muted">Live preview: what the client sees</p>
-            <BookingSummary c={preview} />
-            <div className="adm-preview-doc"><ContractDocument c={preview} /></div>
-          </div>
+  if(preview)return <><button className="adm-btn" onClick={()=>show(false)}>Back to quote</button><ContractView preview c={draft}/></>;
+  return <>
+    <button className="adm-btn ghost" disabled={busy} onClick={()=>{if(!dirty||confirm('Discard this unsaved quote?'))onCancel()}}><ArrowLeft size={16}/>Back</button>
+    <div className="adm-heading"><h1>{b?'Edit quote':'New quote'}</h1></div>
+    <nav className="adm-steps">{steps.map((x,i)=><button key={x} disabled={busy||i>=step} aria-current={step===i?'step':undefined} onClick={()=>jump(i)}>{i+1}. {x}</button>)}</nav>
+    {current===undefined?<p>{error||'Opening quote…'}</p>:
+    <form className="adm-card adm-editor" onSubmit={submit}>
+      {step===0&&<>
+        {field('client_name','Client name')}
+        <div className="adm-pair">{field('client_email','Email','email',{maxLength:200})}{field('client_phone','Phone','tel',{maxLength:30})}</div>
+      </>}
+      {step===1&&<>
+        <div className="adm-pair"><label>Occasion<select required value={customType?'other':form.event_type} onChange={e=>{setOther(e.target.value==='other');set('event_type',e.target.value==='other'?'':e.target.value)}}>
+          <option value="">Choose…</option>{occasions.map(x=><option key={x}>{x}</option>)}<option value="other">Other…</option>
+        </select></label>{field('guest_count','Guests (optional)','number',{min:0,max:100000,required:false})}</div>
+        {customType&&field('event_type','Custom occasion','text',{maxLength:60})}
+        <div className="adm-pair">{field('event_date','Event date','date',{min:today()})}
+          {select('event_time','Start time (ET)',form.event_time&&!times.includes(form.event_time)&&minutes(form.event_time)!=null?[form.event_time,...times]:times)}</div>
+        {field('venue_name','Venue name (optional)','text',{maxLength:200,required:false})}
+        {field('venue_address','Address','text',{maxLength:300})}
+        {field('backdrop','Backdrop','text',{maxLength:250,list:'backdrops'})}
+        <datalist id="backdrops"><option>White (included)</option><option>Client provided</option><option>Custom</option></datalist>
+      </>}
+      {step===2&&<>
+        <div className="adm-pair">
+          <label>Package<select value={form.package} onChange={e=>set('package',e.target.value)}><option value="prints">Forever · Prints + digital</option><option value="digital">Digital only</option></select></label>
+          <label>Duration<select value={form.hours} onChange={e=>set('hours',+e.target.value)}>{[2,3,4,5].map(h=><option key={h} value={h}>{hourLabel(h)}</option>)}</select></label>
         </div>
-      )}
-    </section>
-  );
+        <p>{range(form)} ET {form.hours===5&&'· We set the wrap-up time after five hours.'}</p>
+        {b?.promo&&<p>Original offer · {b.promo}</p>}
+        <div className="adm-pair">
+          <label>Pricing<select value={form.custom?'custom':'standard'} onChange={e=>set('custom',e.target.value==='custom')}><option value="standard">Standard · {money(standard(form))}</option><option value="custom">Custom quote</option></select></label>
+          {field('package_price','Package ($)','number',{readOnly:!form.custom,min:0})}
+          {field('travel_fee','Travel ($)','number',{min:0})}{field('discount','Discount ($)','number',{min:0})}
+          <label>Deposit<select value={form.autoDeposit?'auto':'fixed'} onChange={e=>set('autoDeposit',e.target.value==='auto')}><option value="auto">20% of total</option><option value="fixed">Fixed amount</option></select></label>
+          {field('deposit','Due now ($)','number',{readOnly:form.autoDeposit,min:1})}
+        </div>
+        <details><summary>Event notes &amp; terms</summary>
+          <label>Visible to client<textarea maxLength={4000} value={form.notes} onChange={e=>set('notes',e.target.value)}/></label>
+          <label>Agreement terms<textarea rows={9} maxLength={20000} value={form.terms} onChange={e=>set('terms',e.target.value)}/></label>
+        </details>
+      </>}
+      {step===3&&<>
+        <h2>{form.client_name}</h2><p>{form.client_email} · {form.client_phone}</p>
+        <p>{form.event_type} · {form.event_date} · {range(form)} ET<br/>{form.venue_name} {form.venue_address}</p>
+        <p>{draft.package_name} · {hourLabel(form.hours)} · {form.backdrop}</p>
+        <button className="adm-btn" type="button" onClick={()=>show(true)}>Preview client page</button>
+        {current?.status==='sent'&&<p>Sending this revision will deactivate the previous link.</p>}
+      </>}
+      {step>=2&&<div className="adm-bill"><span>{money(form.total)}<small>Total</small></span><span>{money(form.deposit)}<small>Deposit</small></span><span>{money(form.total-form.deposit)}<small>Remaining</small></span></div>}
+      {step>0&&!!collisions.length&&<p className="adm-warn">Overlaps {collisions[0].name} including an hour for setup. Check travel time too.</p>}
+      {error&&<p role="alert" className="adm-alert">{error}</p>}
+      <div className="adm-row-btns">
+        {step>0&&<button type="button" className="adm-btn" disabled={busy} onClick={()=>jump(step-1)}>Previous</button>}
+        {step===3&&current?.status!=='sent'&&<button className="adm-btn" value="draft" disabled={busy}>Save draft</button>}
+        <button key={step} className="adm-btn primary" disabled={busy} value={step===3?'send':'next'}>{busy?'Saving…':step===3?'Send agreement':'Continue'}<ArrowRight size={16}/></button>
+      </div>
+    </form>}
+  </>;
+}
+
+
+// Only use the original table API when PostgREST explicitly reports the RPC missing.
+// Never retry an uncertain write. Rotate shared links on revisions.
+async function saveExistingSchema(booking, current, draft) {
+  const {custom,autoDeposit,...fields}=draft;
+  const row={
+    name:fields.client_name.trim(),email:fields.client_email.trim(),phone:fields.client_phone.trim(),
+    event_type:fields.event_type,event_date:fields.event_date,event_time:fields.event_time,
+    venue:fields.venue_address.trim(),package:fields.package,hours:fields.hours,
+    quoted_total:fields.package_price,backdrop:fields.backdrop,
+  };
+  let id=booking?.id;
+  if(!id){
+    const inserted=await supabase.from('bookings').insert(row).select('id').single();
+    if(inserted.error)return inserted;
+    id=inserted.data.id;
+  }
+  const updated=await supabase.from('bookings').update(booking?row:{source:'admin',status:'accepted'})
+    .eq('id',id).in('status',['new','accepted','rescheduled']).select('id').single();
+  if(updated.error) {
+    if(!booking && updated.status>=400 && updated.status<500)await supabase.from('bookings').delete().eq('id',id).eq('status','new');
+    return updated;
+  }
+  const table=supabase.from('contracts');
+  if(current?.status==='sent'){
+    fields.token=(crypto.randomUUID()+crypto.randomUUID()).replaceAll('-','');
+    fields.sent_at=null;
+  }
+  const result=await (current?table.update(fields).eq('id',current.id).eq('updated_at',current.updated_at)
+    .in('status',['draft','sent']):table.insert({...fields,booking_id:id})).select('id,booking_id').single();
+  if(result.error && result.status>=400 && result.status<500){
+    if(!booking)await supabase.from('bookings').delete().eq('id',id).eq('source','admin');
+    else await supabase.from('bookings').update(Object.fromEntries(Object.keys(row).map(k=>[k,booking[k]]))).eq('id',id);
+  }
+  return result;
 }

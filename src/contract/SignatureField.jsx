@@ -1,3 +1,4 @@
+import {useCopy} from './Language.jsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PenLine, Type, Eraser, X, Check } from 'lucide-react';
@@ -90,6 +91,7 @@ function DrawPad({ onInk, padRef }) {
 }
 
 function SignatureDialog({ initialName, onAdopt, onClose }) {
+  const tr=useCopy();
   const [mode, setMode] = useState('type');
   const [text, setText] = useState(initialName || '');
   const [font, setFont] = useState(SIG_FONTS[0].id);
@@ -119,14 +121,14 @@ function SignatureDialog({ initialName, onAdopt, onClose }) {
     setError('');
     if (mode === 'type') {
       const t = text.trim();
-      if (t.length < 2) { setError('Type your name to create your signature.'); return; }
+      if (t.length < 2) { setError(tr("Type your name to create your signature.","Escribe tu nombre para crear la firma.")); return; }
       setBusy(true);
       const png = await typedToPng(t, SIG_FONTS.find((f) => f.id === font));
       setBusy(false);
       onAdopt({ png, mode: 'typed', text: t });
     } else {
       const png = inked ? pad.current?.png() : null;
-      if (!png) { setError('Draw your signature in the box first.'); return; }
+      if (!png) { setError(tr("Draw your signature in the box first.","Dibuja tu firma en el recuadro primero.")); return; }
       onAdopt({ png, mode: 'drawn', text: '' });
     }
   }
@@ -135,21 +137,21 @@ function SignatureDialog({ initialName, onAdopt, onClose }) {
     <div className="sig-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="sig-dialog" role="dialog" aria-modal="true" aria-labelledby="sig-title" ref={dialog}>
         <div className="sig-top">
-          <h2 id="sig-title">Add your signature</h2>
+          <h2 id="sig-title">{tr("Add your signature","Añade tu firma")}</h2>
           <button type="button" className="sig-x" onClick={onClose} aria-label="Close"><X size={20} /></button>
         </div>
         <div className="sig-tabs" role="tablist" aria-label="How do you want to sign?">
-          <button type="button" role="tab" aria-selected={mode === 'type'} className={mode === 'type' ? 'on' : ''} onClick={() => setMode('type')}><Type size={18} aria-hidden="true" /> Type</button>
-          <button type="button" role="tab" aria-selected={mode === 'draw'} className={mode === 'draw' ? 'on' : ''} onClick={() => setMode('draw')}><PenLine size={18} aria-hidden="true" /> Draw</button>
+          <button type="button" role="tab" aria-selected={mode === 'type'} className={mode === 'type' ? 'on' : ''} onClick={() => setMode('type')}><Type size={18} aria-hidden="true" /> {tr("Type","Escribir")}</button>
+          <button type="button" role="tab" aria-selected={mode === 'draw'} className={mode === 'draw' ? 'on' : ''} onClick={() => setMode('draw')}><PenLine size={18} aria-hidden="true" /> {tr("Draw","Dibujar")}</button>
         </div>
         {mode === 'type' ? (
           <div className="sig-type">
-            <label className="sig-label">Your name<input autoFocus value={text} maxLength={60} autoComplete="name" onChange={(e) => setText(e.target.value)} placeholder="Your full name" /></label>
+            <label className="sig-label">{tr("Your name","Tu nombre")}<input autoFocus value={text} maxLength={60} autoComplete="name" onChange={(e) => setText(e.target.value)} placeholder={tr("Your full name","Tu nombre completo")} /></label>
             <div className="sig-styles" role="radiogroup" aria-label="Signature style">
               {SIG_FONTS.map((f) => (
                 <label key={f.id} className={'sig-style' + (font === f.id ? ' on' : '')}>
                   <input type="radio" name="sig-font" className="sr-only" checked={font === f.id} onChange={() => setFont(f.id)} />
-                  <span className="sig-sample" style={{ fontFamily: f.family + ', cursive', fontWeight: f.weight }}>{text.trim() || 'Your Name'}</span>
+                  <span className="sig-sample" style={{ fontFamily: f.family + ', cursive', fontWeight: f.weight }}>{text.trim() || tr("Your Name","Tu nombre")}</span>
                   <small>{f.label}</small>
                   {font === f.id && <Check className="sig-tick" size={16} aria-hidden="true" />}
                 </label>
@@ -160,17 +162,17 @@ function SignatureDialog({ initialName, onAdopt, onClose }) {
           <div className="sig-draw">
             <div className="sig-canvas-wrap">
               <DrawPad onInk={onInk} padRef={pad} />
-              {!inked && <span className="sig-canvas-hint" aria-hidden="true">Draw your signature here</span>}
+              {!inked && <span className="sig-canvas-hint" aria-hidden="true">{tr("Draw your signature here","Dibuja tu firma aquí")}</span>}
               <span className="sig-baseline" aria-hidden="true">✕</span>
             </div>
-            <div className="sig-draw-bar"><small>Use your finger, a stylus or your mouse.</small><button type="button" className="sig-link" onClick={() => pad.current?.clear()} disabled={!inked}><Eraser size={16} aria-hidden="true" /> Clear</button></div>
+            <div className="sig-draw-bar"><small>{tr("Use your finger, a stylus or your mouse.","Usa el dedo, un lápiz digital o el ratón.")}</small><button type="button" className="sig-link" onClick={() => pad.current?.clear()} disabled={!inked}><Eraser size={16} aria-hidden="true" /> {tr("Clear","Borrar")}</button></div>
           </div>
         )}
         {error && <p className="cp-alert" role="alert">{error}</p>}
-        <p className="sig-legal">By selecting “Adopt and sign”, I agree this signature is the electronic representation of my signature for this agreement.</p>
+        <p className="sig-legal">{tr("By selecting “Adopt and sign”, I agree this signature is the electronic representation of my signature for this agreement.","Al seleccionar «Aceptar y firmar», acepto que esta firma representa mi firma electrónica para este contrato.")}</p>
         <div className="sig-foot">
-          <button type="button" className="cp-btn ghost" onClick={onClose}>Cancel</button>
-          <button type="button" className="cp-btn" onClick={adopt} disabled={busy}><Check size={18} aria-hidden="true" /> {busy ? 'Creating…' : 'Adopt and sign'}</button>
+          <button type="button" className="cp-btn ghost" onClick={onClose}>{tr("Cancel","Cancelar")}</button>
+          <button type="button" className="cp-btn" onClick={adopt} disabled={busy}><Check size={18} aria-hidden="true" /> {busy ? tr("Creating…","Creando…") : tr("Adopt and sign","Aceptar y firmar")}</button>
         </div>
       </div>
     </div>,
@@ -180,14 +182,15 @@ function SignatureDialog({ initialName, onAdopt, onClose }) {
 
 // The signature box on the contract. Click or tap it to type or draw a signature; click again to change it.
 export function SignatureField({ value, onChange, name, invalid }) {
+  const tr=useCopy();
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   const close = useCallback(() => { setOpen(false); setTimeout(() => box.current?.focus(), 0); }, []);
   return (
     <>
-      <button type="button" ref={box} className={'sig-box' + (value ? ' has' : '') + (invalid ? ' bad' : '')} onClick={() => setOpen(true)} aria-label={value ? 'Change your signature' : 'Add your signature'}>
-        {value ? <img src={value.png} alt={'Your signature' + (value.text ? ': ' + value.text : '')} /> : <span><PenLine size={18} aria-hidden="true" /> Tap to sign</span>}
-        {value && <small>Change</small>}
+      <button type="button" ref={box} className={'sig-box' + (value ? ' has' : '') + (invalid ? ' bad' : '')} onClick={() => setOpen(true)} aria-label={value ? tr("Change your signature","Cambia tu firma") : tr("Add your signature","Añade tu firma")}>
+        {value ? <img src={value.png} alt={'Your signature' + (value.text ? ': ' + value.text : '')} /> : <span><PenLine size={18} aria-hidden="true" /> {tr("Tap to sign","Toca para firmar")}</span>}
+        {value && <small>{tr("Change","Cambiar")}</small>}
       </button>
       {open && <SignatureDialog initialName={value?.text || name} onClose={close} onAdopt={(v) => { onChange(v); close(); }} />}
     </>

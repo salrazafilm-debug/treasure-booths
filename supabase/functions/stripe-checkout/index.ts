@@ -29,8 +29,9 @@ Deno.serve(async (req) => {
   const { data: c } = await db.from('contracts').select('*').eq('token', token).eq('status', 'signed').maybeSingle();
   if (!c) return json({ error: 'Please sign the contract first.' }, 409);
   if (c.payment_status === 'paid') return json({ error: 'Your deposit is already paid. Thank you!' }, 409);
-  const amount = Number(c.deposit) > 0 ? Number(c.deposit) : Number(c.total);
-  if (!(amount > 0)) return json({ error: 'There is no deposit due on this contract.' }, 409);
+  if (c.payment_method === 'zelle' && c.payment_status === 'pending') return json({ error: 'Your Zelle payment is being verified.' }, 409);
+  const amount = Number(c.deposit);
+  if (!(amount > 0 && amount <= Number(c.total))) return json({ error: 'There is no deposit due on this contract.' }, 409);
 
   // Reuse an open session for the same contract instead of making a new one on every click.
   if (c.stripe_session_id && c.payment_method === 'stripe') {
@@ -71,8 +72,9 @@ Deno.serve(async (req) => {
     console.error('Stripe error', s.status, JSON.stringify(s.data?.error || s.data));
     return json({ error: 'Card checkout is unavailable right now. Please use Zelle or try again later.' }, 502);
   }
-  await db.from('contracts').update({
+  const { error: saveError } = await db.from('contracts').update({
     payment_method: 'stripe', payment_status: 'pending', stripe_session_id: s.data.id, stripe_payment_url: s.data.url,
-  }).eq('id', c.id);
+  }).eq('id', c.id).eq('status', 'signed').neq('payment_status', 'paid').select('id').single();
+  if (saveError) return json({ error: 'Refresh to check your deposit status.' }, 409);
   return json({ url: s.data.url });
 });

@@ -193,10 +193,10 @@ export function PricingPage({ route }) {
               <table className="price-table">
                 <caption>Photo booth rental prices by package and hours{promo && <span className="table-sale"> · Christmas sale: ${PROMO.amount} off every booking through {PROMO.endsLong}</span>}</caption>
                 <thead><tr><th scope="col">Hours</th><th scope="col">Forever Treasures (prints)</th><th scope="col">Digital Treasures</th></tr></thead>
-                <tbody>{HOURS.map((h, i) => <tr key={h}><th scope="row">{hourLabel(h)}{h === 5 ? ' · unlimited' : ''}</th><td><Was value={P[i]} on={promo} />{money(P[i])}</td><td><Was value={D[i]} on={promo} />{money(D[i])}</td></tr>)}</tbody>
+                <tbody>{HOURS.map((h, i) => <tr key={h}><th scope="row">{hourLabel(h)}{h === 5 ? ' · flexible finish' : ''}</th><td><Was value={P[i]} on={promo} />{money(P[i])}</td><td><Was value={D[i]} on={promo} />{money(D[i])}</td></tr>)}</tbody>
               </table>
             </div>
-            <p className="areas-lead" data-reveal>5+ hours is one flat price with no cap: we stay as long as your event runs. Travel cost, based on your event location, is added to the package price. We confirm the exact amount with you before you book.</p>
+            <p className="areas-lead" data-reveal>With 5+ hours, you pay one flat rate. Treasure Booths decides when to wrap up after the first five hours. Travel cost, based on your event location, is added to the package price. We confirm the exact amount with you before you book.</p>
           </div>
         </section>
         <section className="page-section section">
