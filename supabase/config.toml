@@ -10,7 +10,10 @@ verify_jwt = false
 [functions.send-booking-email]
 verify_jwt = false
 
-# Needs the contract's secret token; the amount comes from the database.
+# Need the contract's secret token; amounts and recipients come from the database.
+[functions.contract-notify]
+verify_jwt = false
+
 [functions.square-checkout]
 verify_jwt = false
 

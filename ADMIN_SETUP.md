@@ -5,7 +5,8 @@ The code for all of this is in the repo. It only works once these one-time steps
 | What | Where it lives |
 | --- | --- |
 | Database tables, security rules, contract functions | `supabase/migrations/20261213000000_admin_bookings.sql` |
-| Client emails (received, accepted, declined, rescheduled, confirmed, contract, message) | `supabase/functions/booking-received`, `supabase/functions/send-booking-email` |
+| Client emails (received, accepted, declined, rescheduled, confirmed, contract, message, deposit receipt) | `supabase/functions/booking-received`, `supabase/functions/send-booking-email` |
+| Signed-copy email to the client, and alerts to you (contract signed, Zelle reported, card deposit paid) | `supabase/functions/contract-notify`, `supabase/functions/square-webhook`, `supabase/functions/_shared/notify.ts` |
 | Card deposits | `supabase/functions/square-checkout`, `supabase/functions/square-webhook` |
 | Admin page | https://treasurebooths.com/admin/ (`src/admin/`) |
 | Client contract page | `https://treasurebooths.com/contract/#<token>` (`src/contract/`) |
@@ -52,6 +53,7 @@ Never put the **service_role** key anywhere in the website or GitHub.
    - `RESEND_API_KEY` = the new key
    - `EMAIL_FROM` = `Treasure Booths <bookings@mail.treasurebooths.com>` (optional; this is the default)
    - `EMAIL_REPLY_TO` = the inbox where client replies should go (optional but recommended)
+   - `ADMIN_NOTIFY_EMAIL` = where your own alerts go: contract signed, Zelle reported, deposit paid (optional; defaults to `EMAIL_REPLY_TO`)
    - `SITE_URL` = `https://treasurebooths.com` (optional; default)
 
 Web3Forms stays on as your "new request" alert email.
@@ -68,7 +70,7 @@ Web3Forms stays on as your "new request" alert email.
    - Events: `payment.created`, `payment.updated`
    - Copy the **Signature key** and add secrets `SQUARE_WEBHOOK_SIGNATURE_KEY` = signature key, `SQUARE_WEBHOOK_URL` = the exact URL above.
 
-When a client pays by card, Square marks the contract paid automatically. Zelle payments (to 240-601-9451, Anthony Salas) show as "pending" when the client taps "I sent the Zelle payment"; check your bank, then press **Mark deposit paid** in the admin.
+When a client pays by card, Square marks the contract paid automatically, the booking becomes **Confirmed**, the client gets a "You're booked" receipt and you get an alert. Zelle payments (to 240-601-9451, Anthony Salas) show as "pending" when the client taps "I sent the Zelle payment", and you get an alert; check your bank, then press **Mark deposit paid** in the admin (it confirms the booking and emails the receipt).
 
 ## 6. Deploy the Edge Functions
 
@@ -78,6 +80,7 @@ In a terminal in this repo:
 npx supabase login
 npx supabase functions deploy booking-received --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
 npx supabase functions deploy send-booking-email --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
+npx supabase functions deploy contract-notify --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
 npx supabase functions deploy square-checkout --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
 npx supabase functions deploy square-webhook --project-ref sfiqulwxfkqzzrzpvgfs --no-verify-jwt
 ```
@@ -90,4 +93,10 @@ npx supabase functions deploy square-webhook --project-ref sfiqulwxfkqzzrzpvgfs 
 2. Open https://treasurebooths.com/admin/, sign in with the emailed link, pick the booking.
 3. **Accept / Decline / Reschedule / Confirm / Message**: each can add a personal note and emails the client. A red "Same date" tag warns when another accepted or confirmed booking has that date (dates are not blocked automatically).
 4. **Contract**: opens a builder pre-filled from the request (package, hours, price, date, time, location, backdrop). Add venue name, guest count, travel fee, discount, deposit (20% by default) and notes; the preview on the right is exactly what the client sees. **Send to client** emails them their private link.
-5. The client reviews, draws their signature, types their name and signs, then pays the deposit by card (Square) or Zelle. After signing, the link becomes their receipt; signed contracts are locked. To change a signed contract, **Void** it and send a new one.
+5. The client reviews the agreement, taps the signature box to **type** their name (three script styles) or **draw** it with a finger, pen or mouse, and signs. They get an emailed copy, you get an alert, and they pay the deposit by card (Square) or Zelle. After signing, the link becomes their contract and receipt; only someone with the link (them and you) can open it. Signed contracts are locked: to change one, **Void** it and send a new one.
+6. When the deposit is in (automatically for card, **Mark deposit paid** for Zelle or cash), the booking is confirmed and the client gets their receipt.
+
+## Before going live, check
+
+- The default contract terms in `src/contract/terms.js` match how you run things (deposit refunds, setup time, space and power needs). Each contract can also be edited before sending.
+- Send yourself a test booking from the live site, accept it, send a contract to your own email, sign it on your phone, and try both payment options with `SQUARE_ENVIRONMENT=sandbox` first.

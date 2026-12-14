@@ -47,6 +47,8 @@ test('client contract: review, draw-sign, then pay the deposit by Zelle', async 
     contract = { ...contract, status: 'signed', signed_at: '2089-12-02T15:00:00Z', signer_name: signedWith.p_name, signature_data: signedWith.p_signature };
     await route.fulfill({ json: contract });
   });
+  const notes = [];
+  await page.route(API + '/functions/v1/contract-notify', async (route) => { notes.push(route.request().postDataJSON()); await route.fulfill({ json: { ok: true } }); });
   await page.route(API + '/rest/v1/rpc/choose_zelle', async (route) => { contract = { ...contract, payment_status: 'pending', payment_method: 'zelle' }; await route.fulfill({ json: contract }); });
 
   await page.goto('/contract/#' + TOKEN);
@@ -63,10 +65,29 @@ test('client contract: review, draw-sign, then pay the deposit by Zelle', async 
   await cta.click();
   await expect(page.getByRole('alert')).toContainText('tick the box');
   await page.getByLabel(/I have read and agree/).check();
-  const box = await page.locator('.sig-pad canvas').boundingBox();
-  await page.mouse.move(box.x + 20, box.y + 30); await page.mouse.down();
-  await page.mouse.move(box.x + 80, box.y + 12, { steps: 5 }); await page.mouse.move(box.x + 140, box.y + 34, { steps: 5 }); await page.mouse.up();
-  await page.getByLabel(/Full Name/).fill('Roman Garcia');
+  await cta.click();
+  await expect(page.getByRole('alert')).toContainText('add your signature');
+
+  // Typed signature: tap the box, the name is pre-filled, pick a style and adopt it.
+  await page.getByRole('button', { name: 'Add your signature' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add your signature' });
+  await expect(dialog.getByLabel('Your name')).toHaveValue('Roman Garcia');
+  await dialog.getByText('Elegant').click();
+  await dialog.getByRole('button', { name: 'Adopt and sign' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('img', { name: 'Your signature: Roman Garcia' })).toBeVisible();
+  await expect(page.getByLabel(/Full Name/)).toHaveValue('Roman Garcia');
+
+  // Switch to a drawn signature instead (works with mouse, pen or touch).
+  await page.getByRole('button', { name: 'Change your signature' }).click();
+  await dialog.getByRole('tab', { name: 'Draw' }).click();
+  await dialog.getByRole('button', { name: 'Adopt and sign' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Draw your signature');
+  const box = await dialog.locator('canvas').boundingBox();
+  await page.mouse.move(box.x + 40, box.y + 120); await page.mouse.down();
+  await page.mouse.move(box.x + 140, box.y + 60, { steps: 6 }); await page.mouse.move(box.x + 260, box.y + 130, { steps: 6 }); await page.mouse.up();
+  await dialog.getByRole('button', { name: 'Adopt and sign' }).click();
+  await expect(page.getByRole('img', { name: 'Your signature' })).toBeVisible();
   await cta.click();
 
   await expect(page.getByText(/This page is your copy/)).toBeVisible();
@@ -80,10 +101,28 @@ test('client contract: review, draw-sign, then pay the deposit by Zelle', async 
   await page.getByRole('button', { name: 'I sent the Zelle payment' }).click();
   await expect(page.getByText(/We'll confirm here/)).toBeVisible();
   await expect(summary).toContainText('Zelle deposit pending');
+  await expect.poll(() => notes.map((n) => n.event)).toEqual(['signed', 'zelle']);
+  expect(notes.every((n) => n.token === TOKEN)).toBe(true);
   expect(errors).toEqual([]);
 });
 
 test('contract link without a valid token shows a friendly message', async ({ page }) => {
   await page.goto('/contract/');
   await expect(page.getByRole('heading', { name: 'Contract not found' })).toBeVisible();
+});
+
+test('signature dialog fits a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(API + '/rest/v1/rpc/get_contract', (route) => route.fulfill({ json: CONTRACT }));
+  await page.goto('/contract/#' + TOKEN);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  await page.getByRole('button', { name: 'Add your signature' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add your signature' });
+  const b = await dialog.boundingBox();
+  expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(390.5); expect(b.y + b.height).toBeLessThanOrEqual(844.5);
+  await dialog.getByRole('tab', { name: 'Draw' }).click();
+  const c = await dialog.locator('canvas').boundingBox();
+  expect(c.width).toBeGreaterThan(300);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
 });

@@ -4,6 +4,8 @@
 // Secrets: SQUARE_WEBHOOK_SIGNATURE_KEY (from the webhook subscription) and SQUARE_WEBHOOK_URL
 // (the exact notification URL you entered in Square, used to verify the signature).
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { money } from '../_shared/email.ts';
+import { emailAdmin, emailDepositReceipt, confirmBookingOnPayment } from '../_shared/notify.ts';
 
 async function validSignature(body: string, signature: string) {
   const key = Deno.env.get('SQUARE_WEBHOOK_SIGNATURE_KEY');
@@ -31,7 +33,15 @@ Deno.serve(async (req) => {
   const { data: c } = await db.from('contracts').select('id, booking_id, payment_status').eq('square_order_id', payment.order_id).maybeSingle();
   if (!c || c.payment_status === 'paid') return new Response('ok');
   const amount = Math.round(Number(payment.amount_money?.amount || 0) / 100);
-  await db.from('contracts').update({ payment_status: 'paid', payment_method: 'square', paid_amount: amount, paid_at: new Date().toISOString() }).eq('id', c.id);
-  await db.from('booking_events').insert({ booking_id: c.booking_id, kind: 'deposit_paid', detail: { method: 'square', amount, square_payment_id: payment.id } });
+  const { data: paid } = await db.from('contracts')
+    .update({ payment_status: 'paid', payment_method: 'square', paid_amount: amount, paid_at: new Date().toISOString(), receipt_email_sent_at: new Date().toISOString() })
+    .eq('id', c.id).neq('payment_status', 'paid').select('*').maybeSingle();
+  if (!paid) return new Response('ok'); // another delivery of this event got here first
+  await confirmBookingOnPayment(db, c.booking_id);
+  const [receipt] = await Promise.all([
+    emailDepositReceipt(paid),
+    emailAdmin(`💳 Deposit paid: ${money(amount)} from ${paid.client_name}`, 'Card deposit received', [`${paid.client_name} paid ${money(amount)} by card through Square. The booking is now confirmed.`], paid),
+  ]);
+  await db.from('booking_events').insert({ booking_id: c.booking_id, kind: 'deposit_paid', detail: { method: 'square', amount, square_payment_id: payment.id, emailed: receipt.ok, email_error: receipt.error || null } });
   return new Response('ok');
 });

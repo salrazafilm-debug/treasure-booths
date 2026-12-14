@@ -244,7 +244,7 @@ function Detail({ b, conflict, onBack, onChange, onDeleted, onContractsChange })
       </div>
       {action && <ActionPanel kind={action} b={b} onDone={done} onCancel={() => setAction(null)} />}
 
-      <ContractBuilder booking={b} onSaved={onContractsChange} onSent={() => { loadEvents(); onContractsChange(); }} />
+      <ContractBuilder booking={b} onSaved={onContractsChange} onSent={() => { loadEvents(); onContractsChange(); }} onBooking={onChange} />
 
       <section className="adm-sub">
         <h2>Private notes</h2>
@@ -279,6 +279,7 @@ function eventLabel(e) {
     case 'contract_signed': return `Contract signed by ${d.signer_name || 'client'}`;
     case 'message': return 'Message sent' + mailed;
     case 'zelle_chosen': return `Client says they sent the ${d.amount ? money(d.amount) + ' ' : ''}deposit by Zelle (check and mark paid)`;
+    case 'signed_emails': return 'Signed copy emailed to the client' + (d.client_emailed ? '' : ' (failed)');
     case 'deposit_paid': return `Deposit paid${d.amount ? ' · ' + money(d.amount) : ''}${d.method ? ' by ' + d.method : ''}`;
     default: return e.kind;
   }

@@ -23,7 +23,7 @@ function fromBooking(b) {
 }
 const fromContract = (c) => Object.fromEntries(FIELDS.map((k) => [k, c[k] ?? '']));
 
-export function ContractBuilder({ booking, onSaved, onSent }) {
+export function ContractBuilder({ booking, onSaved, onSent, onBooking }) {
   const [list, setList] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
@@ -32,6 +32,7 @@ export function ContractBuilder({ booking, onSaved, onSent }) {
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
   const [payMethod, setPayMethod] = useState('zelle');
+  const [notifyPaid, setNotifyPaid] = useState(true);
 
   const current = list.find((c) => c.status !== 'void') || null;
   const locked = current && current.status === 'signed';
@@ -94,11 +95,15 @@ export function ContractBuilder({ booking, onSaved, onSent }) {
   }
   async function markPaid() {
     const amount = int(current.deposit) || int(current.total);
-    if (!window.confirm(`Mark the ${money(amount)} deposit as received by ${payMethod}?`)) return;
-    const { error } = await supabase.from('contracts').update({ payment_status: 'paid', payment_method: payMethod, paid_amount: amount, paid_at: new Date().toISOString() }).eq('id', current.id);
-    if (error) { setMsg(error.message); return; }
-    await supabase.from('booking_events').insert({ booking_id: booking.id, kind: 'deposit_paid', detail: { method: payMethod, amount } });
-    await load(); onSent?.(); setMsg('Deposit marked as paid.');
+    if (!window.confirm(`Mark the ${money(amount)} deposit as received by ${payMethod}?${notifyPaid ? ' The client will get a receipt email.' : ''}`)) return;
+    setBusy('paid');
+    try {
+      const r = await callAdminFunction({ booking_id: booking.id, action: 'paid', method: payMethod, notify: notifyPaid });
+      if (r.booking) onBooking?.(r.booking);
+      await load(); onSent?.();
+      setMsg(r.emailed ? 'Deposit marked paid and the client got their receipt. The booking is now confirmed.' : 'Deposit marked paid. The booking is now confirmed.' + (r.email_error ? ' Receipt email not sent: ' + r.email_error : ''));
+    } catch (err) { setMsg(err.message); }
+    setBusy('');
   }
   async function copy() {
     try { await navigator.clipboard.writeText(contractLink(current.token)); setMsg('Client link copied.'); }
@@ -162,7 +167,7 @@ export function ContractBuilder({ booking, onSaved, onSent }) {
               <div className="adm-pay">
                 <strong><BadgeDollarSign size={18} aria-hidden="true" /> Record the deposit</strong>
                 <p className="adm-muted">Card payments through Square are marked paid automatically. For Zelle ({PAYMENTS.zelle.phone}, {PAYMENTS.zelle.name}) or cash, check your account, then:</p>
-                <div className="adm-row-btns"><select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}><option value="zelle">Zelle</option><option value="cash">Cash</option><option value="square">Square</option><option value="other">Other</option></select><button type="button" className="adm-btn primary" onClick={markPaid}>Mark deposit paid</button></div>
+                <div className="adm-row-btns"><select value={payMethod} onChange={(e) => setPayMethod(e.target.value)} aria-label="Payment method"><option value="zelle">Zelle</option><option value="cash">Cash</option><option value="square">Square</option><option value="other">Other</option></select><label className="adm-check"><input type="checkbox" checked={notifyPaid} onChange={(e) => setNotifyPaid(e.target.checked)} /> Email a receipt</label><button type="button" className="adm-btn primary" onClick={markPaid} disabled={!!busy}>{busy === 'paid' ? 'Saving…' : 'Mark deposit paid'}</button></div>
               </div>
             )}
           </div>

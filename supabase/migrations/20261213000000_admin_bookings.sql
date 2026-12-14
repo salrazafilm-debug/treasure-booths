@@ -153,7 +153,11 @@ create table if not exists public.contracts (
   paid_at timestamptz,
   square_payment_link_id text,
   square_order_id text,
-  square_payment_url text
+  square_payment_url text,
+  -- When the follow-up emails went out (each is sent once).
+  signed_email_sent_at timestamptz,
+  zelle_notified_at timestamptz,
+  receipt_email_sent_at timestamptz
 );
 create index if not exists contracts_square_order_idx on public.contracts (square_order_id);
 
@@ -185,6 +189,9 @@ begin
     keep.square_payment_link_id := new.square_payment_link_id;
     keep.square_order_id := new.square_order_id;
     keep.square_payment_url := new.square_payment_url;
+    keep.signed_email_sent_at := new.signed_email_sent_at;
+    keep.zelle_notified_at := new.zelle_notified_at;
+    keep.receipt_email_sent_at := new.receipt_email_sent_at;
     keep.updated_at := now();
     return keep;
   end if;

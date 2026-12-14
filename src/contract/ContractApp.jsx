@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Printer, PenLine, Check, FileText, CreditCard, Smartphone, ArrowRight, Download } from 'lucide-react';
 import { ContractDocument, BookingSummary, stamp, shortDate, depositOf, balanceOf } from './ContractDocument.jsx';
-import { SignaturePad } from './SignaturePad.jsx';
+import { SignatureField } from './SignatureField.jsx';
 import { backendReady, rpc, callFunction } from '../lib/backend.js';
 import { SITE, PAYMENTS, money } from '../data/site.js';
 
@@ -122,35 +122,38 @@ function ContractView({ c, token, onUpdate, returnedFromCard }) {
 }
 
 function SignForm({ c, token, deposit, onSigned, innerRef }) {
-  const pad = useRef(null);
   const [name, setName] = useState('');
   const [agree, setAgree] = useState(false);
-  const [drawn, setDrawn] = useState(false);
+  const [signature, setSignature] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [tried, setTried] = useState(false);
+  const adopt = (v) => { setSignature(v); if (!name.trim() && v.text) setName(v.text); };
   async function sign(e) {
-    e.preventDefault(); setError('');
+    e.preventDefault(); setError(''); setTried(true);
     if (!agree) { setError('Please tick the box to agree to the rental agreement.'); return; }
-    if (!drawn) { setError('Please sign in the signature box.'); return; }
+    if (!signature) { setError('Please add your signature: tap the signature box to type or draw it.'); return; }
     if (name.trim().length < 2) { setError('Please type your full name.'); return; }
     setBusy(true);
     try {
-      const next = await rpc('sign_contract', { p_token: token, p_name: name.trim(), p_user_agent: navigator.userAgent.slice(0, 300), p_signature: pad.current?.toDataURL() || null });
+      const next = await rpc('sign_contract', { p_token: token, p_name: name.trim(), p_user_agent: navigator.userAgent.slice(0, 300), p_signature: signature.png });
+      // Emails the client their signed copy and lets Treasure Booths know (best effort).
+      callFunction('contract-notify', { token, event: 'signed' }).catch(() => {});
       onSigned(next);
     } catch (err) { setError(err.message || 'We could not record your signature. Please try again.'); }
     finally { setBusy(false); }
   }
   return (
-    <form className="cp-sign" onSubmit={sign} ref={innerRef}>
+    <form className="cp-sign" onSubmit={sign} ref={innerRef} noValidate>
       <label className="cp-check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>I have read and agree to the terms of this Rental Agreement.</span></label>
       <div className="cp-sign-row">
-        <div className="cp-field sig"><span>Your Signature <i>*</i></span><SignaturePad ref={pad} onChange={setDrawn} /></div>
-        <label className="cp-field"><span>Full Name <i>*</i></span><input type="text" autoComplete="name" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder={c.client_name || 'Your full name'} /></label>
+        <div className="cp-field sig"><span id="sig-label">Your Signature <i>*</i></span><SignatureField value={signature} onChange={adopt} name={name || c.client_name} invalid={tried && !signature} /></div>
+        <label className="cp-field"><span>Full Name <i>*</i></span><input type="text" autoComplete="name" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder={c.client_name || 'Your full name'} aria-invalid={tried && name.trim().length < 2} /></label>
         <label className="cp-field date"><span>Date <i>*</i></span><input type="text" readOnly value={todayLabel()} /></label>
       </div>
       {error && <p className="cp-alert" role="alert">{error}</p>}
       <button type="submit" className="cp-cta" disabled={busy}><PenLine size={22} aria-hidden="true" /> {busy ? 'Signing…' : deposit > 0 ? `Sign & pay deposit — ${money(deposit)}` : 'Sign agreement'} <ArrowRight size={22} aria-hidden="true" /></button>
-      <p className="cp-fine">By signing you agree this electronic signature is as valid as a handwritten one. We record your name, signature, and the date and time you sign.</p>
+      <p className="cp-fine">Your electronic signature is as valid as a handwritten one. We record your name, signature, and the date and time you sign, and email you a copy.</p>
     </form>
   );
 }
@@ -168,7 +171,7 @@ function PaySection({ c, token, deposit, onUpdate, checking }) {
   }
   async function zelleSent() {
     setError(''); setBusy(true);
-    try { onUpdate(await rpc('choose_zelle', { p_token: token })); }
+    try { onUpdate(await rpc('choose_zelle', { p_token: token })); callFunction('contract-notify', { token, event: 'zelle' }).catch(() => {}); }
     catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }

@@ -2,11 +2,13 @@
 // The caller must be signed in, and their email must be listed in public.admin_users.
 //
 // POST { booking_id, action, message?, notify?, new_date?, new_time?, contract_id? }
-//   action: accepted | declined | rescheduled | confirmed | contract | message
+//   action: accepted | declined | rescheduled | confirmed | contract | message | paid
+//   paid: records the live signed contract's deposit (method: zelle | cash | square | other) and emails a receipt.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { cors, json, sendEmail, bookingRows, firstName, prettyDate, money, hourLabel, SITE_URL, type EmailParts } from '../_shared/email.ts';
+import { emailDepositReceipt, confirmBookingOnPayment } from '../_shared/notify.ts';
 
-const ACTIONS = ['accepted', 'declined', 'rescheduled', 'confirmed', 'contract', 'message'] as const;
+const ACTIONS = ['accepted', 'declined', 'rescheduled', 'confirmed', 'contract', 'message', 'paid'] as const;
 type Action = typeof ACTIONS[number];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -70,10 +72,24 @@ Deno.serve(async (req) => {
     detail.contract_id = contract.id;
   }
 
+  if (action === 'paid') {
+    const method = ['zelle', 'cash', 'square', 'other'].includes(String(body?.method)) ? String(body.method) : 'other';
+    const { data: live } = await db.from('contracts').select('*').eq('booking_id', bookingId).eq('status', 'signed').neq('payment_status', 'paid').maybeSingle();
+    if (!live) return json({ error: 'There is no signed, unpaid contract for this booking.' }, 409);
+    const amount = Number(body?.amount) > 0 ? Math.round(Number(body.amount)) : Number(live.deposit) || Number(live.total);
+    const { data: paidRow, error } = await db.from('contracts').update({ payment_status: 'paid', payment_method: method, paid_amount: amount, paid_at: new Date().toISOString(), receipt_email_sent_at: notify ? new Date().toISOString() : null }).eq('id', live.id).select('*').single();
+    if (error) return json({ error: error.message }, 400);
+    await confirmBookingOnPayment(db, bookingId);
+    const { data: fresh } = await db.from('bookings').select('*').eq('id', bookingId).single();
+    const r = notify ? await emailDepositReceipt(paidRow) : { ok: false, error: undefined as string | undefined };
+    await db.from('booking_events').insert({ booking_id: bookingId, kind: 'deposit_paid', detail: { by: email, method, amount, emailed: r.ok, email_error: notify ? r.error || null : 'not requested' } });
+    return json({ ok: true, booking: fresh, contract: paidRow, emailed: r.ok, email_error: notify ? r.error || null : null });
+  }
+
   // 4. Email the client.
   const name = firstName(b.name);
   const link = contract ? `${SITE_URL}/contract/#${contract.token}` : '';
-  const emails: Record<Action, [string, EmailParts]> = {
+  const emails: Record<Exclude<Action, 'paid'>, [string, EmailParts]> = {
     accepted: [`Your date is available, ${name}!`, {
       preheader: `Good news about ${prettyDate(b.event_date)}.`,
       heading: `Great news, ${name}: we can be there!`,
@@ -113,7 +129,7 @@ Deno.serve(async (req) => {
 
   let sent: { ok: boolean; id?: string; error?: string } = { ok: false };
   if (notify) {
-    const [subject, parts] = emails[action];
+    const [subject, parts] = emails[action as Exclude<Action, 'paid'>];
     sent = await sendEmail(b.email, subject, parts);
   }
   await db.from('booking_events').insert({ booking_id: b.id, kind: action, detail: { ...detail, emailed: sent.ok, email_error: notify ? sent.error || null : 'not requested', resend_id: sent.id || null } });

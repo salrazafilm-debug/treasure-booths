@@ -8,9 +8,10 @@
 .adm-panel img{width:190px;height:auto}
 .adm-form{display:grid;gap:12px;text-align:left;margin-top:10px}
 .adm-form label,.adm-f{display:grid;gap:5px;font-weight:600;font-size:13.5px;color:var(--a-soft)}
-.adm input,.adm select,.adm textarea{font:inherit;color:var(--a-ink);border:1px solid #cdb99a;border-radius:10px;padding:10px 12px;background:#fff;width:100%}
+.adm input,.adm select,.adm textarea{font:inherit;font-size:15px!important;color:var(--a-ink);border:1px solid #cdb99a;border-radius:10px;padding:10px 12px;background:#fff;width:100%}
 .adm input:disabled,.adm select:disabled,.adm textarea:disabled{background:#f4ecdd;color:#6b5a4b}
 .adm textarea{resize:vertical}
+.adm input::placeholder,.adm textarea::placeholder{font-size:15px;color:#a8977f}
 .adm-btn{appearance:none;display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--a-line);background:#fff;color:var(--a-ink);border-radius:99px;padding:9px 16px;font:600 14px/1.1 'DM Sans Variable',system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
 .adm-btn:hover{border-color:var(--a-gold)}
 .adm-btn:disabled{opacity:.55;cursor:not-allowed}
@@ -36,8 +37,8 @@
 .adm-tabs button{border:1px solid var(--a-line);background:#fff;border-radius:99px;padding:6px 12px;font:600 13px/1 'DM Sans Variable',system-ui,sans-serif;cursor:pointer;color:var(--a-ink)}
 .adm-tabs button.on{background:var(--a-maroon);color:#fff6e6;border-color:var(--a-maroon)}
 .adm-tabs b{margin-left:6px;background:var(--a-gold);color:var(--a-maroon-2);border-radius:99px;padding:1px 7px;font-size:11px}
-.adm-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #cdb99a;border-radius:10px;padding:0 10px;margin-bottom:10px}
-.adm-search input{border:0;padding:9px 0}
+.adm .adm-search{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;background:#fff;border:1px solid #cdb99a;border-radius:10px;padding:0 10px;margin-bottom:10px}
+.adm .adm-search input{border:0;padding:10px 0;flex:1;width:auto;background:transparent}
 .adm-search input:focus{outline:none}
 .adm-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .adm-row{width:100%;display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;text-align:left;background:#fff;border:1.5px solid var(--a-line);border-radius:14px;padding:10px;cursor:pointer;font:inherit;color:inherit}
@@ -73,7 +74,7 @@
 .adm-sub h2{margin:0 0 6px;font-size:20px}
 .adm-sub>label{display:grid;gap:5px;margin:10px 0;font-weight:600;font-size:13.5px;color:var(--a-soft)}
 .adm-action{border-left:4px solid var(--a-gold)}
-.adm-check{display:flex!important;align-items:center;gap:8px;color:var(--a-ink)!important}
+.adm-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;color:var(--a-ink)!important}
 .adm-check input{width:18px;height:18px;accent-color:var(--a-maroon)}
 .adm-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .adm-row-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -99,7 +100,7 @@
 .adm-pay strong{display:flex;gap:6px;align-items:center}
 .adm-preview{display:grid;gap:12px;align-content:start}
 .adm-preview .cp-summary{padding:18px}
-.adm-preview .cp-summary h2{font-size:22px}
+.adm-preview .cp-summary h2{font-size:22px;color:#fff}
 .adm-preview-doc{border:1px solid var(--a-line);border-radius:14px;overflow:hidden;max-height:640px;overflow-y:auto;background:#fff}
 
 @media (max-width:1100px){.adm-builder{grid-template-columns:1fr}}
