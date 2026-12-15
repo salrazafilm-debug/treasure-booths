@@ -176,7 +176,7 @@ export function ContractBuilder({booking:b,conflicts,onSaved,onCancel}){
       </>}
       {step===2&&<>
         <div className="adm-pair">
-          <label>Package<select value={form.package} onChange={e=>set('package',e.target.value)}><option value="prints">Forever · Prints + digital</option><option value="digital">Digital only</option></select></label>
+          <label>Package<select value={form.package} onChange={e=>set('package',e.target.value)}><option value="prints">Prints + Digital Treasures</option><option value="digital">Digital Photos Only</option></select></label>
           <label>Duration<select value={form.hours} onChange={e=>set('hours',+e.target.value)}>{[2,3,4,5].map(h=><option key={h} value={h}>{hourLabel(h)}</option>)}</select></label>
         </div>
         <p>{range(form)} ET {form.hours===5&&'· We set the wrap-up time after five hours.'}</p>

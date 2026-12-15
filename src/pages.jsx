@@ -185,14 +185,14 @@ export function PricingPage({ route }) {
   return (
     <PageShell hasBook>
       <main>
-        <PageHero crumbs={route.crumbs} h1="Photo Booth Rental Prices in DC, Maryland & Virginia" intro="Simple, upfront pricing with no surprises. Choose Forever Treasures (with prints) or Digital Treasures, then pick 2, 3, 4 or 5+ hours. A white backdrop is included with every booking." />
+        <PageHero crumbs={route.crumbs} h1="Photo Booth Rental Prices in DC, Maryland & Virginia" intro="Simple, upfront pricing with no surprises. Choose Prints + Digital Treasures or Digital Photos Only, then pick 2, 3, 4 or 5+ hours. A white backdrop is included with every booking." />
         <section className="page-section section">
           <div className="wrap">
             <div className="center-heading" data-reveal><h2>Every package and hour</h2></div>
             <div className="table-wrap" data-reveal>
               <table className="price-table">
                 <caption>Photo booth rental prices by package and hours{promo && <span className="table-sale"> · Christmas sale: ${PROMO.amount} off every booking through {PROMO.endsLong}</span>}</caption>
-                <thead><tr><th scope="col">Hours</th><th scope="col">Forever Treasures (prints)</th><th scope="col">Digital Treasures</th></tr></thead>
+                <thead><tr><th scope="col">Hours</th><th scope="col">Prints + Digital Treasures</th><th scope="col">Digital Photos Only</th></tr></thead>
                 <tbody>{HOURS.map((h, i) => <tr key={h}><th scope="row">{hourLabel(h)}{h === 5 ? ' · flexible finish' : ''}</th><td><Was value={P[i]} on={promo} />{money(P[i])}</td><td><Was value={D[i]} on={promo} />{money(D[i])}</td></tr>)}</tbody>
               </table>
             </div>
@@ -201,8 +201,8 @@ export function PricingPage({ route }) {
         </section>
         <section className="page-section section">
           <div className="wrap two-col">
-            <div data-reveal><h2>Forever Treasures</h2><p>Unlimited photo prints for everyone to treasure the memory forever, with digital copies included.</p><ul className="check-list">{PRINTS_FEATURES.map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul></div>
-            <div data-reveal><h2>Digital Treasures</h2><p>All the memories, straight to your phone.</p><ul className="check-list">{DIGITAL_FEATURES.map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul></div>
+            <div data-reveal><h2>Prints + Digital Treasures</h2><p>Unlimited photo prints for everyone to treasure the memory forever, with digital copies included.</p><ul className="check-list">{PRINTS_FEATURES.map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul></div>
+            <div data-reveal><h2>Digital Photos Only</h2><p>All the memories, straight to your phone.</p><ul className="check-list">{DIGITAL_FEATURES.map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul></div>
           </div>
         </section>
         <section className="page-section section">

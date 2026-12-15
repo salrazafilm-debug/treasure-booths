@@ -3,12 +3,12 @@ import { STATES, STATE_ORDER, citiesByState, countiesFor, cityLabel, countyPhras
 
 const P = PRICING.prints.tiers;
 const D = PRICING.digital.tiers;
-export const priceLine = `Forever Treasures (prints) start at ${money(P[0])} for 2 hours and Digital Treasures start at ${money(D[0])}. 3 hours is ${money(P[1])} / ${money(D[1])}, 4 hours is ${money(P[2])} / ${money(D[2])}, and 5+ hours is ${money(P[3])} / ${money(D[3])}. A white backdrop is included.`;
+export const priceLine = `Prints + Digital Treasures start at ${money(P[0])} for 2 hours and Digital Photos Only start at ${money(D[0])}. 3 hours is ${money(P[1])} / ${money(D[1])}, 4 hours is ${money(P[2])} / ${money(D[2])}, and 5+ hours is ${money(P[3])} / ${money(D[3])}. A white backdrop is included.`;
 
 // ---------- FAQs ----------
 export const HOME_FAQS = [
   ['How does booking work?', 'Pick Prints or Digital Only, choose your hours, and send us your event details and date. We’ll reply by email or text to talk through your date and finalize everything together. Sending a request doesn’t reserve your date or require payment.'],
-  ['What’s the difference between digital and prints?', 'Digital Treasures includes unlimited photo sessions, digital downloads, and instant photo sharing. Forever Treasures includes unlimited sessions, unlimited 2×6 photo strips, a personalized strip design, and an on-site attendant.'],
+  ['What’s the difference between digital and prints?', 'Digital Photos Only includes unlimited photo sessions, digital downloads, and instant photo sharing. Prints + Digital Treasures includes unlimited sessions, unlimited 2×6 photo strips, a personalized strip design, and an on-site attendant.'],
   ['How long can I book?', 'Choose 2, 3, 4, or 5+ hours. With 5+ hours, you pay one flat rate. Treasure Booths decides when to wrap up after the first five hours.'],
   ['What backdrop do you use?', 'A white backdrop is included with every booking. You can bring your own backdrop or ask us about a specific color — just tell us in the booking form.'],
   ['Where do you travel?', 'We serve Washington, DC, Maryland, and Virginia. Enter the full venue address with your request so we can confirm coverage and share any location-related costs before you commit.'],
@@ -32,13 +32,13 @@ export const OCCASION_PAGES = [
     h1: 'Wedding Photo Booth Rental in DC, Maryland & Virginia',
     intro: 'A wedding is full of moments your photographer can’t be everywhere for. A Treasure Booths photo booth gives guests a place to be silly, sweet and completely themselves, and leaves you with keepsakes you never had to stage.',
     sections: [
-      ['Prints or digital for your wedding', ['Forever Treasures gives guests unlimited 2×6 printed photo strips with a personalized strip design, plus an on-site attendant to keep things moving. Printed strips make easy favors and guest-book keepsakes.', 'Digital Treasures sends photos straight to guests’ phones with instant sharing and downloads, a simple way to collect everyone’s favorites the same night.']],
+      ['Prints or digital for your wedding', ['Prints + Digital Treasures gives guests unlimited 2×6 printed photo strips with a personalized strip design, plus an on-site attendant to keep things moving. Printed strips make easy favors and guest-book keepsakes.', 'Digital Photos Only sends photos straight to guests’ phones with instant sharing and downloads, a simple way to collect everyone’s favorites the same night.']],
       ['How many hours should you book?', ['Our packages run 2, 3, 4 or 5+ hours. A shorter booking can cover cocktail hour and the start of the reception, while longer packages keep the booth going through dinner and the dance floor. With 5+ hours, you pay one flat rate. Treasure Booths decides when to wrap up after the first five hours.']],
       ['Backdrop and setup', ['A white backdrop is included with every booking. You can bring your own backdrop or ask about a specific color to match your wedding palette. Share your venue address in the booking form and we’ll confirm space, power and access with you before the day.']],
     ],
     faqs: [
       ['Can the booth match our wedding colors?', 'White is included, and you can bring your own backdrop or ask us about a specific color. Tell us in the booking form.'],
-      ['Do guests get copies of their photos?', 'Yes. Digital Treasures includes digital downloads and instant sharing, and Forever Treasures adds unlimited printed 2×6 strips for guests to take home.'],
+      ['Do guests get copies of their photos?', 'Yes. Digital Photos Only includes digital downloads and instant sharing, and Prints + Digital Treasures adds unlimited printed 2×6 strips for guests to take home.'],
       ['Do you stay for the whole reception?', 'Choose 2, 3, 4 or 5+ hours. With 5+ hours, you pay one flat rate. Treasure Booths decides when to wrap up after the first five hours.'],
     ],
   },
@@ -50,7 +50,7 @@ export const OCCASION_PAGES = [
     intro: 'Make the birthday feel like the main event. A photo booth gives every guest something to do between cake and candles, and gives the guest of honor a pile of photos that capture the whole party.',
     sections: [
       ['Fun at every age', ['From kids’ parties to sweet sixteens to milestone birthdays, the booth works for any crowd. Guests step in together, strike a pose, and the photos are ready to share right away.']],
-      ['Choosing your package', ['Digital Treasures is a great fit when you want everyone’s photos on their phones fast: unlimited sessions, downloads and instant sharing. Forever Treasures adds unlimited 2×6 printed strips with a personalized strip design and an on-site attendant, so guests leave with a keepsake in hand.']],
+      ['Choosing your package', ['Digital Photos Only is a great fit when you want everyone’s photos on their phones fast: unlimited sessions, downloads and instant sharing. Prints + Digital Treasures adds unlimited 2×6 printed strips with a personalized strip design and an on-site attendant, so guests leave with a keepsake in hand.']],
       ['Hours and setup', ['Book 2, 3, 4 or 5+ hours depending on how long the party runs. We ask for a level, sheltered spot near a power outlet with room for the booth and your guests, and we’ll confirm the details with you ahead of time.']],
     ],
     faqs: [
@@ -67,13 +67,13 @@ export const OCCASION_PAGES = [
     intro: 'Celebrate every milestone worth remembering. A graduation party photo booth lets the grad, family and friends take photos together in caps, gowns and party outfits, and keep them forever.',
     sections: [
       ['Photos the whole family wants', ['Graduations bring together classmates, relatives and friends who rarely end up in the same photo. The booth gives everyone a reason to squeeze in together, with unlimited photo sessions for the whole party.']],
-      ['Prints or digital', ['Forever Treasures includes unlimited 2×6 printed strips with a personalized strip design, a natural way to give guests a keepsake from the day. Digital Treasures sends photos straight to phones with instant sharing and downloads.']],
+      ['Prints or digital', ['Prints + Digital Treasures includes unlimited 2×6 printed strips with a personalized strip design, a natural way to give guests a keepsake from the day. Digital Photos Only sends photos straight to phones with instant sharing and downloads.']],
       ['Planning your booking', ['Pick 2, 3, 4 or 5+ hours, add your venue address, and tell us about the party in the booking form. A white backdrop is included, and you can bring your own or ask about a specific school color.']],
     ],
     faqs: [
       ['Can we use school colors?', 'You can bring your own backdrop or ask about a specific color. Tell us in the booking form and we’ll let you know what’s possible.'],
       ['Do you work outdoor graduation parties?', 'Yes, as long as there is a level, sheltered area near power. We’ll confirm the setup with you in advance.'],
-      ['Can guests take the photos home?', 'Digital Treasures includes digital downloads and instant sharing. Forever Treasures also includes unlimited 2×6 printed strips.'],
+      ['Can guests take the photos home?', 'Digital Photos Only includes digital downloads and instant sharing. Prints + Digital Treasures also includes unlimited 2×6 printed strips.'],
     ],
   },
   {
@@ -84,7 +84,7 @@ export const OCCASION_PAGES = [
     intro: 'Turn up the good times. From holiday parties to baby showers to “just because” celebrations, a photo booth gives your guests something to do, something to laugh about and something to keep.',
     sections: [
       ['A centerpiece for any celebration', ['The booth, with its ring light and simple setup, fits into most spaces and keeps the party moving. Guests take unlimited photos for as long as you book.']],
-      ['Pick your experience', ['Digital Treasures means unlimited sessions, downloads and instant sharing. Forever Treasures adds unlimited printed 2×6 strips with a personalized strip design and an on-site attendant.']],
+      ['Pick your experience', ['Digital Photos Only means unlimited sessions, downloads and instant sharing. Prints + Digital Treasures adds unlimited printed 2×6 strips with a personalized strip design and an on-site attendant.']],
       ['Backdrops and details', ['White is included with every booking. Bring your own backdrop or ask about a specific color to match your theme. We’ll confirm the venue, power and timing with you before the party.']],
     ],
     faqs: [
@@ -101,13 +101,13 @@ export const OCCASION_PAGES = [
     intro: 'Everyone, together again. Reunions, work parties and community gatherings are the perfect place for a photo booth: people reconnect, pose together and take home proof that they were there.',
     sections: [
       ['Great for getting people talking', ['A booth gives guests an easy icebreaker. Groups can step in together, and unlimited sessions mean nobody has to wait for a “perfect” photo.']],
-      ['Prints and digital sharing', ['Forever Treasures includes unlimited 2×6 printed strips with a personalized strip design and an on-site attendant. Digital Treasures includes instant sharing and digital downloads.']],
+      ['Prints and digital sharing', ['Prints + Digital Treasures includes unlimited 2×6 printed strips with a personalized strip design and an on-site attendant. Digital Photos Only includes instant sharing and digital downloads.']],
       ['Planning your event', ['Book 2, 3, 4 or 5+ hours, share the venue address, and tell us about the gathering. A white backdrop is included, and you can bring your own or ask about a specific color.']],
     ],
     faqs: [
-      ['Can the strip design include our event name?', 'Forever Treasures includes a personalized strip design. Tell us what you have in mind in the booking form.'],
+      ['Can the strip design include our event name?', 'Prints + Digital Treasures includes a personalized strip design. Tell us what you have in mind in the booking form.'],
       ['Do you serve offices and venues across the DC area?', 'We serve Washington, DC, Maryland and Virginia. Share your venue address and we’ll confirm.'],
-      ['Is there an attendant?', 'Forever Treasures includes an on-site attendant.'],
+      ['Is there an attendant?', 'Prints + Digital Treasures includes an on-site attendant.'],
     ],
   },
 ];
@@ -150,7 +150,7 @@ export function hubFaqs(code) {
   return [
     [`Do you offer photo booth rentals in ${name}?`, `Yes. Treasure Booths serves ${name}. Browse the cities below, or tell us your venue address in the booking form and we’ll confirm.`],
     [`How much does a photo booth rental in ${name} cost?`, priceLine],
-    ['What’s included?', 'Unlimited photo sessions and a white backdrop with every booking. Digital Treasures adds downloads and instant sharing; Forever Treasures adds unlimited 2×6 printed strips, a personalized strip design and an on-site attendant.'],
+    ['What’s included?', 'Unlimited photo sessions and a white backdrop with every booking. Digital Photos Only adds downloads and instant sharing; Prints + Digital Treasures adds unlimited 2×6 printed strips, a personalized strip design and an on-site attendant.'],
     ['How do I book?', 'Use the booking form on this page. No payment is due when you send it, and we’ll reply by email or text to confirm your date.'],
   ];
 }

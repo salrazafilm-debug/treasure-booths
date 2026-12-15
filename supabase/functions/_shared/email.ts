@@ -23,7 +23,7 @@ export const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replac
 export const money = (n: unknown) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(n) || 0);
 export const prettyDate = (v: unknown) => (v ? new Date(String(v).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '');
 export const hourLabel = (h: unknown) => (Number(h) === 5 ? '5+ hours' : `${Number(h) || 2} hours`);
-export const packageName = (p: unknown) => (p === 'prints' ? 'Forever Treasures (prints + digital)' : 'Digital Treasures (digital only)');
+export const packageName = (p: unknown) => (p === 'prints' ? 'Prints + Digital Treasures' : 'Digital Photos Only');
 export const firstName = (name: unknown) => String(name || '').trim().split(/\s+/)[0] || 'there';
 
 export type EmailParts = {

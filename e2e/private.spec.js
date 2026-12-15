@@ -5,7 +5,7 @@ const TOKEN = 'a'.repeat(64);
 const CONTRACT = {
   status: 'sent', client_name: 'Roman Garcia', client_email: 'roman@example.com', client_phone: '2025550100',
   event_type: 'Wedding', event_date: '2090-01-02', event_time: '6:00 PM', venue_name: 'The Grand Hall', venue_address: '1 Main St, Wilmington, DE',
-  guest_count: 200, package: 'prints', package_name: 'Forever Treasures', hours: 4, package_price: 525, travel_fee: 125, discount: 0,
+  guest_count: 200, package: 'prints', package_name: 'Prints + Digital Treasures', hours: 4, package_price: 525, travel_fee: 125, discount: 0,
   total: 650, deposit: 130, backdrop: 'White (included)', notes: 'Gold strip design', terms: 'Reservation. Your date is reserved once signed.\n\nCancellation. Tell us in writing.',
   sent_at: '2089-12-01T15:00:00Z', signed_at: null, signer_name: null, signature_data: null, payment_status: 'unpaid', payment_method: null, paid_amount: null, paid_at: null,
 };
