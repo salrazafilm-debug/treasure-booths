@@ -17,7 +17,7 @@ export const PAYMENTS = {
 };
 
 export const PRICING = {
-  digital: { name: 'Digital Treasures', tiers: [325, 365, 420, 475] },
+  digital: { name: 'Digital Treasures', tiers: [295, 350, 405, 460] },
   prints: { name: 'Forever Treasures', tiers: [420, 470, 525, 575] },
 };
 export const HOURS = [2, 3, 4, 5];

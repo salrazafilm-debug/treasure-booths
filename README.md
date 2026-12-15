@@ -8,7 +8,7 @@ A visitor picks Prints or Digital Only, 2 / 3 / 4 / 5+ hours and a backdrop (whi
 
 The private admin at `/admin/` (magic-link sign-in, Supabase Row Level Security) lists every request with Accept / Decline / Reschedule / Confirm / Message buttons that email the client (Resend), and a contract builder. Clients get a private `/contract/#<token>` link to review, draw-sign and pay the deposit by card (Stripe) or Zelle. Setup steps: **[ADMIN_SETUP.md](ADMIN_SETUP.md)**.
 
-Prices (`defaultPricing` in `src/main.jsx`): Digital 2h $325, 3h $365, 4h $420, 5+h $475. Prints 2h $420, 3h $470, 4h $525, 5+h $575. The 5+ hour tier is unlimited time.
+Prices (`defaultPricing` in `src/main.jsx`): Digital 2h $295, 3h $350, 4h $405, 5+h $460. Prints 2h $420, 3h $470, 4h $525, 5+h $575. The 5+ hour tier is unlimited time.
 
 ### Turning on the email form
 

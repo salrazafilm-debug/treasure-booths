@@ -28,7 +28,7 @@ export const OCCASION_PAGES = [
   {
     key: 'wedding', slug: 'wedding-photo-booth-rental', label: 'Weddings', short: 'Wedding',
     title: 'Wedding Photo Booth Rental in DC, MD & VA',
-    description: 'Wedding photo booth rental in DC, Maryland & Virginia. Unlimited sessions, instant sharing and optional printed 2×6 strips. Prints from $420, digital from $325.',
+    description: 'Wedding photo booth rental in DC, Maryland & Virginia. Unlimited sessions, instant sharing and optional printed 2×6 strips. Prints from $420, digital from $295.',
     h1: 'Wedding Photo Booth Rental in DC, Maryland & Virginia',
     intro: 'A wedding is full of moments your photographer can’t be everywhere for. A Treasure Booths photo booth gives guests a place to be silly, sweet and completely themselves, and leaves you with keepsakes you never had to stage.',
     sections: [
@@ -45,7 +45,7 @@ export const OCCASION_PAGES = [
   {
     key: 'birthday', slug: 'birthday-photo-booth-rental', label: 'Birthdays', short: 'Birthday',
     title: 'Birthday Photo Booth Rental in DC, MD & VA',
-    description: 'Birthday photo booth rental in DC, Maryland & Virginia for milestone birthdays, sweet sixteens and kids’ parties. Prints from $420, digital from $325.',
+    description: 'Birthday photo booth rental in DC, Maryland & Virginia for milestone birthdays, sweet sixteens and kids’ parties. Prints from $420, digital from $295.',
     h1: 'Birthday Photo Booth Rental in DC, Maryland & Virginia',
     intro: 'Make the birthday feel like the main event. A photo booth gives every guest something to do between cake and candles, and gives the guest of honor a pile of photos that capture the whole party.',
     sections: [
@@ -62,7 +62,7 @@ export const OCCASION_PAGES = [
   {
     key: 'graduation', slug: 'graduation-party-photo-booth-rental', label: 'Graduations', short: 'Graduation',
     title: 'Graduation Photo Booth Rental in DC, MD & VA',
-    description: 'Graduation party photo booth rental in DC, Maryland & Virginia. Capture every milestone with unlimited sessions. Prints from $420, digital from $325.',
+    description: 'Graduation party photo booth rental in DC, Maryland & Virginia. Capture every milestone with unlimited sessions. Prints from $420, digital from $295.',
     h1: 'Graduation Party Photo Booth Rental in DC, Maryland & Virginia',
     intro: 'Celebrate every milestone worth remembering. A graduation party photo booth lets the grad, family and friends take photos together in caps, gowns and party outfits, and keep them forever.',
     sections: [
@@ -79,7 +79,7 @@ export const OCCASION_PAGES = [
   {
     key: 'party', slug: 'party-photo-booth-rental', label: 'Parties', short: 'Party',
     title: 'Party Photo Booth Rental in DC, MD & VA',
-    description: 'Party photo booth rental in DC, Maryland & Virginia for holiday parties, baby showers and celebrations. Prints from $420, digital from $325. Book online.',
+    description: 'Party photo booth rental in DC, Maryland & Virginia for holiday parties, baby showers and celebrations. Prints from $420, digital from $295. Book online.',
     h1: 'Party Photo Booth Rental in DC, Maryland & Virginia',
     intro: 'Turn up the good times. From holiday parties to baby showers to “just because” celebrations, a photo booth gives your guests something to do, something to laugh about and something to keep.',
     sections: [
@@ -96,7 +96,7 @@ export const OCCASION_PAGES = [
   {
     key: 'corporate', slug: 'reunion-photo-booth-rental', label: 'Reunions & more', short: 'Reunion',
     title: 'Reunion & Corporate Photo Booth Rental',
-    description: 'Reunion and corporate event photo booth rental in DC, Maryland & Virginia. Unlimited sessions, instant sharing, optional prints. Prints from $420, digital from $325.',
+    description: 'Reunion and corporate event photo booth rental in DC, Maryland & Virginia. Unlimited sessions, instant sharing, optional prints. Prints from $420, digital from $295.',
     h1: 'Reunion & Corporate Event Photo Booth Rental in DC, Maryland & Virginia',
     intro: 'Everyone, together again. Reunions, work parties and community gatherings are the perfect place for a photo booth: people reconnect, pose together and take home proof that they were there.',
     sections: [
