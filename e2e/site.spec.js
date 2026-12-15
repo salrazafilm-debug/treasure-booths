@@ -77,7 +77,7 @@ test('christmas sale: banner, welcome popup and crossed-out prices', async ({ br
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await expect(page.locator('.promo-banner')).toContainText('CHRISTMAS SALE');
-  await expect(page.locator('.promo-banner')).toContainText('$125 OFF');
+  await expect(page.locator('.promo-banner')).toContainText('$150 OFF');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible({ timeout: 5000 });
   await expect(dialog).toContainText('Welcome!');
@@ -86,16 +86,16 @@ test('christmas sale: banner, welcome popup and crossed-out prices', async ({ br
   await dialog.getByRole('button', { name: 'Thank you!' }).click();
   await expect(dialog).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(0); // stays at the top of the homepage
-  // regular price (+$125) crossed out next to the unchanged price
+  // regular price (+$150) crossed out next to the unchanged price
   const card = page.locator('#packages .price-card').first();
-  await expect(card.locator('.starting-price .was')).toContainText('$595');
+  await expect(card.locator('.starting-price .was')).toContainText('$620');
   await expect(card.locator('.starting-price strong')).toHaveText('$470');
-  await expect(card.locator('.sale-tag')).toContainText('Save $125');
+  await expect(card.locator('.sale-tag')).toContainText('Save $150');
   await page.reload();
   await page.waitForTimeout(2000);
   await expect(page.getByRole('dialog')).toHaveCount(0); // only once per visit
   await page.goto('/pricing/');
-  await expect(page.locator('.price-table tbody tr').first()).toContainText('$545');
+  await expect(page.locator('.price-table tbody tr').first()).toContainText('$570');
   expect(errors).toEqual([]);
   await page.close();
 });
