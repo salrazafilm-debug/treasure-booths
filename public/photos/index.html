@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Your photos | Treasure Booths</title>
+<style>body{background:#fff6ed;color:#581124;text-align:center;font:18px system-ui;margin:5vh auto;max-width:1100px;padding:16px}header img{width:min(60vw,260px)}h1{font:40px Georgia}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}main img{max-width:100%;max-height:62vh;display:block;margin:auto auto 16px;box-shadow:0 8px 22px #41071926}a{color:white;background:#69132b;border-radius:40px;padding:12px 24px;display:inline-block;text-decoration:none}</style></head>
+<body><header><img src="/treasure-booths-logo.webp" alt="Treasure Booths"></header><h1>Your photos</h1><p id="status" role="status"></p><main></main>
+<script>
+const code=location.hash.slice(1), statusLine=document.querySelector('#status')
+const originURL='https://sfiqulwxfkqzzrzpvgfs.supabase.co'
+async function loadPhotos(){
+if(!/^[a-f0-9]{48}$/.test(code)){statusLine.textContent='Scan your photo code to open the gallery.';return}
+try{
+const response=await fetch(originURL+'/rest/v1/rpc/booth_download',{method:'POST',headers:{apikey:'sb_publishable_YltYr6PfVz-0lBxujGnyjg_6EZxI-OH','Content-Type':'application/json'},body:JSON.stringify({code})})
+if(!response.ok)throw Error()
+const groups=await response.json()
+if(groups.length){
+statusLine.textContent='Open a photo to save it to your device.'
+for(const files of groups)for(const [index,path] of files.entries()){
+if(!path.startsWith('/object/sign/booth-private/'))continue
+const a=document.createElement('a'),img=new Image(),section=document.createElement('section')
+img.src=a.href=originURL+'/storage/v1'+path;img.loading='lazy';img.alt=index?'Original photo':'Photo strip'
+a.textContent=index?'Save original '+index:'Save photo strip'
+section.append(img,a);document.querySelector('main').append(section)
+}
+return
+}
+statusLine.textContent='Photos may still be uploading. Save this link to check back later. Links expire after 30 days.'
+}catch{statusLine.textContent='Trying to reconnect…'}
+setTimeout(loadPhotos,15000)
+}
+loadPhotos()
+</script></body></html>

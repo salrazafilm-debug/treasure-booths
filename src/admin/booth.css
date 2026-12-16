@@ -1,0 +1,13 @@
+.mobileBooth{max-width:620px;margin:auto;padding:18px 16px 60px;color:#540f20}
+.mobileBooth header,.mobileBooth .boothLine,.mobileBooth dl div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mobileBooth header img{width:124px}
+.mobileBooth h1,.mobileBooth h2{font: bold 29px Georgia;margin:24px 0 18px}
+.mobileBooth h2{font-size:22px}.mobileBooth article h2{margin:0}
+.mobileBooth article{border:1px solid #e4d1c7;background:#fffdf8;padding:18px;border-radius:16px;margin:12px 0}
+.mobileBooth button{border:0;border-radius:10px;padding:12px 15px;min-height:44px;background:#600f24;color:white;font:600 15px system-ui;cursor:pointer}
+.mobileBooth button:disabled{opacity:.48}.mobileBooth p{font-size:14px;line-height:1.5;margin:10px 0;color:#63494a}
+.mobileBooth .totals{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:13px;margin:22px 0;gap:6px}
+.mobileBooth b{display:block;font-size:18px}.mobileBooth .totals b{font-size:25px}
+.mobileBooth dl div{padding:10px 0;border-top:1px solid #eaded6;font-size:15px}.mobileBooth dd{margin:0;font-weight:600;text-align:right}
+.mobileBooth .stripRow{display:flex;align-items:center;gap:18px}.mobileBooth .stripRow img{width:35%;border-radius:6px}
+.mobileBooth article>button{width:100%}

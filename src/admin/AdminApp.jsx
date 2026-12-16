@@ -1,3 +1,4 @@
+import Booth from './Booth.jsx';
 import {LanguageGate} from '../contract/Language.jsx';
 import React, { useCallback, useEffect, useState } from 'react';
 import { LogOut, RefreshCw, Search, ArrowLeft, FilePlus2 } from 'lucide-react';
@@ -127,6 +128,8 @@ function Dashboard({ session }) {
   const [sample,setSample]=useState(null);
   const [notice,notify]=useState('');
   const onSaved=async (next,message='')=>{await load();open(next);notify(message)};
+  const [booth,setBooth]=useState(location.hash==='#booth');
+  if(booth)return <Booth back={()=>{history.replaceState(null,'',location.pathname);setBooth(false)}}/>;
   if(sample)return <>
     <div style={{position:'sticky',top:0,zIndex:10,background:'#fff7ec',padding:10,textAlign:'center',color:'#520f23'}}>
       <strong>Test contract · No emails or charges </strong>
@@ -146,7 +149,7 @@ function Dashboard({ session }) {
       {editing?<ContractBuilder key={id||'new'} booking={selected} conflicts={conflicts} onCancel={()=>open(id)} onSaved={onSaved}/>:
         selected?<Detail key={id} b={selected} conflicts={conflicts} onBack={()=>open(null)} edit={()=>open(id,true)} onRefresh={load} onDeleted={()=>onSaved(null)} />:
         <>
-          <div className="adm-heading" style={{flexWrap:'wrap'}}><h1>Bookings</h1>
+          <div className="adm-heading" style={{flexWrap:'wrap'}}><h1>Bookings</h1><button className="adm-btn" onClick={()=>{history.replaceState(null,'','#booth');setBooth(true)}}>Live booth</button>
           <div className="adm-row-btns"><button className="adm-btn" onClick={()=>setSample({
             client_name:'Isabella & Mateo',client_email:'test@example.com',event_date:new Date(Date.now()+90*86400000).toISOString().slice(0,10),
             event_time:'6:00 PM',event_type:'Wedding',venue_name:'The Grand Hall',venue_address:'Annapolis, MD',guest_count:160,
@@ -340,3 +343,4 @@ function ActionPanel({ kind, b, conflicts, onDone, onCancel }) {
     </form>
   );
 }
+
