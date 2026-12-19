@@ -35,6 +35,7 @@ jobs:
           # Row Level Security protects the data). URL falls back to the project URL in src/lib/backend.js.
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          VITE_ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
