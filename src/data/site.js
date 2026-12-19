@@ -17,7 +17,7 @@ export const PAYMENTS = {
 };
 
 export const PRICING = {
-  digital: { name: 'Digital Treasures', tiers: [325, 365, 420, 475] },
+  digital: { name: 'Digital Treasures', tiers: [295, 350, 405, 460] },
   prints: { name: 'Forever Treasures', tiers: [420, 470, 525, 575] },
 };
 export const HOURS = [2, 3, 4, 5];
@@ -31,7 +31,7 @@ export const DIGITAL_FEATURES = ['Unlimited photo sessions', 'Digital downloads'
 // crossed out is price + amount. It switches itself off at the end date (US Eastern).
 export const PROMO = {
   name: 'Christmas Sale',
-  amount: 125,
+  amount: 150,
   endsLabel: 'Dec 31st',
   endsLong: 'December 31st',
   endsAt: Date.parse('2027-01-01T05:00:00Z'), // midnight Dec 31 → Jan 1, Eastern time

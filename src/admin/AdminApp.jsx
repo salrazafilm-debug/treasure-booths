@@ -52,20 +52,27 @@ function Center({ children }) {
   return <main className="adm adm-center"><div className="adm-panel"><img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="190" />{children}</div></main>;
 }
 
+// Password-only sign-in. Supabase needs an email behind every account, so the admin address comes from the
+// build (VITE_ADMIN_EMAIL). It is not secret on its own: access is still decided by the password and by the
+// database (admin_users). Without it, or via "email link", the email field is shown.
+const ADMIN_EMAIL = (import.meta.env.VITE_ADMIN_EMAIL || '').trim();
+
 function SignIn() {
+  const [useLink, setUseLink] = useState(false);
+  const showEmail = !ADMIN_EMAIL || useLink;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [state, setState] = useState('idle');
   const [error, setError] = useState('');
   async function send(e) {
     e.preventDefault(); setError(''); setState('sending');
-    if (password) {
-      // Email + password sign-in. Admin access is still checked by the database (admin_users).
-      const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (err) { setError('That email and password did not match.'); setState('idle'); }
+    const address = (showEmail ? email : ADMIN_EMAIL).trim();
+    if (!useLink) {
+      const { error: err } = await supabase.auth.signInWithPassword({ email: address, password });
+      if (err) { setError(showEmail ? 'That email and password did not match.' : 'That password did not match.'); setState('idle'); }
       return;
     }
-    const { error: err } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: window.location.origin + '/admin/', shouldCreateUser: false } });
+    const { error: err } = await supabase.auth.signInWithOtp({ email: address, options: { emailRedirectTo: window.location.origin + '/admin/', shouldCreateUser: false } });
     // The same answer whether or not the address is an admin, so the page reveals nothing.
     if (err && !/signup|not allowed|not found/i.test(err.message)) { setError(err.message); setState('idle'); return; }
     setState('sent');
@@ -76,10 +83,11 @@ function SignIn() {
       {state === 'sent'
         ? <p className="adm-ok">If {email} is an admin address, a sign-in link is on its way. Open it on this device.</p>
         : <form onSubmit={send} className="adm-form">
-            <label>Admin email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
-            <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Leave blank to get an email link" /></label>
+            {showEmail && <label>Admin email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>}
+            {!useLink && <label>Password<input type="password" required autoFocus autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>}
             {error && <p className="adm-alert" role="alert">{error}</p>}
-            <button className="adm-btn primary" disabled={state === 'sending'}>{state === 'sending' ? (password ? 'Signing in…' : 'Sending…') : (password ? 'Sign in' : 'Email me a sign-in link')}</button>
+            <button className="adm-btn primary" disabled={state === 'sending'}>{state === 'sending' ? (useLink ? 'Sending…' : 'Signing in…') : (useLink ? 'Email me a sign-in link' : 'Sign in')}</button>
+            <button type="button" className="adm-btn ghost" onClick={() => { setUseLink(!useLink); setError(''); }}>{useLink ? 'Use my password instead' : 'Email me a sign-in link instead'}</button>
           </form>}
     </Center>
   );

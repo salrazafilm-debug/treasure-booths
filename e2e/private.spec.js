@@ -19,15 +19,26 @@ test('public pages do not load the admin or contract code', async ({ page }) => 
   expect(urls.filter((u) => /AdminApp|ContractApp|supabase/i.test(u))).toEqual([]);
 });
 
-test('admin page is private and shows the magic-link sign-in', async ({ page, request }) => {
+test('admin page is private and signs in with only a password', async ({ page, request }) => {
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/admin/');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   await expect(page.getByRole('heading', { name: 'Bookings admin' })).toBeVisible();
+  // password only: no email field, the admin address comes from the build
+  await expect(page.getByLabel('Admin email')).toHaveCount(0);
+  let login = null;
+  await page.route(API + '/auth/v1/token*', async (route) => { login = route.request().postDataJSON(); await route.fulfill({ status: 400, json: { error: 'invalid_grant', error_description: 'Invalid login credentials' } }); });
+  await page.getByLabel('Password').fill('wrong-password');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByText('That password did not match.')).toBeVisible();
+  expect(login.email).toBe('owner@example.com');
+  expect(login.password).toBe('wrong-password');
+  // the email link is still available as a fallback
   let otp = null;
   await page.route(API + '/auth/v1/otp*', async (route) => { otp = route.request().postDataJSON(); await route.fulfill({ json: {} }); });
+  await page.getByRole('button', { name: /sign-in link instead/i }).click();
   await page.getByLabel('Admin email').fill('owner@example.com');
-  await page.getByRole('button', { name: /sign-in link/i }).click();
+  await page.getByRole('button', { name: 'Email me a sign-in link', exact: true }).click();
   await expect(page.getByText(/sign-in link is on its way/)).toBeVisible();
   expect(otp.email).toBe('owner@example.com');
   expect(otp.create_user).toBe(false);
