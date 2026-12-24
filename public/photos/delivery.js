@@ -47,6 +47,33 @@ export async function openDelivery({ originURL, apiKey, code }) {
       throw new Error("Unavailable");
     return response;
   }
+  const previewFiles = new WeakMap();
+  async function showPhoto(image) {
+    try {
+      const file = await call("file", previewFiles.get(image));
+      const blob = await file.blob();
+      if (!image.isConnected || location.hash.slice(1) !== code) return;
+      const source = URL.createObjectURL(blob);
+      const release = () => URL.revokeObjectURL(source);
+      image.addEventListener("load", release, { once: true });
+      image.addEventListener("error", release, { once: true });
+      image.src = source;
+    } catch {
+      image.hidden = true;
+    }
+  }
+
+  const previewObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          previewObserver.unobserve(entry.target);
+          void showPhoto(entry.target);
+        }
+      }, { rootMargin: "100px" })
+    : null;
+  addEventListener("pagehide", () => previewObserver?.disconnect(), { once: true });
+
   function showLetter(card, record) {
     append(card, "p", record.message).style.whiteSpace = "pre-wrap";
     if (record.ink.length) {
@@ -87,7 +114,17 @@ export async function openDelivery({ originURL, apiKey, code }) {
       const container = isLetter ? chapter : isOriginal ? originals : files;
       const card = append(container, isLetter ? "article" : "div");
       card.className = isLetter ? "gallery-letter" : "gallery-download";
-      if (isLetter) append(card, "h3", "A letter to keep");
+      if (isLetter) {
+        append(card, "h3", "A letter to keep");
+      } else {
+        const image = append(card, "img");
+        image.className = isOriginal ? "gallery-preview gallery-original" : "gallery-preview";
+        image.alt = photos.get(item.name);
+        image.decoding = "async";
+        previewFiles.set(image, { session: item.session, name: item.name });
+        if (previewObserver) previewObserver.observe(image);
+        else void showPhoto(image);
+      }
       const action = isLetter
         ? "Read signed letter"
         : "Download " + photos.get(item.name).toLowerCase();

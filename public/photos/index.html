@@ -19,6 +19,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #86
 .gallery-chapter h2{font-size:25px;margin:0 0 14px}
 .gallery-files{display:flex;flex-direction:column;gap:10px}
 .gallery-files>.gallery-download{order:-1}
+.gallery-download .gallery-preview{max-width:100%;max-height:350px;border-radius:5px;background:#f1ddd2;object-fit:contain}
+.gallery-download .gallery-preview:not([src]){width:80px;aspect-ratio:1/2}
+.gallery-download .gallery-original{max-height:240px}
+.gallery-download .gallery-original:not([src]){width:100%;aspect-ratio:4/3}
 .gallery-files details{padding:10px 0 0;border-top:1px solid #efdcd0}
 .gallery-files summary{cursor:pointer;font-weight:650;padding:4px 0 8px}
 .gallery-download [role=status],.gallery-letter [role=status]{font-size:13px;color:#6e4b52;margin:5px 0}
@@ -29,7 +33,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #86
 .gallery-letter canvas{display:block;width:100%;height:auto;margin:8px 0}
 [hidden]{display:none!important}
 </style></head>
-<body><header><img src="/treasure-booths-logo.webp" alt="Treasure Booths"></header><h1>Your photos</h1><p id="status" role="status"></p><form id="gallery-unlock" class="gallery-unlock" hidden><label for="access-code">Gallery access code</label><input id="access-code" required autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="48" pattern="[a-fA-F0-9]{48}"><button type="submit">Open gallery</button></form><main></main><p><button id="more-photos" type="button" hidden>Load more</button></p>
+<body><header><img src="/treasure-booths-logo.webp" alt="Treasure Booths"></header><h1>Your photos</h1><p id="status" role="status"></p><form id="gallery-unlock" class="gallery-unlock" hidden><label for="access-code">Gallery access code</label><input id="access-code" required autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="77" pattern="([a-zA-Z0-9\-]{1,28}\-)?[a-fA-F0-9]{48}"><button type="submit">Open gallery</button></form><main></main><p><button id="more-photos" type="button" hidden>Load more</button></p>
 <script id="gallery-key" type="application/json">"sb_publishable_YltYr6PfVz-0lBxujGnyjg_6EZxI-OH"</script>
 <script>
 const code=location.hash.slice(1), statusLine=document.querySelector('#status')
@@ -39,7 +43,8 @@ const unlock = document.querySelector('#gallery-unlock')
 unlock.addEventListener('submit', event => {
   event.preventDefault()
   const entered = document.querySelector('#access-code').value.trim().toLowerCase()
-  if (/^[a-f0-9]{48}$/.test(entered)) location.replace(location.pathname + location.search + '#' + entered)
+  const access = entered.match(/^(?:[a-z0-9-]{1,28}-)?([a-f0-9]{48})$/)?.[1]
+  if (access) location.replace(location.pathname + location.search + '#' + access)
 })
 addEventListener('hashchange',()=>{
 document.querySelector('main').replaceChildren()

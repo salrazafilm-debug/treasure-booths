@@ -428,7 +428,7 @@ try {
   });
   const home = "http://127.0.0.1:" + server.address().port + "/photos/#";
   await page.goto(home.replace("/photos/#", "/photos/?event=Staging+Celebration"));
-  await page.getByLabel("Gallery access code").fill(guest);
+  await page.getByLabel("Gallery access code").fill("PARTY-" + guest);
   await page.getByRole("button", { name: "Open gallery" }).click();
   await page.waitForURL(url => url.hash === "#" + guest);
   await page.getByRole("heading", { name: "Staging Celebration" }).waitFor();
@@ -444,9 +444,14 @@ try {
   );
   await page.getByRole("link", { name: "Save photo strip" }).waitFor();
   const guestSession = page.locator(".gallery-chapter");
+  await guestSession.locator("img[alt='Photo strip'][src^='blob:']").waitFor();
   assert.equal(await guestSession.count(), 1);
   await guestSession.getByText("Original photos", { exact: true }).click();
   await guestSession.getByRole("button", { name: "Download original photo 1" }).waitFor();
+  if (process.env.TREASURE_GUESTBOOK_SCREENSHOT) {
+    await guestSession.locator("img.gallery-original[src^='blob:']").waitFor();
+    await page.screenshot({ path: process.env.TREASURE_GUESTBOOK_SCREENSHOT, fullPage: true });
+  }
   await page.goto("about:blank");
   await page.goto(home + host);
   await page.locator(".gallery-chapter .gallery-letter").getByRole("button", { name: "Read signed letter" }).click();
