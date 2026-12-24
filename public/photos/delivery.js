@@ -11,11 +11,12 @@ const append = (parent, tag, text) => {
   return element;
 };
 
-export async function openDelivery({ originURL, apiKey, code }) {
+export async function openDelivery({ originURL, apiKey, code, slug }) {
   const sessions = new Map();
   const seen = new Set();
   let lastLoadedOffset = 0;
   let refreshing = false;
+  const active = () => slug ? new URLSearchParams(location.search).get("gallery") === slug : location.hash.slice(1) === code;
 
   function getSession(id) {
     if (sessions.has(id)) return sessions.get(id);
@@ -40,10 +41,10 @@ export async function openDelivery({ originURL, apiKey, code }) {
         method: "POST",
         cache: "no-store",
         headers: { apikey: apiKey, "Content-Type": "application/json" },
-        body: JSON.stringify({ code, ...params }),
+        body: JSON.stringify({ code, ...(slug ? {slug} : {}), ...params }),
       },
     );
-    if (!response.ok || location.hash.slice(1) !== code)
+    if (!response.ok || !active())
       throw new Error("Unavailable");
     return response;
   }
@@ -52,7 +53,7 @@ export async function openDelivery({ originURL, apiKey, code }) {
     try {
       const file = await call("file", previewFiles.get(image));
       const blob = await file.blob();
-      if (!image.isConnected || location.hash.slice(1) !== code) return;
+      if (!image.isConnected || !active()) return;
       const source = URL.createObjectURL(blob);
       const release = () => URL.revokeObjectURL(source);
       image.addEventListener("load", release, { once: true });
@@ -180,7 +181,7 @@ export async function openDelivery({ originURL, apiKey, code }) {
   await page(0);
   if (seen.size) {
     const timer = setInterval(async () => {
-      if (refreshing || document.hidden || location.hash.slice(1) !== code) return;
+      if (refreshing || document.hidden || !active()) return;
       refreshing = true;
       try {
         let offset = 0;

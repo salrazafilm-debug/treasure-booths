@@ -30,7 +30,8 @@ for (const route of routes) {
   const file = route.path === '/' ? resolve(dist, 'index.html') : resolve(dist, '.' + route.path, 'index.html');
   write(file, page(route.path));
 }
-write(resolve(dist, '404.html'), page('/page-not-found/', true));
+const namedGallery = String.raw`<script>const slug=location.pathname.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)+)\/?$/)?.[1];if(slug&&slug.length<=64)fetch("https://sfiqulwxfkqzzrzpvgfs.supabase.co/functions/v1/booth-delivery/alias-status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug}),cache:"no-store"}).then(response=>{if(response.ok)location.replace("/photos/?gallery="+encodeURIComponent(slug));}).catch(()=>{});</script>`;
+write(resolve(dist, '404.html'), page('/page-not-found/', true).replace('</head>', namedGallery + '</head>'));
 
 const lastmod = new Date().toISOString().slice(0, 10);
 write(resolve(dist, 'sitemap.xml'), sitemapXml(lastmod));

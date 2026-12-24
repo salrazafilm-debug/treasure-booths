@@ -6,6 +6,8 @@ const names = new Set([
   "letter.json",
 ]);
 const letter = "letter.json";
+const slugPattern = /^(?=.{3,64}$)[a-z0-9]+(?:-[a-z0-9]+)+$/;
+const aliasCodePattern = /^[!-~]{10,72}$/;
 const codePattern = /^[a-f0-9]{48}$/;
 const scopePattern = /^[0-9a-f]{64}$/;
 const sidPattern = /^[a-f0-9]{24}$/;
@@ -141,6 +143,13 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
     const cloud = env("BOOTH_CLOUDINARY_CLOUD_NAME");
     const key = env("BOOTH_CLOUDINARY_API_KEY");
     const secret = env("BOOTH_CLOUDINARY_API_SECRET");
+    const aliasSecret = env("BOOTH_GALLERY_CODE_SECRET");
+    async function aliasHash(slug, code) {
+      const hmac = await crypto.subtle.importKey("raw", encode.encode(aliasSecret),
+        { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const bytes = new Uint8Array(await crypto.subtle.sign("HMAC", hmac, encode.encode(slug + "\n" + code)));
+      return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    }
     const unavailable = () => json(404, { error: "Unavailable" });
     const database = (path, options = {}) =>
       upstream(sb + "/rest/v1/" + path, {
@@ -151,8 +160,26 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
           ...options.headers,
         },
       });
-    async function checked(response) {
-      if (!response.ok) throw new Error("Upstream failure");
+    async function checked(response, step = "database-read") {
+      if (!response.ok) {
+        let reason = "upstream-rejected";
+        if (step === "cloudinary-upload") {
+          const details = await response.json().catch(() => null);
+          const message = typeof details?.error?.message === "string"
+            ? details.error.message.toLowerCase()
+            : "";
+          if (/signature/.test(message)) reason = "signature-rejected";
+          else if (/api.key|credential|authentication|unauthorized/.test(message))
+            reason = "credentials-rejected";
+          else if (/folder.mode|asset.folder|public.id.prefix/.test(message))
+            reason = "folder-configuration-rejected";
+          else if (/permission|not allowed|forbidden/.test(message))
+            reason = "permission-rejected";
+        }
+        console.warn(JSON.stringify({ component: "booth-delivery", step,
+          status: response.status, reason }));
+        throw new Error("Upstream failure");
+      }
       return response;
     }
     try {
@@ -166,7 +193,7 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
         !secret
       )
         return json(503, { error: "Delivery unavailable" });
-      if (action === "upload") {
+      if (action === "upload" || action === "alias-set") {
         const auth = request.headers.get("Authorization") || "";
         if (!/^Bearer [^\s]+$/.test(auth)) return unavailable();
         // Validate an actual user session independently of the public gateway.
@@ -186,7 +213,7 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
         });
         if (!administrator.ok || (await administrator.json()) !== true)
           return unavailable();
-      } else if (!["list", "file"].includes(action)) return unavailable();
+      } else if (!["list", "file", "alias-status"].includes(action)) return unavailable();
       let input;
       try {
         input = JSON.parse(
@@ -200,6 +227,32 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
       }
       if (!input || typeof input !== "object")
         return json(400, { error: "Invalid request" });
+      const rpc = (name, body) => database("rpc/" + name, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (action === "alias-status") {
+        if (!aliasSecret || aliasSecret.length < 32 ||
+            typeof input.slug !== "string" || !slugPattern.test(input.slug)) return unavailable();
+        const result = await checked(await rpc("booth_gallery_alias_exists", { p_slug: input.slug }));
+        return (await result.json()) === true ? json(200, { exists: true }) : unavailable();
+      }
+      const named = input.slug !== undefined || action === "alias-set";
+      if (named && (!aliasSecret || aliasSecret.length < 32 ||
+          typeof input.slug !== "string" || !slugPattern.test(input.slug) ||
+          typeof input.code !== "string" || !aliasCodePattern.test(input.code))) {
+        return unavailable();
+      }
+      if (action === "alias-set") {
+        if (typeof input.session !== "string" || !sidPattern.test(input.session) ||
+            typeof input.guest !== "string" || !codePattern.test(input.guest)) return unavailable();
+        const result = await checked(await rpc("booth_gallery_alias_set", {
+          p_slug: input.slug, p_session: input.session, p_guest: await digest(input.guest),
+          p_code: await aliasHash(input.slug, input.code),
+        }));
+        return (await result.json()) === true ? json(200, { saved: true }) : unavailable();
+      }
       const { session = "", name = "" } = input;
       if (typeof session !== "string" || typeof name !== "string")
         return unavailable();
@@ -255,28 +308,23 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
         });
         if (reserved.status === 401 || reserved.status === 403)
           return unavailable();
-        const reservation = await (await checked(reserved)).json();
+        const reservation = await (await checked(reserved, "database-reservation")).json();
         if (reservation?.ready === true) return json(200, { saved: true });
         if (reservation?.ready !== false)
           throw new Error("Invalid reservation");
-        const fields = await signed(
-          {
-            ...(env("BOOTH_CLOUDINARY_FOLDER_MODE") === "fixed"
-              ? {}
-              : {
-                  asset_folder: "treasure-booths/events",
-                  use_asset_folder_as_public_id_prefix: "false",
-                }),
-            overwrite: "false",
-            public_id: cloudId,
-            timestamp,
-            type: "authenticated",
-          },
-          secret,
-        );
+        const fields = {
+          ...(env("BOOTH_CLOUDINARY_FOLDER_MODE") === "fixed"
+            ? {}
+            : {
+                asset_folder: "treasure-booths/events",
+                use_asset_folder_as_public_id_prefix: "false",
+              }),
+          overwrite: "false",
+          public_id: cloudId,
+          type: "authenticated",
+        };
         const form = new FormData();
-        for (const [k, v] of Object.entries({ ...fields, api_key: key }))
-          form.set(k, String(v));
+        for (const [k, v] of Object.entries(fields)) form.set(k, v);
         form.set(
           "file",
           "data:" +
@@ -284,20 +332,28 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
             ";base64," +
             data,
         );
-        const result = await (
-          await checked(
-            await upstream(endpoint + "/upload", {
-              method: "POST",
-              body: form,
-            }),
-          )
-        ).json();
+        let uploaded;
+        try {
+          uploaded = await upstream(endpoint + "/upload", {
+            method: "POST",
+            headers: { Authorization: "Basic " + btoa(key + ":" + secret) },
+            body: form,
+          });
+        } catch {
+          console.warn(JSON.stringify({ component: "booth-delivery", step: "cloudinary-upload",
+            reason: "request-failed" }));
+          throw new Error("Cloudinary request failed");
+        }
+        const result = await (await checked(uploaded, "cloudinary-upload")).json();
         if (
           result.public_id !== cloudId ||
           result.type !== "authenticated" ||
           result.resource_type !== resource
-        )
+        ) {
+          console.warn(JSON.stringify({ component: "booth-delivery", step: "cloudinary-upload",
+            reason: "unexpected-asset-metadata" }));
           throw new Error("Unexpected upload response");
+        }
         const marked = await (
           await checked(
             await database("booth_cloud_assets?" + assetQuery, {
@@ -310,17 +366,25 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
             }),
           )
         ).json();
-        if (marked.length !== 1 || marked[0].ready !== true)
+        if (marked.length !== 1 || marked[0].ready !== true) {
+          console.warn(JSON.stringify({ component: "booth-delivery", step: "database-ready-update",
+            reason: "asset-not-marked-ready" }));
           throw new Error("Asset not recorded");
+        }
         return json(200, { saved: true });
       }
 
       const { code } = input;
-      if (typeof code !== "string" || !codePattern.test(code))
+      if (!named && (typeof code !== "string" || !codePattern.test(code)))
         return unavailable();
       if (action === "file" && (!sidPattern.test(session) || !names.has(name)))
         return unavailable();
-      const hash = await digest(code);
+      const hash = named
+        ? await (await checked(await rpc("booth_gallery_alias_check", {
+            p_slug: input.slug, p_code: await aliasHash(input.slug, code),
+          }))).json()
+        : await digest(code);
+      if (!hash) return unavailable();
       const linkQuery = new URLSearchParams({
         token_hash: "eq." + hash,
         select: "role,scope",
@@ -328,6 +392,7 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
       const [link] = await (
         await checked(await database("booth_cloud_links?" + linkQuery))
       ).json();
+      if (named && link?.role !== "guest") return unavailable();
       if (!link)
         return action === "list"
           ? json(200, { files: [], next: null })

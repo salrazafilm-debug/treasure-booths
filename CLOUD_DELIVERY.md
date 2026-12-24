@@ -31,3 +31,20 @@ The delivery key needs signed uploads of authenticated image and raw assets and 
 Base the release on the then-current main after a separately authorized fetch. Start a dedicated release worktree there and copy only public/photos/index.html, public/photos/delivery.js, supabase/functions/booth-delivery/, the Cloudinary migration, scripts/test-cloud-delivery.mjs, and this guide. Append only the booth-delivery function stanza to the target branch’s supabase/config.toml. Review the resulting diff against main and rerun the isolated download test there. The production gallery has no pilot dependency. The eight historical website commits, original pilot SDK dependency, and unrelated hero, gallery and booking changes are optional for this release. The booth side is based on upgrade/guest-experience and needs its local SQLite delivery changes and existing letter workflow.
 
 The handler disables caching and referrers and does not log secrets or signed URLs. Link codes travel in the fragment and request body, not API query strings. Production proxy and vendor log retention settings were not inspected. Scope enforcement was tested locally with mocks. Deno bundling, database grants and transaction behavior, Cloudinary duplicate-upload responses, folder-role permissions, and the real provider’s download path still require staging validation.
+
+## Custom guest gallery addresses
+
+Apply 20261224000200_booth_gallery_aliases.sql in staging first. Set a dedicated
+BOOTH_GALLERY_CODE_SECRET of at least 32 characters from a secure random source
+in Edge Function Secrets. Keep this value stable for already-issued custom codes.
+Deploy the booth-delivery function from the same working tree, then publish the
+gallery page and GitHub Pages 404 route together. The updated booth can set an
+address once a Cloudinary guest session is ready and the booth admin is signed in.
+
+Test an unused hyphenated address with a 10–72 character custom code. Confirm the
+short address opens the code-entry page, incorrect codes are denied, the correct
+code saves the original guest JPEG, and neither a letter nor a different session
+can be read. Check the wrong-code cooldown in Postgres, then regression-test
+existing guest and host links. A newly generated address exposes no bearer token.
+Custom addresses resolve to one guest session. Host codes are unchanged. On
+GitHub Pages, the entered short URL redirects to the gallery unlock page.

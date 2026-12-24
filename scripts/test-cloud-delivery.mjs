@@ -13,6 +13,7 @@ const config = {
   BOOTH_CLOUDINARY_CLOUD_NAME: "mock",
   BOOTH_CLOUDINARY_API_KEY: "fake-key",
   BOOTH_CLOUDINARY_API_SECRET: "fake-secret",
+  BOOTH_GALLERY_CODE_SECRET: "test-only-alias-secret-not-production",
   BOOTH_DELIVERY_ORIGINS: "http://127.0.0.1",
 };
 const guest = "a".repeat(48),
@@ -24,7 +25,8 @@ const first = "1".repeat(24),
 const links = new Map(),
   sessions = new Map(),
   rows = new Map(),
-  assets = new Map();
+  assets = new Map(),
+  aliases = new Map();
 let time = Date.UTC(2026, 0, 1),
   uploadCount = 0,
   failUpload = false,
@@ -72,6 +74,21 @@ const fetcher = async (target, options) => {
       return ok(options.headers.Authorization === "Bearer mock-admin");
     assert.equal(options.headers.Authorization, "Bearer fake-service");
     const q = url.searchParams;
+    if (url.pathname.endsWith("/rpc/booth_gallery_alias_exists")) {
+      return ok(aliases.has(JSON.parse(options.body).p_slug));
+    }
+    if (url.pathname.endsWith("/rpc/booth_gallery_alias_set")) {
+      const {p_slug, p_session, p_guest, p_code} = JSON.parse(options.body);
+      if (sessions.get(p_session)?.guest_hash !== p_guest ||
+          aliases.has(p_slug) && aliases.get(p_slug).guest !== p_guest) return ok(false);
+      aliases.set(p_slug, { guest: p_guest, hash: p_code });
+      return ok(true);
+    }
+    if (url.pathname.endsWith("/rpc/booth_gallery_alias_check")) {
+      const {p_slug, p_code} = JSON.parse(options.body);
+      const alias = aliases.get(p_slug);
+      return ok(alias?.hash === p_code ? alias.guest : null);
+    }
     if (url.pathname.endsWith("/rpc/booth_cloud_reserve")) {
       const {
         p_session: sid,
@@ -145,7 +162,7 @@ const fetcher = async (target, options) => {
     if (failUpload) return new Response(null, { status: 503 });
     uploadCount++;
     const form = options.body;
-    verifySignature(form, ["file"]);
+    assert.equal(options.headers.Authorization, "Basic " + btoa("fake-key:fake-secret"));
     assert.equal(form.get("type"), "authenticated");
     assert.equal(form.get("overwrite"), "false");
     const public_id = form.get("public_id");
@@ -246,6 +263,20 @@ for (const [code, session, name] of [
   ["bad", first, "sheet.jpg"],
 ])
   assert.equal((await call("file", { code, session, name })).status, 404);
+const alias = {slug:"sample-event", code:"ClientCode!25", session:first, guest};
+assert.equal((await call("alias-set", alias)).status, 404);
+assert.equal((await call("alias-set", {...alias, guest: host}, "mock-admin")).status, 404);
+assert.equal((await call("alias-set", alias, "mock-admin")).status, 200);
+assert.equal((await call("alias-status", {slug:alias.slug})).status, 200);
+assert.equal((await call("alias-status", {slug:"another-event"})).status, 404);
+assert.equal((await call("alias-set", {...alias, session:second, guest:otherGuest}, "mock-admin")).status, 404);
+assert.equal((await call("list", {...alias,code:"wrong-code!"})).status, 404);
+assert.equal((await call("file", {...alias, name:"letter.json"})).status, 404);
+assert.equal((await call("file", {...alias, session:second, name:"sheet.jpg"})).status, 404);
+const namedPhoto = await call("file", {...alias, name:"sheet.jpg"});
+assert.equal(namedPhoto.status, 200);
+assert.deepEqual(Buffer.from(await namedPhoto.arrayBuffer()), jpeg);
+
 const third = "3".repeat(24),
   thirdGuest = "7".repeat(48);
 assert.equal(
@@ -457,6 +488,16 @@ try {
   await page.locator(".gallery-chapter .gallery-letter").getByRole("button", { name: "Read signed letter" }).click();
   await page.getByText("A private test note").waitFor();
   assert.equal(await page.locator("canvas").count(), 1);
+  await page.goto(home.replace("/photos/#", "/photos/?gallery=sample-event"));
+  await page.getByLabel("Gallery access code").fill("wrong-code!");
+  await page.getByRole("button", { name: "Open gallery" }).click();
+  await page.getByText("This gallery could not be opened.", { exact: false }).waitFor();
+  await page.getByLabel("Gallery access code").fill(alias.code);
+  await page.getByRole("button", { name: "Open gallery" }).click();
+  await page.getByRole("button", { name: "Download photo strip" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Read signed letter" }).count(), 0);
+  assert.equal(new URL(page.url()).hash, "");
+
   time += 86400001;
   assert.equal(
     (await call("file", { code: host, session: first, name: "letter.json" }))
@@ -464,7 +505,7 @@ try {
     404,
   );
   console.log(
-    "Mocked uploads, retries, legacy gallery, saved JPEG bytes, guest denial, host letters, invalid codes, cross-event denial, and expiry passed.",
+    "Mocked uploads, retries, legacy gallery, saved JPEG, custom code, guest denial, host letters, cross-event denial, and expiry passed.",
   );
 } finally {
   await browser?.close();

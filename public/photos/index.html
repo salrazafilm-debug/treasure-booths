@@ -40,9 +40,35 @@ const code=location.hash.slice(1), statusLine=document.querySelector('#status')
 const eventTitle = new URLSearchParams(location.search).get('event')?.trim().slice(0,80)
 if (eventTitle) document.querySelector('h1').textContent = eventTitle
 const unlock = document.querySelector('#gallery-unlock')
-unlock.addEventListener('submit', event => {
+const alias = new URLSearchParams(location.search).get('gallery')
+if(alias) {
+  document.querySelector('h1').textContent = alias.split('-').map(word => word.charAt(0).toUpperCase()+word.slice(1)).join(' ')
+  const input = document.querySelector('#access-code')
+  input.type = 'password'
+  input.removeAttribute('pattern')
+  input.minLength = 10
+  input.maxLength = 72
+}
+unlock.addEventListener('submit', async event => {
   event.preventDefault()
-  const entered = document.querySelector('#access-code').value.trim().toLowerCase()
+  const input = document.querySelector('#access-code')
+  if(alias) {
+    const submit = unlock.querySelector('button')
+    const entered = input.value
+    submit.disabled = true
+    try {
+      const {openDelivery} = await import('./delivery.js')
+      const apiKey = JSON.parse(document.querySelector('#gallery-key').textContent)
+      await openDelivery({originURL,apiKey,code:entered,slug:alias})
+      input.value = ''
+      unlock.hidden = true
+      statusLine.textContent = 'Your event files are ready.'
+    } catch {
+      statusLine.textContent = 'This gallery could not be opened. Check the code or try again later.'
+    } finally { submit.disabled = false }
+    return
+  }
+  const entered = input.value.trim().toLowerCase()
   const access = entered.match(/^(?:[a-z0-9-]{1,28}-)?([a-f0-9]{48})$/)?.[1]
   if (access) location.replace(location.pathname + location.search + '#' + access)
 })
@@ -54,7 +80,7 @@ addEventListener('pagehide',()=>document.querySelector('main').replaceChildren()
 addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
 const originURL='https://sfiqulwxfkqzzrzpvgfs.supabase.co'
 async function loadPhotos(){
-if(!/^[a-f0-9]{48}$/.test(code)){unlock.hidden=false;statusLine.textContent='Enter the access code from your booth operator.';return}
+if(alias||!/^[a-f0-9]{48}$/.test(code)){unlock.hidden=false;statusLine.textContent='Enter the access code from your booth operator.';return}
 const apiKey=JSON.parse(document.querySelector('#gallery-key').textContent)
 const cloud=import('./delivery.js').then(({openDelivery})=>openDelivery({originURL,apiKey,code})).catch(()=>{})
 try{
