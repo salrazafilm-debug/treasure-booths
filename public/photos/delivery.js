@@ -12,6 +12,27 @@ const append = (parent, tag, text) => {
 };
 
 export async function openDelivery({ originURL, apiKey, code }) {
+  const sessions = new Map();
+  const seen = new Set();
+  let lastLoadedOffset = 0;
+  let refreshing = false;
+
+  function getSession(id) {
+    if (sessions.has(id)) return sessions.get(id);
+    const chapter = append(document.querySelector("main"), "section");
+    chapter.className = "gallery-chapter";
+    append(chapter, "h2", "Photo session " + (sessions.size + 1));
+    const files = append(chapter, "div");
+    files.className = "gallery-files";
+    const originals = append(files, "details");
+    originals.hidden = true;
+    append(originals, "summary", "Original photos");
+    const result = { files, originals, chapter };
+    sessions.set(id, result);
+    return result;
+  }
+
+
   async function call(action, params = {}) {
     const response = await fetch(
       originURL + "/functions/v1/booth-delivery/" + action,
@@ -46,9 +67,8 @@ export async function openDelivery({ originURL, apiKey, code }) {
     append(card, "strong", record.name);
   }
 
-  async function page(offset) {
+  async function page(offset, refresh = false) {
     const { files, next } = await (await call("list", { offset })).json();
-    const main = document.querySelector("main");
     const sorted = files.toSorted(
       (a, b) =>
         a.session.localeCompare(b.session) ||
@@ -58,7 +78,16 @@ export async function openDelivery({ originURL, apiKey, code }) {
     for (const item of sorted) {
       const isLetter = item.name === "letter.json";
       if (!isLetter && !photos.has(item.name)) continue;
-      const card = append(main, isLetter ? "article" : "section");
+      const itemKey = item.session + "/" + item.name;
+      if (seen.has(itemKey)) continue;
+      seen.add(itemKey);
+      const { files, originals, chapter } = getSession(item.session);
+      const isOriginal = !isLetter && item.name !== "sheet.jpg";
+      if (isOriginal) originals.hidden = false;
+      const container = isLetter ? chapter : isOriginal ? originals : files;
+      const card = append(container, isLetter ? "article" : "div");
+      card.className = isLetter ? "gallery-letter" : "gallery-download";
+      if (isLetter) append(card, "h3", "A letter to keep");
       const action = isLetter
         ? "Read signed letter"
         : "Download " + photos.get(item.name).toLowerCase();
@@ -94,6 +123,8 @@ export async function openDelivery({ originURL, apiKey, code }) {
         }
       };
     }
+    if (refresh && offset !== lastLoadedOffset) return next;
+    if (!refresh) lastLoadedOffset = Math.max(lastLoadedOffset, offset);
     const more = document.getElementById("more-photos");
     more.hidden = next === null;
     more.onclick = async () => {
@@ -107,6 +138,26 @@ export async function openDelivery({ originURL, apiKey, code }) {
         more.disabled = false;
       }
     };
+    return next;
   }
   await page(0);
+  if (seen.size) {
+    const timer = setInterval(async () => {
+      if (refreshing || document.hidden || location.hash.slice(1) !== code) return;
+      refreshing = true;
+      try {
+        let offset = 0;
+        do {
+          const next = await page(offset, true);
+          if (!Number.isSafeInteger(next) || next <= offset || next > lastLoadedOffset) break;
+          offset = next;
+        } while (offset <= lastLoadedOffset);
+      } catch {
+        // Keep the current gallery visible during a temporary interruption.
+      } finally {
+        refreshing = false;
+      }
+    }, 30000);
+    addEventListener("pagehide", () => clearInterval(timer), { once: true });
+  }
 }

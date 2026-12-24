@@ -1,11 +1,46 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Your photos | Treasure Booths</title>
-<style>body{background:#fff6ed;color:#581124;text-align:center;font:18px system-ui;margin:5vh auto;max-width:1100px;padding:16px}header img{width:min(60vw,260px)}h1{font:40px Georgia}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}main img{max-width:100%;max-height:62vh;display:block;margin:auto auto 16px;box-shadow:0 8px 22px #41071926}a,button{cursor:pointer;border:0;font:inherit;color:white;background:#69132b;border-radius:40px;padding:12px 24px;display:inline-block;text-decoration:none}</style></head>
-<body><header><img src="/treasure-booths-logo.webp" alt="Treasure Booths"></header><h1>Your photos</h1><p id="status" role="status"></p><main></main><p><button id="more-photos" type="button" hidden>Load more</button></p>
+<style>
+:root{color-scheme:light;background:#fcf4eb;color:#571127;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1100px;padding:clamp(16px,4vw,48px);text-align:center}
+header img{width:min(52vw,238px);height:auto}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal}
+h1{font-size:clamp(34px,7vw,62px);margin:.55em 0 .25em;overflow-wrap:anywhere}
+.gallery-unlock{max-width:420px;margin:24px auto;padding:22px;background:#fffbf6;border:1px solid #e5c7b5;border-radius:18px}
+.gallery-unlock label{display:block;margin-bottom:10px;font-weight:650}
+.gallery-unlock input{display:block;width:100%;margin:0 0 12px;padding:12px;border:1px solid #bb8d88;border-radius:8px;font:inherit}
+#status{color:#6e4b52;margin:0 0 28px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px;align-items:start}
+main img{max-width:100%;max-height:62vh;display:block;margin:auto auto 16px;box-shadow:0 8px 22px #41071926}
+a,button{cursor:pointer;border:0;font:inherit;color:#fff8ef;background:#69132b;border-radius:40px;padding:11px 18px;display:inline-block;text-decoration:none}
+button:disabled{opacity:.65;cursor:wait}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #865521;outline-offset:4px}
+.gallery-chapter{background:#fffbf6;border:1px solid #e5c7b5;border-radius:18px;padding:20px;text-align:left;box-shadow:0 6px 20px #57112710}
+.gallery-chapter h2{font-size:25px;margin:0 0 14px}
+.gallery-files{display:flex;flex-direction:column;gap:10px}
+.gallery-files>.gallery-download{order:-1}
+.gallery-files details{padding:10px 0 0;border-top:1px solid #efdcd0}
+.gallery-files summary{cursor:pointer;font-weight:650;padding:4px 0 8px}
+.gallery-download [role=status],.gallery-letter [role=status]{font-size:13px;color:#6e4b52;margin:5px 0}
+.gallery-download [role=status]:empty,.gallery-letter [role=status]:empty{display:none}
+.gallery-files details .gallery-download{padding:5px 0}
+.gallery-letter{margin-top:18px;border:1px solid #e8c9c2;border-radius:12px;background:#fff0ee;padding:16px;overflow-wrap:anywhere}
+.gallery-letter h3{font-size:21px;margin:0 0 10px}
+.gallery-letter canvas{display:block;width:100%;height:auto;margin:8px 0}
+[hidden]{display:none!important}
+</style></head>
+<body><header><img src="/treasure-booths-logo.webp" alt="Treasure Booths"></header><h1>Your photos</h1><p id="status" role="status"></p><form id="gallery-unlock" class="gallery-unlock" hidden><label for="access-code">Gallery access code</label><input id="access-code" required autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="48" pattern="[a-fA-F0-9]{48}"><button type="submit">Open gallery</button></form><main></main><p><button id="more-photos" type="button" hidden>Load more</button></p>
 <script id="gallery-key" type="application/json">"sb_publishable_YltYr6PfVz-0lBxujGnyjg_6EZxI-OH"</script>
 <script>
 const code=location.hash.slice(1), statusLine=document.querySelector('#status')
 const eventTitle = new URLSearchParams(location.search).get('event')?.trim().slice(0,80)
-if (eventTitle && /^[a-f0-9]{48}$/.test(code)) document.querySelector('h1').textContent = eventTitle
+if (eventTitle) document.querySelector('h1').textContent = eventTitle
+const unlock = document.querySelector('#gallery-unlock')
+unlock.addEventListener('submit', event => {
+  event.preventDefault()
+  const entered = document.querySelector('#access-code').value.trim().toLowerCase()
+  if (/^[a-f0-9]{48}$/.test(entered)) location.replace(location.pathname + location.search + '#' + entered)
+})
 addEventListener('hashchange',()=>{
 document.querySelector('main').replaceChildren()
 location.reload()
@@ -14,7 +49,7 @@ addEventListener('pagehide',()=>document.querySelector('main').replaceChildren()
 addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
 const originURL='https://sfiqulwxfkqzzrzpvgfs.supabase.co'
 async function loadPhotos(){
-if(!/^[a-f0-9]{48}$/.test(code)){statusLine.textContent='Scan your photo code to open the gallery.';return}
+if(!/^[a-f0-9]{48}$/.test(code)){unlock.hidden=false;statusLine.textContent='Enter the access code from your booth operator.';return}
 const apiKey=JSON.parse(document.querySelector('#gallery-key').textContent)
 const cloud=import('./delivery.js').then(({openDelivery})=>openDelivery({originURL,apiKey,code})).catch(()=>{})
 try{

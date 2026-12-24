@@ -427,7 +427,10 @@ try {
     return route.abort();
   });
   const home = "http://127.0.0.1:" + server.address().port + "/photos/#";
-  await page.goto(home.replace("/photos/#", "/photos/?event=Staging+Celebration#") + guest);
+  await page.goto(home.replace("/photos/#", "/photos/?event=Staging+Celebration"));
+  await page.getByLabel("Gallery access code").fill(guest);
+  await page.getByRole("button", { name: "Open gallery" }).click();
+  await page.waitForURL(url => url.hash === "#" + guest);
   await page.getByRole("heading", { name: "Staging Celebration" }).waitFor();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -440,9 +443,13 @@ try {
     0,
   );
   await page.getByRole("link", { name: "Save photo strip" }).waitFor();
+  const guestSession = page.locator(".gallery-chapter");
+  assert.equal(await guestSession.count(), 1);
+  await guestSession.getByText("Original photos", { exact: true }).click();
+  await guestSession.getByRole("button", { name: "Download original photo 1" }).waitFor();
   await page.goto("about:blank");
   await page.goto(home + host);
-  await page.getByRole("button", { name: "Read signed letter" }).click();
+  await page.locator(".gallery-chapter .gallery-letter").getByRole("button", { name: "Read signed letter" }).click();
   await page.getByText("A private test note").waitFor();
   assert.equal(await page.locator("canvas").count(), 1);
   time += 86400001;
