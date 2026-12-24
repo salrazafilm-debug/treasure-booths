@@ -12,7 +12,7 @@ function initial(b,c) {
   const f={...base,client_name:b?.name||'',client_phone:b?.phone||'',client_email:b?.email||'',
     event_type:b?.event_type||'',event_date:b?.event_date||'',event_time:b?b.event_time||'':'6:00 PM',
     guest_count:'',venue_name:'',venue_address:b?.venue||'',backdrop:b?.backdrop||'White (included)',
-    notes:'',terms:DEFAULT_TERMS,package_price:amount,travel_fee:0,discount:0};
+    notes:(b?.notes||'').split('\n').filter(line=>/^(Extra Treasures|Inspiration|Theme) — /.test(line)).join('\n').slice(0,2000),terms:DEFAULT_TERMS,package_price:amount,travel_fee:0,discount:0};
   if(c) for(const key of Object.keys(f)) f[key]=c[key]??'';
   if(minutes(f.event_time)!=null)f.event_time=clock(minutes(f.event_time));
   return price({...f,deposit:c?.deposit,custom:c?.custom_price??(f.package_price!==standard(f)),

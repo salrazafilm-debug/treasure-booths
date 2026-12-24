@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './private.css';
+import './curtain.css';
 
 // Private pages (/admin/ and /contract/) are prerendered as this small shell. Their code, including
 // the Supabase library, is downloaded only in the browser and only on these pages, so the public

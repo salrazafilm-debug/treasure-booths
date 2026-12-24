@@ -108,7 +108,7 @@ function Confetti() {
 const prettyDate = (v) => (v ? new Date(v + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Save the date');
 
 // The "request sent" screen: camera flash, confetti and a photo strip printing out of the booth.
-export function BookingSuccess({ sent, d, total, pkgName, hoursText, screenImg, onReset, phone, phoneTel, instagram }) {
+export function BookingSuccess({ summary, sent, d, total, pkgName, hoursText, screenImg, onReset, phone, phoneTel, instagram }) {
   const on = usePromo();
   const ref = useRef(null);
   const first = (d.name || '').trim().split(/\s+/)[0];
@@ -138,7 +138,7 @@ export function BookingSuccess({ sent, d, total, pkgName, hoursText, screenImg, 
           ? <p>Your celebration just landed in our inbox. Bruce &amp; Elena will reach out by email or text to talk through your date and details. No payment is due now.</p>
           : <p>Your messages app should open with your request ready to send. If it didn’t, text us at <a href={'tel:' + phoneTel}>{phone}</a>.</p>}
         <div className="party-summary">
-          <div><span>Package</span><strong>{pkgName}</strong></div>
+           {summary&&<p style={{whiteSpace:'pre-line',overflowWrap:'anywhere'}}>{summary}</p>}<div><span>Package</span><strong>{pkgName}</strong></div>
           <div><span>Hours</span><strong>{hoursText}</strong></div>
           <div><span>Your price</span><strong>{on && <s className="was"><span className="sr-only">Regular price </span>{money(regularPrice(total))}</s>}{money(total)}</strong></div>
         </div>

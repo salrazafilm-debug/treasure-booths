@@ -74,6 +74,21 @@
 .why-points h3{margin:0 0 2px;font-family:var(--display);font-size:16px;color:var(--wine)}
 .why-points p{margin:0;font-size:13px;line-height:1.55;color:var(--text)}
 
+/* ---------- Homepage benefits ---------- */
+.why-strip{border-block:1px solid var(--line);color:var(--wine)}
+.why-strip-inner{display:flex;align-items:center;gap:24px;min-height:72px;padding-block:14px}
+.why-strip h2{margin:0;font:800 clamp(19px,2.25vw,25px)/1.15 var(--display);white-space:nowrap}
+.why-strip .why-points{flex:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px;margin:0}
+.why-strip .why-points li{align-items:center;gap:7px;color:var(--wine);font-size:13px}
+.why-strip .why-points svg{margin:0;color:var(--gold)}
+.why-strip strong{font-size:13px;line-height:1.3}
+@media(max-width:760px){
+  .why-strip-inner{display:grid;gap:10px}
+}
+@media(max-width:480px){
+  .why-strip .why-points{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 /* ---------- Footer contact ---------- */
 .footer-contact{display:flex;flex-wrap:wrap;gap:8px 26px;padding:18px 0;border-top:1px solid var(--line);font-size:14px}
 .footer-contact a{display:inline-flex;align-items:center;gap:7px;font-weight:600}
@@ -113,3 +128,14 @@
 .bk-date:not(.has-date) input{color:transparent}
 .bk-date-hint{position:absolute;left:46px;top:50%;transform:translateY(-50%);pointer-events:none;color:#e7d5b4;font-size:14px}
 .bk-date:not(.has-date) input::-webkit-datetime-edit{opacity:0}
+
+/* Compact homepage transitions between packages, features, and booking. */
+#experience{width:min(1240px,calc(100% - clamp(40px,9.14vw,112px)));padding-block:0}
+#experience .features{padding-top:13px}
+#experience .features svg{margin-bottom:4px}
+#experience .features h3{margin-bottom:7px}
+main:has(>#experience) > #book{padding-block:2px;border-block:3px solid var(--line)}
+@media(max-width:560px){
+  #experience .features{gap:16px}
+  #experience .features h3,#experience .features svg{margin-bottom:0}
+}

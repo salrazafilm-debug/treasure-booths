@@ -1,0 +1,14 @@
+.reveal-tb{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;text-align:center;color:#ffe5b5;isolation:isolate;background:#70152a}
+.reveal-tb i{position:fixed;inset:0 auto 0 0;width:50.2%;pointer-events:none;z-index:-1;overflow:hidden;background-color:#70152a;background-image:linear-gradient(160deg,#18000b7a,transparent 36%,#160009bd),url('/hero-mobile.webp');background-size:100% 100%,220% 124%;background-position:right top;background-blend-mode:normal,multiply;box-shadow:inset -15px 0 30px #24000e55;filter:drop-shadow(4px 0 12px #28000a66)}
+.reveal-tb i:nth-child(2){left:auto;right:0;scale:-1 1}
+.reveal-tb img{width:min(64vw,310px);height:auto;filter:drop-shadow(0 8px 12px #260511)}
+.reveal-tb p{color:inherit;font:italic 25px Georgia,serif;margin:20px}
+.reveal-tb.enter{background:none}
+.reveal-tb button{position:absolute;bottom:7%;border:1px solid #edcca980;background:#32091480;color:white;padding:12px 24px;border-radius:30px;cursor:pointer}
+.reveal-tb.enter i{animation:open-tb 1.75s 1.05s cubic-bezier(.65,0,.23,1) forwards}
+.reveal-tb.enter div,.reveal-tb.enter button{animation:fade-tb .55s .75s forwards}
+@keyframes open-tb{to{transform:translateX(-106%)}}
+@keyframes fade-tb{to{opacity:0}}
+
+.reveal-tb button:focus-visible{animation:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.reveal-tb.enter{display:none}}

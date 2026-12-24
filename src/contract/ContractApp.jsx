@@ -2,6 +2,7 @@ import {useCopy, LanguageGate, localLabel} from './Language.jsx';
 import './contract.css';
 import './studio.css';
 import './velvet.css';
+import { Curtain } from '../Curtain.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { PenLine, Check, FileText, CreditCard, Smartphone, Download } from 'lucide-react';
 import { ContractDocument, BookingSummary, stamp, shortDate, depositOf, balanceOf } from './ContractDocument.jsx';
@@ -73,10 +74,8 @@ export default function ContractApp() {
     const timer=setTimeout(dismiss,2900);
     return ()=>clearTimeout(timer);
   },[loading,intro]);
-  const curtain=intro&&<div className={'reveal-tb'+(loading?'':' enter')}><i/><i/>
-    <div><img src="/treasure-booths-logo.webp" alt="Treasure Booths"/><p role="status">Welcome</p></div>
-    <button onClick={dismiss}>Skip intro</button></div>;
-  if (loading) return curtain || <div className="reveal-tb"><i/><i/><div><img src="/treasure-booths-logo.webp" alt="Treasure Booths"/><p role="status">Welcome</p></div></div>;
+  const curtain=intro&&<Curtain opening={!loading} onSkip={dismiss}/>;
+  if (loading) return curtain || <Curtain/>;
   if (error || !c) {
     return (
       <main className="cp cp-stage">

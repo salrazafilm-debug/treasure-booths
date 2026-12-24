@@ -1,5 +1,6 @@
 import Booth from './Booth.jsx';
 import {LanguageGate} from '../contract/Language.jsx';
+import Invitation from './Invitation.jsx'
 import React, { useCallback, useEffect, useState } from 'react';
 import { LogOut, RefreshCw, Search, ArrowLeft, FilePlus2 } from 'lucide-react';
 import { supabase, callAdminFunction } from './client.js';
@@ -255,6 +256,7 @@ function Detail({b,conflicts,onBack,edit,onRefresh,onDeleted}){
       {(b.email||b.phone)&&<p>{b.email&&<a href={'mailto:'+b.email}>{b.email}</a>}{b.email&&b.phone&&' · '}{b.phone&&<a href={'tel:'+b.phone}>{b.phone}</a>}</p>}
       {missing.length>0&&<p className="adm-muted">Waiting for the client to add their {missing.join(', ')} when they sign.</p>}
       {b.notes&&<p className="adm-pre">{b.notes}</p>}
+      {b.notes?.includes("Digital invitation (free)")&&<Invitation booking={b}/>}
       <div className="adm-bill"><span>{PRICING[b.package]?.name} · {hourLabel(b.hours)}<small>{b.backdrop}</small></span>
       <span>{money(c?.total??b.quoted_total)}<small>{c?money(c.deposit)+(reserved(c)?' paid':' deposit'):'Before travel'}</small></span></div>
       {b.promo&&<p>{b.promo}</p>}
