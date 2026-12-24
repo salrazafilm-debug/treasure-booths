@@ -2,6 +2,43 @@ import React,{useState,useEffect} from 'react'
 import {supabase} from './client.js'
 import './booth.css'
 
+function GalleryLinkTools(){
+ const [original,setOriginal]=useState('')
+ const [event,setEvent]=useState('')
+ const [result,setResult]=useState('')
+ const [feedback,setFeedback]=useState('')
+ function customize(e){
+  e.preventDefault()
+  setResult('')
+  setFeedback('')
+  try{
+   const url=new URL(original.trim())
+   if(url.origin!=='https://treasurebooths.com'||url.pathname!=='/photos/'||!/^[a-f0-9]{48}$/.test(url.hash.slice(1)))throw Error()
+   const title=event.trim()
+   if(!title)throw Error()
+   url.search=''
+   url.searchParams.set('event',title)
+   setResult(url.href)
+  }catch{
+   setFeedback('Paste an existing Treasure Booths photo gallery link and enter a title.')
+  }
+ }
+ return <article>
+  <h2>Customize or test a gallery link</h2>
+  <p>Paste a guest or host gallery link from the booth app. A title leaves the original access permissions in place.</p>
+  <form onSubmit={customize}>
+   <label>Existing gallery link<input type="url" value={original} onChange={e=>{setOriginal(e.target.value);setResult('')}} required autoComplete="off"/></label>
+   <label>Gallery title<input value={event} onChange={e=>{setEvent(e.target.value);setResult('')}} maxLength={80} required/></label>
+   <button type="submit">Create custom link</button>
+  </form>
+  {result&&<div>
+   <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(result);setFeedback('Copied.')}catch{setFeedback('Use Open test gallery and copy the address from the new tab.')}}}>Copy link</button>
+   <a href={result} target="_blank" rel="noopener noreferrer">Open test gallery</a>
+  </div>}
+  {feedback&&<p role="status">{feedback}</p>}
+ </article>
+}
+
 export default function Booth({back}){
  const [row,setRow]=useState(null)
  const [message,setMessage]=useState('')
@@ -34,6 +71,7 @@ export default function Booth({back}){
  <div className="boothLine"><h1>Live booth</h1><strong>{loading?'Checking…':online?'Connected':'Offline'}</strong></div>
  {message&&<p role="status">{message}</p>}
  {!loading&&!online&&<p>Open Treasure Booths on the laptop and sign in under Events → Connect website. This view updates automatically.</p>}
+ <GalleryLinkTools/>
  {s&&<>
  <article><h2>{s.name}</h2><p>{s.paused?'Paused':s.busy?'Session in progress':'Idle'} · Updated {new Date(row.seen).toLocaleTimeString()}</p>
  <div className="totals">{[[s.sessions,'Sessions'],[s.sessions*3,'Photos'],[s.sent,'Sheets sent'],[s.waiting,'In queue']].map(([n,label])=><div key={label}><b>{n}</b>{label}</div>)}</div>
