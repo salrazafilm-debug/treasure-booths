@@ -525,7 +525,7 @@ try {
   await page.route("**/rest/v1/rpc/booth_download", route=>route.fulfill({json:[]}));
   await page.route("**/booth-delivery/list",route=>++polls===1
     ? route.fulfill({json:{files:[],next:null}}) : route.fallback());
-  await page.goto(home+guest);
+  await page.goto(home.replace("/photos/#","/photos/?event=Cloudinary+delivery+verification#")+guest);
   await page.getByText("Developing your photos…").waitFor();
   await page.locator("body[data-tinted] .gallery-preview:not(.gallery-original)").first().waitFor({timeout:10000});
   assert.ok(polls>=2);

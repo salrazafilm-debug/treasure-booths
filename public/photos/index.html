@@ -57,11 +57,15 @@ footer a{font-weight:600;color:#4d1323;background:#fffaf4da;border:1px solid #ff
 <script>
 const code=location.hash.slice(1), statusLine=document.querySelector('#status')
 const eventTitle = new URLSearchParams(location.search).get('event')?.trim().slice(0,80)
-if (eventTitle) document.querySelector('h1').textContent = eventTitle
+function showTitle(title) {
+  if (title && !/cloudinary|delivery|verification|supabase|offline/i.test(title))
+    document.querySelector('h1').textContent = title
+}
+showTitle(eventTitle)
 const unlock = document.querySelector('#gallery-unlock')
 const alias = new URLSearchParams(location.search).get('gallery')
 if(alias) {
-  document.querySelector('h1').textContent = alias.split('-').map(word => word.charAt(0).toUpperCase()+word.slice(1)).join(' ')
+  showTitle(alias.split('-').map(word => word.charAt(0).toUpperCase()+word.slice(1)).join(' '))
   const input = document.querySelector('#access-code')
   input.type = 'password'
   input.removeAttribute('pattern')
