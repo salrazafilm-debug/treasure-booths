@@ -77,6 +77,12 @@ const fetcher = async (target, options) => {
     if (url.pathname.endsWith("/rpc/booth_gallery_alias_exists")) {
       return ok(aliases.has(JSON.parse(options.body).p_slug));
     }
+    if (url.pathname.endsWith("/rpc/booth_event_site_set")) {
+      const {p_slug,p_host,p_code,p_event} = JSON.parse(options.body);
+      if (links.get(p_host)?.scope !== p_event || links.get(p_host)?.role !== "host") return ok(false);
+      aliases.set(p_slug, {guest:p_host, hash:p_code});
+      return ok(true);
+    }
     if (url.pathname.endsWith("/rpc/booth_gallery_alias_set")) {
       const {p_slug, p_session, p_guest, p_code} = JSON.parse(options.body);
       if (sessions.get(p_session)?.guest_hash !== p_guest ||
@@ -273,6 +279,16 @@ assert.equal((await call("alias-set", {...alias, session:second, guest:otherGues
 assert.equal((await call("list", {...alias,code:"wrong-code!"})).status, 404);
 assert.equal((await call("file", {...alias, name:"letter.json"})).status, 404);
 assert.equal((await call("file", {...alias, session:second, name:"sheet.jpg"})).status, 404);
+const eventSite = {slug:"print-party",code:"PrivateEvent42",event:"9".repeat(64),host};
+assert.equal((await call("event-set",eventSite)).status,404);
+assert.equal((await call("event-set",eventSite,"mock-admin")).status,200);
+const pin = {slug:eventSite.slug,code:eventSite.code};
+const prints = (await (await call("list",pin)).json()).files;
+assert.deepEqual(prints,[{session:first,name:"sheet.jpg"}]);
+assert.equal((await call("file",{...pin,session:second,name:"sheet.jpg"})).status,404);
+assert.equal((await call("file",{...pin,session:first,name:"sheet.jpg"})).status,200);
+for (const name of ["letter.json","photo0.jpg"])
+  assert.equal((await call("file",{...pin,session:first,name})).status,404);
 const namedPhoto = await call("file", {...alias, name:"sheet.jpg"});
 assert.equal(namedPhoto.status, 200);
 assert.deepEqual(Buffer.from(await namedPhoto.arrayBuffer()), jpeg);
@@ -404,6 +420,11 @@ assert.deepEqual(
 
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, "http://127.0.0.1").pathname;
+  if (path === "/treasure-booths-logo.webp") {
+    res.setHeader("Content-Type","image/webp");
+    res.end(await readFile("public"+path));
+    return;
+  }
   if (path === "/photos/" || path === "/photos/delivery.js") {
     res.setHeader(
       "Content-Type",
@@ -465,7 +486,7 @@ try {
   await page.getByRole("heading", { name: "Staging Celebration" }).waitFor();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "Download photo strip" }).click(),
+    page.getByRole("button", { name: "Save photo" }).click(),
   ]);
   assert.equal(download.suggestedFilename(), "sheet.jpg");
   assert.deepEqual(await readFile(await download.path()), jpeg);
@@ -494,10 +515,25 @@ try {
   await page.getByText("This gallery could not be opened.", { exact: false }).waitFor();
   await page.getByLabel("Gallery access code").fill(alias.code);
   await page.getByRole("button", { name: "Open gallery" }).click();
-  await page.getByRole("button", { name: "Download photo strip" }).waitFor();
+  await page.getByRole("button", { name: "Save photo" }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Read signed letter" }).count(), 0);
   assert.equal(new URL(page.url()).hash, "");
 
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("about:blank");
+  let polls=0;
+  await page.route("**/rest/v1/rpc/booth_download", route=>route.fulfill({json:[]}));
+  await page.route("**/booth-delivery/list",route=>++polls===1
+    ? route.fulfill({json:{files:[],next:null}}) : route.fallback());
+  await page.goto(home+guest);
+  await page.getByText("Developing your photos…").waitFor();
+  await page.locator("body[data-tinted] .gallery-preview:not(.gallery-original)").first().waitFor({timeout:10000});
+  assert.ok(polls>=2);
+  assert.equal(await page.locator("footer a").count(),2);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+  assert.doesNotMatch(await page.locator("body").innerText(),/offline|attendant|delivery|cloudinary|verification/i);
+  await page.waitForTimeout(1200);
+  if(process.env.TREASURE_PHONE_SCREENSHOT) await page.screenshot({path:process.env.TREASURE_PHONE_SCREENSHOT,fullPage:true});
   time += 86400001;
   assert.equal(
     (await call("file", { code: host, session: first, name: "letter.json" }))

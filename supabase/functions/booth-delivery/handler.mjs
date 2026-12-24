@@ -193,7 +193,7 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
         !secret
       )
         return json(503, { error: "Delivery unavailable" });
-      if (action === "upload" || action === "alias-set") {
+      if (action === "upload" || action === "alias-set" || action === "event-set") {
         const auth = request.headers.get("Authorization") || "";
         if (!/^Bearer [^\s]+$/.test(auth)) return unavailable();
         // Validate an actual user session independently of the public gateway.
@@ -238,11 +238,20 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
         const result = await checked(await rpc("booth_gallery_alias_exists", { p_slug: input.slug }));
         return (await result.json()) === true ? json(200, { exists: true }) : unavailable();
       }
-      const named = input.slug !== undefined || action === "alias-set";
+      const named = input.slug !== undefined || action === "alias-set" || action === "event-set";
       if (named && (!aliasSecret || aliasSecret.length < 32 ||
           typeof input.slug !== "string" || !slugPattern.test(input.slug) ||
           typeof input.code !== "string" || !aliasCodePattern.test(input.code))) {
         return unavailable();
+      }
+      if (action === "event-set") {
+        if (typeof input.event !== "string" || !scopePattern.test(input.event) ||
+            typeof input.host !== "string" || !codePattern.test(input.host)) return unavailable();
+        const result = await checked(await rpc("booth_event_site_set", {
+          p_slug: input.slug, p_host: await digest(input.host), p_event: input.event,
+          p_code: await aliasHash(input.slug, input.code),
+        }));
+        return (await result.json()) === true ? json(200, { saved: true }) : unavailable();
       }
       if (action === "alias-set") {
         if (typeof input.session !== "string" || !sidPattern.test(input.session) ||
@@ -392,7 +401,10 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
       const [link] = await (
         await checked(await database("booth_cloud_links?" + linkQuery))
       ).json();
-      if (named && link?.role !== "guest") return unavailable();
+      // An event PIN grants only finished prints. Never return the host token.
+      const eventSite = named && link?.role === "host";
+      if (named && !eventSite && link?.role !== "guest") return unavailable();
+      if (eventSite && action === "file" && name !== "sheet.jpg") return unavailable();
       if (!link)
         return action === "list"
           ? json(200, { files: [], next: null })
@@ -417,6 +429,7 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
         query.set("session_id", "eq." + link.scope);
         if (action === "list") query.set("filename", "neq." + letter);
       }
+      if (eventSite) query.set("filename", "eq.sheet.jpg");
       query.set("ready", "eq.true");
       query.set(
         "select",
@@ -430,6 +443,7 @@ export function makeHandler({ env, fetcher = fetch, now = Date.now }) {
       const permitted = rows.filter(
         (row) =>
           row.ready &&
+          (!eventSite || row.filename === "sheet.jpg") &&
           names.has(row.filename) &&
           sidPattern.test(row.session_id) &&
           Date.parse(row.scope?.expires_at) > now() &&

@@ -1,3 +1,25 @@
+// Sample the paper border only. No photos or palette data leave the page.
+function tintFromPrint(image) {
+  if (document.body.dataset.tinted || !image.naturalWidth) return;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 32;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(image, 0, 0, 32, 32);
+  const pixels = ctx.getImageData(0, 0, 32, 32).data;
+  const shades = [];
+  for (let i = 0; i < 1024; i++) {
+    if (i%32 > 1 && i%32 < 30 && i >= 64 && i < 960) continue;
+    const rgb = [...pixels.slice(i*4, i*4+3)];
+    shades.push({rgb, chroma:Math.max(...rgb)-Math.min(...rgb)});
+  }
+  shades.sort((a,b)=>b.chroma-a.chroma);
+  const colour = start => [0,1,2].map(c=>Math.round(
+    shades.slice(start,start+45).reduce((sum,p)=>sum+p.rgb[c],0)/45
+  )).join(" ");
+  document.body.style.setProperty("--dye", colour(4));
+  document.body.style.setProperty("--wash", colour(105));
+  document.body.dataset.tinted = "yes";
+}
 const photos = new Map([
   ["sheet.jpg", "Photo strip"],
   ["photo0.jpg", "Original photo 1"],
@@ -40,6 +62,7 @@ export async function openDelivery({ originURL, apiKey, code, slug }) {
       {
         method: "POST",
         cache: "no-store",
+        signal: AbortSignal.timeout(action === "list" ? 9000 : 35000),
         headers: { apikey: apiKey, "Content-Type": "application/json" },
         body: JSON.stringify({ code, ...(slug ? {slug} : {}), ...params }),
       },
@@ -49,12 +72,18 @@ export async function openDelivery({ originURL, apiKey, code, slug }) {
     return response;
   }
   const previewFiles = new WeakMap();
+  const loaded = new WeakMap();
   async function showPhoto(image) {
     try {
       const file = await call("file", previewFiles.get(image));
       const blob = await file.blob();
       if (!image.isConnected || !active()) return;
       const source = URL.createObjectURL(blob);
+      const info = previewFiles.get(image);
+      if (info.name === "sheet.jpg") {
+        image.onload = () => tintFromPrint(image);
+        if (!slug && sessions.size === 1) loaded.set(image, blob);
+      }
       const release = () => URL.revokeObjectURL(source);
       image.addEventListener("load", release, { once: true });
       image.addEventListener("error", release, { once: true });
@@ -97,7 +126,7 @@ export async function openDelivery({ originURL, apiKey, code, slug }) {
 
   async function page(offset, refresh = false) {
     const { files, next } = await (await call("list", { offset })).json();
-    const sorted = files.toSorted(
+    const sorted = [...files].sort(
       (a, b) =>
         a.session.localeCompare(b.session) ||
         [...photos.keys(), "letter.json"].indexOf(a.name) -
@@ -115,10 +144,11 @@ export async function openDelivery({ originURL, apiKey, code, slug }) {
       const container = isLetter ? chapter : isOriginal ? originals : files;
       const card = append(container, isLetter ? "article" : "div");
       card.className = isLetter ? "gallery-letter" : "gallery-download";
+      let image;
       if (isLetter) {
         append(card, "h3", "A letter to keep");
       } else {
-        const image = append(card, "img");
+        image = append(card, "img");
         image.className = isOriginal ? "gallery-preview gallery-original" : "gallery-preview";
         image.alt = photos.get(item.name);
         image.decoding = "async";
@@ -128,7 +158,7 @@ export async function openDelivery({ originURL, apiKey, code, slug }) {
       }
       const action = isLetter
         ? "Read signed letter"
-        : "Download " + photos.get(item.name).toLowerCase();
+        : isOriginal ? "Download " + photos.get(item.name).toLowerCase() : "Save photo";
       const button = append(card, "button", action);
       button.type = "button";
       const status = append(card, "p");
@@ -137,7 +167,15 @@ export async function openDelivery({ originURL, apiKey, code, slug }) {
         button.disabled = true;
         status.textContent = "";
         try {
-          const file = await call("file", {
+          const cached = loaded.get(image);
+          if (cached && navigator.share && navigator.canShare && /iPhone|iPad|Android/.test(navigator.userAgent)) {
+            const files = [new File([cached], item.name, {type:"image/jpeg"})];
+            if (navigator.canShare({files})) {
+              try { await navigator.share({files}); return; }
+              catch (err) { if (err.name === "AbortError") return; }
+            }
+          }
+          const file = cached ? new Response(cached) : await call("file", {
             session: item.session,
             name: item.name,
           });
@@ -179,7 +217,7 @@ export async function openDelivery({ originURL, apiKey, code, slug }) {
     return next;
   }
   await page(0);
-  if (seen.size) {
+  if (seen.size || slug) {
     const timer = setInterval(async () => {
       if (refreshing || document.hidden || !active()) return;
       refreshing = true;
@@ -187,6 +225,7 @@ export async function openDelivery({ originURL, apiKey, code, slug }) {
         let offset = 0;
         do {
           const next = await page(offset, true);
+          if (seen.size) document.getElementById("status").textContent = "";
           if (!Number.isSafeInteger(next) || next <= offset || next > lastLoadedOffset) break;
           offset = next;
         } while (offset <= lastLoadedOffset);
@@ -195,7 +234,7 @@ export async function openDelivery({ originURL, apiKey, code, slug }) {
       } finally {
         refreshing = false;
       }
-    }, 30000);
+    }, slug ? 12000 : 30000);
     addEventListener("pagehide", () => clearInterval(timer), { once: true });
   }
 }

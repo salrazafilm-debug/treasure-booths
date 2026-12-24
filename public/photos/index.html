@@ -32,8 +32,27 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #86
 .gallery-letter h3{font-size:21px;margin:0 0 10px}
 .gallery-letter canvas{display:block;width:100%;height:auto;margin:8px 0}
 [hidden]{display:none!important}
+body{--dye:140 38 74;--wash:238 170 99;min-height:100svh;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 0 12%,rgb(var(--dye) / .45),transparent 60%),radial-gradient(ellipse at 96% 80%,rgb(var(--wash) / .65),transparent 65%),radial-gradient(ellipse at 70% 98%,rgb(var(--dye) / .32),transparent 60%),#fffaf2}
+header img{width:min(40vw,174px)}
+h1{font-size:clamp(32px,6vw,54px);margin:.25em 0}
+#status:empty{display:none}
+main{margin-top:20px}
+.gallery-chapter,.gallery-unlock{background:#fffcf5e6;border:1px solid #ffffffa6;box-shadow:0 10px 44px #38172514}
+.gallery-chapter:only-child{width:min(100%,490px);margin:auto}
+.gallery-chapter:only-child h2{display:none}
+.gallery-download{text-align:center}
+.gallery-download .gallery-preview{max-height:50svh}
+.gallery-download button{min-width:60%;font-weight:600}
+footer{display:flex;justify-content:center;gap:10px;padding-bottom:20px}
+footer a{font-weight:600;color:#4d1323;background:#fffaf4da;border:1px solid #ffffffa8}
+@media(prefers-reduced-motion:no-preference){
+  .gallery-preview[src]{animation:bloom 1.1s ease-out}
+  @keyframes bloom{from{opacity:.25;filter:blur(7px);transform:translateY(9px)}}
+}
 </style></head>
 <body><header><img src="/treasure-booths-logo.webp" alt="Treasure Booths"></header><h1>Your photos</h1><p id="status" role="status"></p><form id="gallery-unlock" class="gallery-unlock" hidden><label for="access-code">Gallery access code</label><input id="access-code" required autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="77" pattern="([a-zA-Z0-9\-]{1,28}\-)?[a-fA-F0-9]{48}"><button type="submit">Open gallery</button></form><main></main><p><button id="more-photos" type="button" hidden>Load more</button></p>
+<footer hidden><a href="https://www.instagram.com/treasurebooths/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.tiktok.com/@treasurebooths" target="_blank" rel="noopener noreferrer">TikTok</a></footer>
 <script id="gallery-key" type="application/json">"sb_publishable_YltYr6PfVz-0lBxujGnyjg_6EZxI-OH"</script>
 <script>
 const code=location.hash.slice(1), statusLine=document.querySelector('#status')
@@ -62,7 +81,7 @@ unlock.addEventListener('submit', async event => {
       await openDelivery({originURL,apiKey,code:entered,slug:alias})
       input.value = ''
       unlock.hidden = true
-      statusLine.textContent = 'Your event files are ready.'
+      statusLine.textContent = document.querySelector('main').childElementCount ? '' : 'Your photos will appear here as you take them.'
     } catch {
       statusLine.textContent = 'This gallery could not be opened. Check the code or try again later.'
     } finally { submit.disabled = false }
@@ -79,12 +98,15 @@ location.reload()
 addEventListener('pagehide',()=>document.querySelector('main').replaceChildren())
 addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
 const originURL='https://sfiqulwxfkqzzrzpvgfs.supabase.co'
+let attempts=0
 async function loadPhotos(){
-if(alias||!/^[a-f0-9]{48}$/.test(code)){unlock.hidden=false;statusLine.textContent='Enter the access code from your booth operator.';return}
+if(alias||!/^[a-f0-9]{48}$/.test(code)){unlock.hidden=false;statusLine.textContent='Enter your private code.';return}
 const apiKey=JSON.parse(document.querySelector('#gallery-key').textContent)
+document.querySelector('footer').hidden=false
+statusLine.textContent='Developing your photos…'
 const cloud=import('./delivery.js').then(({openDelivery})=>openDelivery({originURL,apiKey,code})).catch(()=>{})
 try{
-const response=await fetch(originURL+'/rest/v1/rpc/booth_download',{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json'},body:JSON.stringify({code})})
+const response=await fetch(originURL+'/rest/v1/rpc/booth_download',{signal:AbortSignal.timeout(5500),method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json'},body:JSON.stringify({code})})
 if(!response.ok)throw Error()
 const groups=await response.json()
 for(const files of groups)for(const [index,path] of files.entries()){
@@ -97,11 +119,18 @@ section.append(img,a); document.querySelector('main').append(section)
 }catch{}
 await cloud
 if(document.querySelector('main').childElementCount){
-statusLine.textContent='Your event files are ready.'
+statusLine.textContent=''
 return
 }
-statusLine.textContent='Files may still be uploading, or this link may have expired.'
-setTimeout(loadPhotos,15000)
+if (++attempts < 12) setTimeout(loadPhotos, attempts < 5 ? 1500 : 4500)
+else {
+  statusLine.textContent='Your photos aren’t available yet or this link has expired. '
+  const retry=document.createElement('button')
+  retry.textContent='Try again'
+  retry.onclick=()=>{attempts=0;loadPhotos()}
+  statusLine.append(retry)
+  setTimeout(()=>{if(retry.isConnected)loadPhotos()},30000)
+}
 }
 loadPhotos()
 </script></body></html>
