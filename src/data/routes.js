@@ -10,6 +10,7 @@ const D0 = money(PRICING.digital.tiers[0]);
 // Every page on the site. `indexable: false` pages are left out of the sitemap and marked noindex.
 export function allRoutes() {
   const routes = [];
+  routes.push({ path: '/hub/', type: 'cardHub', title: 'Photo Booth Packages & Booking' + brand, description: 'Compare photo booth packages and request your date in DC, Maryland or Virginia.', indexable: false, crumbs: [] });
   routes.push({ path: '/', type: 'home', title: 'Photo Booth Rental in DC, MD & VA' + brand, description: `Photo booth rentals for weddings, birthdays, graduations & parties in DC, Maryland & Northern Virginia (NOVA). Prints from ${P0}, digital from ${D0}. Book online.`, crumbs: [] });
   routes.push({ path: '/pricing/', type: 'pricing', title: 'Photo Booth Rental Prices in DC, MD & VA' + brand, description: `Simple photo booth rental pricing: prints from ${P0}, digital from ${D0}. 2, 3, 4 or 5+ hours with a white backdrop included. Serving DC, Maryland & Virginia.`, crumbs: [home, ['Pricing']] });
   routes.push({ path: '/about/', type: 'about', title: 'About Treasure Booths | Photo Booths in DC, MD & VA', description: 'Meet Bruce & Elena, the soulmates behind Treasure Booths. Honest pricing, clear communication and people-first photo booth rentals in DC, Maryland & Virginia.', crumbs: [home, ['About']] });

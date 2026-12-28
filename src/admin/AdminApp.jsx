@@ -50,7 +50,7 @@ export default function AdminApp() {
 }
 
 function Center({ children }) {
-  return <main className="adm adm-center"><div className="adm-panel"><img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="190" />{children}</div></main>;
+  return <main className="adm adm-center"><div className="adm-panel"><img src="/hub-logo.png" alt="Treasure Booths" width="190" />{children}</div></main>;
 }
 
 // Password-only sign-in. Supabase needs an email behind every account, so the admin address comes from the
@@ -147,7 +147,7 @@ function Dashboard({ session }) {
     <div style={{position:"relative"}}><LanguageGate><ContractView c={sample} practice onUpdate={setSample}/></LanguageGate></div>
   </>;
   return <main className="adm">
-    <header className="adm-top"><img width="126" src="/treasure-booths-logo.webp" alt="Treasure Booths"/>
+    <header className="adm-top"><img width="126" src="/hub-logo.png" alt="Treasure Booths"/>
       <span>Studio</span>
       {!editing&&<><button className="adm-btn ghost" onClick={load} aria-label="Refresh"><RefreshCw size={17}/></button>
         <button className="adm-btn ghost" onClick={()=>supabase.auth.signOut()} title={session.user.email} aria-label="Sign out"><LogOut size={17}/></button></>}

@@ -80,7 +80,7 @@ export default function ContractApp() {
     return (
       <main className="cp cp-stage">
         <div className="cp-msg">
-          <img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="220" />
+          <img src="/hub-logo.png" alt="Treasure Booths" width="220" />
           <h1>{error === 'offline' ? 'We could not load your contract' : 'Contract not found'}</h1>
           <p>{error === 'offline' ? 'Please refresh in a moment.' : 'This link is not valid, or the contract was replaced. Please use the newest link we sent you.'}</p>
           <p>Questions? Call or text <a href={'tel:' + SITE.phoneTel}>{SITE.phone}</a>.</p>
@@ -122,7 +122,7 @@ export function ContractView({ c, token, onUpdate, returnedFromCard, delayed, pr
   const step = reviewing ? 0 : paid ? 3 : signed ? 2 : confirmed || preview ? 1 : 0;
   return <div className="cp cp-stage">
     <header className="cp-hero">
-      <img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="639" height="216" />
+      <img src="/hub-logo.png" alt="Treasure Booths" width="856" height="351" />
       <ol aria-label="Booking progress">{[tr("Details","Detalles"),tr("Agreement","Contrato"),tr("Deposit","Depósito"),tr("Confirmed","Confirmado")].map((label,i)=>
         <li key={label} aria-current={step===i?'step':undefined} className={step>i?'done':''}>
           <span>{step>i?<Check size={14}/>:i+1}</span>{label}</li>)}</ol>

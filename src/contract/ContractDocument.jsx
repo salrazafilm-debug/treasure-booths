@@ -54,7 +54,7 @@ export function ContractDocument({ c }) {
   return (
     <article className={'ct-doc ct-' + (c.status || 'draft')}>
       <header className="ct-doc-head">
-        <img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="639" height="216" />
+        <img src="/hub-logo.png" alt="Treasure Booths" width="856" height="351" />
         <div>
           <strong>{tr("Photo Booth Rental Agreement","Contrato de alquiler de cabina fotográfica")}</strong>
           <small>{c.status === 'void' ? 'VOID' : signed ? tr("Signed","Firmado") : c.status === 'draft' ? 'Draft' : tr("Awaiting signature","Pendiente de firma")}</small>
@@ -129,7 +129,7 @@ function Booth() {
     </clipPath></defs>
     <image href="/booth-full.webp" width="1000" height="1527" clipPath={'url(#'+id+')'}/>
     <rect x="435" y="560" width="130" height="176" fill="#190e0b"/>
-    <image href="/treasure-booths-logo.webp" x="439" y="621" width="122" height="48"/>
+    <image href="/hub-logo.png" x="439" y="621" width="122" height="48"/>
   </svg>;
 }
 

@@ -23,13 +23,13 @@ export function PrivateApp({ kind }) {
   // connection never see a blank white page while the code downloads.
   if (kind === 'contract') return (
     <div className="reveal-tb"><i /><i />
-      <div><img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="639" height="216" />
+      <div><img src="/hub-logo.png" alt="Treasure Booths" width="856" height="351" />
         <p role="status" aria-live="polite">{failed ? 'This page could not load. Please refresh, or call 240-601-9451.' : 'Welcome'}</p></div>
     </div>
   );
   return (
     <div className="pv-shell" role="status" aria-live="polite">
-      <img src="/treasure-booths-logo.webp" alt="Treasure Booths" width="639" height="216" />
+      <img src="/hub-logo.png" alt="Treasure Booths" width="856" height="351" />
       <p>{failed ? 'This page could not load. Please refresh, or call 240-601-9451.' : 'Loading…'}</p>
     </div>
   );

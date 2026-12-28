@@ -7,7 +7,7 @@ export function Curtain({ opening, onSkip }) {
       <i aria-hidden="true" />
       <i aria-hidden="true" />
       <div>
-        <img src="/treasure-booths-logo.webp" alt="Treasure Booths" />
+        <img src="/hub-logo.png" alt="Treasure Booths" />
         <p role="status">Welcome</p>
       </div>
       {onSkip && <button type="button" onClick={onSkip}>Skip intro</button>}

@@ -67,7 +67,7 @@ export default function Booth({back}){
   setMessage(!error&&data?'Requested · check the laptop response below.':'Booth busy or disconnected. Check status before retrying.')
  }
  return <main className="adm"><section className="mobileBooth">
- <header><img src="/treasure-booths-logo.webp" alt="Treasure Booths"/><button onClick={back}>Bookings</button></header>
+ <header><img src="/hub-logo.png" alt="Treasure Booths"/><button onClick={back}>Bookings</button></header>
  <div className="boothLine"><h1>Live booth</h1><strong>{loading?'Checking…':online?'Connected':'Offline'}</strong></div>
  {message&&<p role="status">{message}</p>}
  {!loading&&!online&&<p>Open Treasure Booths on the laptop and sign in under Events → Connect website. This view updates automatically.</p>}

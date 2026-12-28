@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, Check, Heart, Mail, ShieldCheck, Sparkles } f
 import { PageShell, BookingSection, FaqBlock, asset, PHONE, PHONE_TEL, Legal } from './app.jsx';
 import { SITE, PRICING, PROMO, HOURS, hourLabel, money, PRINTS_FEATURES, DIGITAL_FEATURES } from './data/site.js';
 import { usePromo, Was, Circled } from './promo.jsx';
-import { CardHead } from './cardart.jsx';
+import { PriceCard } from './app.jsx';
 import { STATES, STATE_ORDER, TOP_COUNTIES, DC, DC_NEIGHBORHOODS, citiesByState, countiesFor, nearbyCities, cityLabel, countyPhrase } from './data/locations.js';
 import { OCCASION_PAGES, occasionPath, cityIntro, hubIntro, ALL_FAQS, HOME_FAQS, EXTRA_FAQS } from './data/content.js';
 
@@ -48,24 +48,14 @@ function PageHero({ crumbs, h1, intro, cta = true }) {
 }
 
 function PackageCards({ heading = 'Photo booth packages', lead }) {
-  const promo = usePromo();
+  const [hours,setHours] = React.useState(3);
+  const book = kind => window.dispatchEvent(new CustomEvent('package-selected',{detail:{kind,hours}}));
   return (
     <section className="packages compact wrap section">
       <div className="center-heading" data-reveal><h2>{heading}</h2>{lead && <p>{lead}</p>}</div>
       <div className="pricing-grid" data-reveal>
-        {['prints', 'digital'].map((kind) => {
-          const p = PRICING[kind]; const print = kind === 'prints';
-          return (
-            <article key={kind} className={'price-card ' + (print ? 'price-dark' : '') + (promo ? ' on-sale' : '')}>
-              {promo && <span className="sale-tag">Christmas sale · Save ${PROMO.amount}</span>}
-              <CardHead kind={kind} name={p.name} />
-              <div className="starting-price"><span className="from">Starting at</span><Was value={p.tiers[1]} on={promo} /><Circled><strong>{money(p.tiers[1])}</strong></Circled><span>/ {hourLabel(3)}</span></div>
-              <p className="travel-note">+ travel cost based on your event location</p>
-              <ul>{(print ? PRINTS_FEATURES : DIGITAL_FEATURES).map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul>
-              <a className={'card-book ' + (print ? 'light' : 'dark')} href="#book">Book {print ? 'prints' : 'digital'}</a>
-            </article>
-          );
-        })}
+        {['prints', 'digital'].map(kind => <PriceCard key={kind} kind={kind} pricing={PRICING}
+          hours={hours} setHours={setHours} onBook={book}/>)}
       </div>
       <p className="pricing-more" data-reveal><a className="text-link" href="/pricing/">See every hour and price <ArrowRight size={17} /></a></p>
     </section>
@@ -199,12 +189,7 @@ export function PricingPage({ route }) {
             <p className="areas-lead" data-reveal>With 5+ hours, you pay one flat rate. Treasure Booths decides when to wrap up after the first five hours. Travel cost, based on your event location, is added to the package price. We confirm the exact amount with you before you book.</p>
           </div>
         </section>
-        <section className="page-section section">
-          <div className="wrap two-col">
-            <div data-reveal><h2>Forever Treasures</h2><p>Unlimited photo prints for everyone to treasure the memory forever, with digital copies included.</p><ul className="check-list">{PRINTS_FEATURES.map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul></div>
-            <div data-reveal><h2>Digital Treasures</h2><p>All the memories, straight to your phone.</p><ul className="check-list">{DIGITAL_FEATURES.map((f) => <li key={f}><Check size={17} />{f}</li>)}</ul></div>
-          </div>
-        </section>
+        <PackageCards />
         <section className="page-section section">
           <div className="wrap prose" data-reveal>
             <h2>Backdrops</h2>
