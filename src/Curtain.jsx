@@ -7,7 +7,7 @@ export function Curtain({ opening, onSkip }) {
       <i aria-hidden="true" />
       <i aria-hidden="true" />
       <div>
-        <img src="/hub-logo.png" alt="Treasure Booths" />
+        <img width="856" height="351" fetchPriority="high" src="/hub-logo.png" alt="Treasure Booths" />
         <p role="status">Welcome</p>
       </div>
       {onSkip && <button type="button" onClick={onSkip}>Skip intro</button>}
@@ -15,30 +15,27 @@ export function Curtain({ opening, onSkip }) {
   );
 }
 
+// Prerender the closed curtain so the first HTML paint and hydration agree.
 export function HomeCurtain() {
-  const [active, setActive] = useState(false);
+  const [phase, setPhase] = useState('closed');
+  const active = phase !== 'done';
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      if (sessionStorage.getItem("tb-reveal:" + location.pathname)) return;
-      sessionStorage.setItem("tb-reveal:" + location.pathname, "1");
-    } catch {
-      return;
-    }
-    document.documentElement.dataset.curtain='opening';
-    setActive(true);
-    const timer = setTimeout(() => setActive(false), 2850);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(()=>{
-    if(!active) return;
-    return ()=>{
+    if (!active) return;
+    document.documentElement.dataset.curtain = 'opening';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer;
+    const frame = requestAnimationFrame(() => {
+      if (!reduced) setPhase('opening');
+      timer = setTimeout(() => setPhase('done'), reduced ? 300 : 2850);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
       delete document.documentElement.dataset.curtain;
       window.dispatchEvent(new Event('curtain-ended'));
     };
-  },[active]);
+  }, [active]);
 
-  return active && <Curtain opening onSkip={() => setActive(false)} />;
+  return active && <Curtain opening={phase === 'opening'} onSkip={() => setPhase('done')} />;
 }
