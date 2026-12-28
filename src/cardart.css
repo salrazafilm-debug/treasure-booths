@@ -19,15 +19,15 @@ img[src$="hub-logo.png"]:not(.hub-logo) {border-radius:8px;object-fit:contain}
 .treasure-art {position:relative;height:43cqw;display:grid;place-items:center}
 .treasure-art img,.treasure-art .kept-print {position:absolute;width:49%;border:2px solid #f6cf89;border-radius:3px;box-shadow:0 5px 12px #24000c66;left:46%;transform:rotate(9deg)}
 .treasure-art img {left:3%;top:-2%;transform:rotate(-8deg)}
-.pricing-grid .price-card .included-list {display:grid;gap:9px;margin:0;padding:0;flex:1;align-content:start}
-.price-card .included-list li {display:flex;gap:9px;align-items:center;margin:0;padding:0;font:500 clamp(14px,5.05cqw,19px)/1.3 var(--sans);color:inherit}
+.pricing-grid .price-card .included-list {display:grid;gap:13px;margin:0;padding:0;flex:1;align-content:start}
+.price-card .included-list li {display:flex;gap:9px;align-items:center;margin:0;padding:0;font:500 clamp(16px,5.55cqw,21px)/1.3 var(--sans);color:inherit}
 .included-list b {text-transform:uppercase;letter-spacing:.01em;font-size:.94em}
 .price-dark .included-list b,.price-dark .included-list li svg {color:#ffdf97}
 .pricing-grid .price-card .sale-tag {position:static;transform:none;background:none;border:none;box-shadow:none;color:inherit;font-size:15px;text-align:center;padding:0;animation:none}
 .pricing-grid .price-card .starting-price {display:flex;align-items:baseline;justify-content:center;gap:9px;flex-wrap:wrap;margin:5px 0}
 .pricing-grid .price-card .starting-price strong {font:bold 13cqw/1.1 Georgia,serif;letter-spacing:-.03em}
 .price-dark .starting-price strong {color:#ffdb93}
-.pricing-grid .starting-price>span:last-child {font-size:5cqw;opacity:1}
+.pricing-grid .starting-price > .package-duration {font-size:clamp(15px,5cqw,20px);line-height:1.3;white-space:nowrap;opacity:1}
 .pricing-grid .price-card .travel-note {margin:3px 0 14px;text-align:center;font-size:13px}
 .pricing-grid .price-card .card-book {margin-top:15px}
 @media(max-width:480px){.pricing-grid .price-card {padding:22px 16px}}
@@ -62,15 +62,56 @@ img[src$="hub-logo.png"]:not(.hub-logo) {border-radius:8px;object-fit:contain}
 .pricing-grid .price-card.price-dark {
   position:relative;isolation:isolate;
 }
-.pricing-grid .price-dark::before,.card-book::after {
-  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(115deg,transparent 41%,#ffc4d124 46%,#fff2ab44 49%,#fff9e980 50%,#fbd3ff36 52%,transparent 59%) 110% 0/350% 100% no-repeat;
-}
-.pricing-grid .price-dark::before {z-index:-1;opacity:.28}
-.card-book {box-shadow:inset 0 2px 2px #fff6,0 0 0 3px #edbd7840,0 0 19px var(--g),0 6px 12px #36001445}
-@media(prefers-reduced-motion:no-preference){
-  .pricing-grid .price-dark::before,.card-book::after {animation:silk-pass 7s ease-in-out infinite}
-  .card-book::after {animation-delay:1s}
-}
-@keyframes silk-pass {0%,40%{background-position:110% 0}85%,100%{background-position:-10% 0}}
 .reveal-tb img {filter:drop-shadow(0 0 2px #ffedb5) drop-shadow(0 0 12px #fcb35f)}
+/* Keep the moving reflection confined to the gold rim. */
+@property --rim-angle {
+  syntax:"<angle>";
+  inherits:false;
+  initial-value:32deg;
+}
+.pricing-grid .price-card.price-dark {
+  border-color:transparent;
+  background:linear-gradient(#62041b,#62041b) padding-box,
+    conic-gradient(from var(--rim-angle),#d7a04d,#ffe4a0 10%,#fffce4 14%,#ffdc80 18%,#cb8d37 28%,#eebf68 55%,#fffbd6 64%,#d7a04d 76%) border-box;
+  box-shadow:0 10px 25px #56081620,0 0 15px #efb44044,inset 0 0 12px #ffc65a14;
+}
+.pricing-grid .price-card.price-dark::before {content:none}
+.price-card .included-list li svg {
+  flex:none;
+  color:#057354;
+  stroke-width:3;
+  filter:none;
+}
+.price-card.price-dark .included-list li svg {color:#80f3b7}
+.card-book {box-shadow:inset 0 2px 2px #fff6,0 0 0 3px #edbd7840,0 0 16px #ffbe5852,0 6px 12px #36001445}
+.card-book::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent 44%,#ffdf8d33 48%,#fff8ca88 50%,#ffd67c30 52%,transparent 56%) 100% 0/300% 100% no-repeat;
+}
+@supports (background-clip:text) {
+  .price-card.price-dark .treasure-head h3,
+  .price-card .included-list b {
+    background:linear-gradient(110deg,#ffd376 5%,#fff6c8 24%,#ffda86 38%,#fffbd9 46%,#fff 49%,#caffeb 51%,#fff7be 55%,#ffcd62 65%,#fff0bd 83%,#ffd376) 65% 0/240% 100%;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 0 5px #ffb62450);
+  }
+  .price-card:not(.price-dark) .included-list b {
+    background-image:linear-gradient(110deg,#721627,#9b4700 40%,#006847 50%,#9b4700 60%,#721627);
+    filter:none;
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  .pricing-grid .price-card.price-dark {animation:gold-rim 12s linear infinite}
+  .price-card.price-dark .treasure-head h3,.price-card .included-list b,.card-book::after {
+    animation:gold-reflection 5.2s ease-in-out infinite;
+  }
+  .price-card .included-list b {animation-delay:.65s}
+  .price-card .included-list li:nth-child(2) b {animation-delay:.95s}
+  .card-book::after {animation-delay:1.6s}
+}
+@keyframes gold-rim {to{--rim-angle:392deg}}
+@keyframes gold-reflection {0%,12%{background-position:100% 0}64%,100%{background-position:0 0}}
+@media(forced-colors:active){
+  .price-card.price-dark .treasure-head h3,.price-card .included-list b {color:CanvasText}
+}

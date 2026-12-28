@@ -7,7 +7,7 @@ import './card-hub.css';
 
 function Booth() {
   // Trace the booth in the original 393:600 photo, leaving the ring center open.
-  return <svg className="hub-booth" viewBox="126 10 141 430" role="img" aria-label="Our wooden photo booth with ring light">
+  return <svg className="hub-booth" viewBox="126 10 141 380" role="img" aria-label="Our wooden photo booth with ring light">
     <clipPath id="hub-booth-shape">
       <path clipRule="evenodd" d="M196 15a63 63 0 1 0 .1 0Z M196 36a45 43 0 1 1-.1 0Z"/>
       <path d="M180 139h33l-11 8v22h-12v-22Z M179 315h36v187q30 0 30 16l3 20q0 19-17 19h-72q-18-2-15-21l4-20q1-14 31-14Z"/>
@@ -16,8 +16,8 @@ function Booth() {
       <rect x="226" y="551" width="16" height="18" rx="6"/>
     </clipPath>
     <image href={asset('/booth-full.webp')} width="393" height="600" preserveAspectRatio="none" clipPath="url(#hub-booth-shape)"/>
-    <rect x="169" y="218" width="54" height="73" rx="2" fill="#fff2dd" stroke="#ffd990"/>
-    <image href={asset('/hub-logo.png')} x="171" y="237" width="50" height="32"/>
+    <rect x="166" y="215" width="60" height="78" rx="2" fill="#fff2dd" stroke="#ffd990"/>
+    <image href={asset('/hub-logo.png')} x="168" y="237" width="56" height="32"/>
   </svg>;
 }
 
@@ -53,16 +53,20 @@ export function CardHub() {
       <div className="hub-scene">
         <Booth/>
         <Print index={1}/><Print index={0}/>
-        <Heart aria-hidden="true"/>
+        <div className="hub-glints" aria-hidden="true">
+          {[[4,18],[38,4],[61,11],[92,14],[3,68],[38,82],[72,91],[96,58],[13,91],[51,92],[82,6],[43,45]].map(([x,y],i) =>
+            <i key={i} style={{left:x+'%',top:y+'%',animationDelay:-(i*1.73)+'s',animationDuration:(6+i%4)+'s'}}/>
+          )}
+          <Heart/><Heart/><Heart/>
+        </div>
       </div>
-      <h1>Let’s make some<br/>memories.</h1>
       <p className="hub-rule">DC · Maryland · Virginia</p>
       <a className="hub-cta" href="#packages">Book now</a>
       <Contacts/>
-      <a className="hub-rule hub-url" href="/">treasurebooths.com</a>
+      <h1 className="hub-rule hub-rentals">Photo Booth Rentals</h1>
     </div>
     <section className="hub-options" id="packages" aria-labelledby="hub-title">
-      <h2 id="hub-title">Photo booth packages</h2>
+      <h2 id="hub-title">Find Your Package</h2>
       <p>Made for your celebration.</p>
       <div className="pricing-grid">
         {['prints', 'digital'].map(kind => <PriceCard key={kind} kind={kind} pricing={PRICING}

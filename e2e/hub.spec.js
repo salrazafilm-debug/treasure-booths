@@ -17,3 +17,17 @@ test('card hub stays unlisted and carries a package into booking', async ({page,
     await expect(page.locator('.bk-total .price-pop')).toHaveText(money(PRICING[kind].tiers[2]));
   }
 });
+
+test('package duration stays the same size through the foil reveal', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('/hub/');
+  await page.getByRole('button', {name:'Skip intro'}).click();
+  const card = page.locator('.price-dark').first();
+  const duration = card.locator('.package-duration');
+  await duration.scrollIntoViewIfNeeded();
+  await expect(card.locator('.price-foil')).toBeAttached();
+  const size = await duration.evaluate(el => getComputedStyle(el).fontSize);
+  await expect(card.locator('.price-foil')).toHaveCount(0, {timeout:9000});
+  await expect(duration).toHaveCSS('font-size',size);
+  await expect(duration).toHaveText('/ 3 hours');
+});
