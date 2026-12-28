@@ -1,10 +1,12 @@
 import React from 'react';
+import { CardHub } from './CardHub.jsx';
 import { Website, Legal } from './app.jsx';
 import { PrivateApp } from './private.jsx';
 import { CityPage, HubPage, AreasPage, PricingPage, AboutPage, FaqPage, BookPage, OccasionPage, NotFoundPage } from './pages.jsx';
 
 export function RouteView({ route }) {
   switch (route.type) {
+    case 'cardHub': return <CardHub />;
     case 'home': return <Website />;
     case 'privacy': return <Legal privacy />;
     case 'terms': return <Legal />;
