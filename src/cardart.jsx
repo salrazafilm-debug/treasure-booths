@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Download, Heart } from 'lucide-react';
+import { Download, Heart } from 'lucide-react';
 import { PRINTS_FEATURES, DIGITAL_FEATURES } from './data/site.js';
 import { Print } from './Extras.jsx';
 
@@ -18,7 +18,9 @@ export function CardHead({kind,name}) {
     </header>
     <ul className="included-list">
       {(prints ? PRINTS_FEATURES : DIGITAL_FEATURES).map((item,index) =>
-        <li key={item}><Check style={{"--step":index}} aria-hidden="true" size={20} strokeWidth={3}/>
+        <li key={item}><svg style={{"--step":index}} aria-hidden="true" width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+            <path pathLength="100" d="M3 13 Q6 15 9 20 Q15 11 23 5"/>
+          </svg>
           {item.startsWith('Unlimited ') ? <strong><b>Unlimited</b> {item.slice(10)}</strong> : item}
         </li>)}
     </ul>
