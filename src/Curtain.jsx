@@ -19,17 +19,26 @@ export function HomeCurtain() {
   const [active, setActive] = useState(false);
 
   useEffect(() => {
-    if (location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     try {
-      if (sessionStorage.getItem("tb-home-reveal")) return;
-      sessionStorage.setItem("tb-home-reveal", "1");
+      if (sessionStorage.getItem("tb-reveal:" + location.pathname)) return;
+      sessionStorage.setItem("tb-reveal:" + location.pathname, "1");
     } catch {
       return;
     }
+    document.documentElement.dataset.curtain='opening';
     setActive(true);
     const timer = setTimeout(() => setActive(false), 2850);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(()=>{
+    if(!active) return;
+    return ()=>{
+      delete document.documentElement.dataset.curtain;
+      window.dispatchEvent(new Event('curtain-ended'));
+    };
+  },[active]);
 
   return active && <Curtain opening onSkip={() => setActive(false)} />;
 }

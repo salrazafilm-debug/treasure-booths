@@ -17,8 +17,8 @@ export function CardHead({kind,name}) {
       </div>
     </header>
     <ul className="included-list">
-      {(prints ? PRINTS_FEATURES : DIGITAL_FEATURES).map(item =>
-        <li key={item}><Check aria-hidden="true" size={20} strokeWidth={3}/>
+      {(prints ? PRINTS_FEATURES : DIGITAL_FEATURES).map((item,index) =>
+        <li key={item}><Check style={{"--step":index}} aria-hidden="true" size={20} strokeWidth={3}/>
           {item.startsWith('Unlimited ') ? <strong><b>Unlimited</b> {item.slice(10)}</strong> : item}
         </li>)}
     </ul>
