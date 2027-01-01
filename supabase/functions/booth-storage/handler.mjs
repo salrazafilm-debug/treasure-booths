@@ -20,6 +20,28 @@ async function scan(cloud, type) {
   return files;
 }
 
+async function accountBreakdown(cloud,files,events) {
+  const known=new Set(files.map(f=>f.type+"/"+f.key));
+  const matched=new Set(events.flatMap(e=>e.files.map(f=>f.key)));
+  const other=new Map();
+  let cursor,bytes=0,assets=0;
+  do {
+    const page=await cloud("resources/search",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({max_results:500,next_cursor:cursor})});
+    for(const f of page.resources){
+      assets++;bytes+=f.bytes;
+      if(f.type==="authenticated" && known.has(f.resource_type+"/"+f.public_id))continue;
+      const folder=(f.asset_folder||f.folder||f.public_id.split("/").slice(0,-1).join("/")||"Root").split("/").slice(0,2).join("/");
+      const key=[folder,f.resource_type,f.type].join(" · ");
+      const g=other.get(key)||{name:key,count:0,bytes:0};
+      g.count++;g.bytes+=f.bytes;other.set(key,g);
+    }
+    cursor=page.next_cursor;
+  }while(cursor);
+  const unlinked=files.filter(f=>!matched.has(f.key)).map(f=>({sid:f.key.split("/")[2].slice(0,8),kind:f.key.split("/").at(-1),created:f.created,bytes:f.bytes}));
+  return {assets,bytes,other:[...other.values()].sort((a,b)=>b.bytes-a.bytes),unlinked};
+}
+
 export async function summarize(rows,files) {
   const catalog = new Map(files.map(f=>[f.key,f]));
   const groups = new Map();
@@ -30,7 +52,7 @@ export async function summarize(rows,files) {
   const events = [];
   for(const [scope,sessions] of groups) {
     const e = {scope, name:sessions[0].label || sessions[0].alias || "Event "+scope.slice(0,8),
-      alias:sessions[0].alias, sessions:0, sheets:0, originals:0, letters:0, pending:0, missing:0,
+      test:Boolean(sessions[0].test), alias:sessions[0].alias, sessions:0, sheets:0, originals:0, letters:0, pending:0, missing:0,
       bytes:0, latest:0, expires:0, active:0, expired:0, files:[]};
     for(const s of sessions) {
       const expiry = Date.parse(s.expires);
@@ -94,11 +116,11 @@ export function handler(env, send=fetch) {
     if(!admin.ok || await admin.json()!==true) return reply({error:"Administrator access required."},403);
     const input=await req.json();
     const remove=input.action==="delete";
-    if(!["list","delete","refresh"].includes(input.action)) return reply({error:"Invalid action"},400);
+    if(!["list","delete","refresh","test-label"].includes(input.action)) return reply({error:"Invalid action"},400);
     const service=env("SUPABASE_SERVICE_ROLE_KEY");
-    async function db(path,data) {
+    async function db(path,data,method) {
       stage="storage index";
-      const res=await send(base+"/rest/v1/"+path,{method:data?"POST":"GET",
+      const res=await send(base+"/rest/v1/"+path,{method:method||(data?"POST":"GET"),
         headers:{apikey:service,Authorization:"Bearer "+service,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
         body:data?JSON.stringify(data):undefined});
       if(!res.ok) throw Error(String(res.status));
@@ -109,11 +131,20 @@ export function handler(env, send=fetch) {
     async function cloud(path,options={}) {
       stage="Cloudinary "+path.split("?")[0];
       const r=await send("https://api.cloudinary.com/v1_1/"+secret("CLOUD_NAME")+"/"+path,{
-        ...options,headers:{Authorization:"Basic "+btoa(secret("API_KEY")+":"+secret("API_SECRET"))}});
+        ...options,headers:{...options.headers,Authorization:"Basic "+btoa(secret("API_KEY")+":"+secret("API_SECRET"))}});
       if(!r.ok) throw Error(String(r.status));
       return r.json();
     }
-    const rows=await db("rpc/booth_storage_inventory",{});
+    const inventory=await db("rpc/booth_storage_inventory",{});
+    const duplicates=inventory.filter(s=>s.archivedDuplicate && !Object.values(s.assets||{}).some(Boolean));
+    const rows=inventory.filter(s=>!duplicates.includes(s));
+    if(input.action==="test-label"){
+      if(!rows.some(s=>s.event===input.scope && !s.retired) || typeof input.test!=="boolean")
+        return reply({error:"Unknown event"},400);
+      if(input.test) await db("booth_storage_tests?on_conflict=scope",{scope:input.scope});
+      else await db("booth_storage_tests?scope=eq."+input.scope,null,"DELETE");
+      return reply({saved:true});
+    }
     if(input.action==="list" && Array.isArray(input.names)) {
       const labels=new Map(rows.map(r=>[r.event,r.label]));
       const changes=input.names.filter(n=>labels.has(n.scope) && n.label!==labels.get(n.scope)
@@ -123,7 +154,7 @@ export function handler(env, send=fetch) {
         for(const n of changes) for(const s of rows) if(s.event===n.scope) s.label=n.label;
       }
     }
-    const fingerprint=await hash(rows);
+    const fingerprint=await hash([2,inventory]);
     if(input.action==="list") {
       const [cache]=await db("booth_storage_cache?id=eq.1&fingerprint=eq."+fingerprint);
       if(cache && Date.now()-Date.parse(cache.sampled)<300000 &&
@@ -136,19 +167,21 @@ export function handler(env, send=fetch) {
       if(!e || input.revision!==e.revision || input.confirm!=="DELETE "+e.scope.slice(0,8))
         return reply({error:"Gallery changed. Refresh and confirm again."},409);
       if(e.latest>Date.now()-300000) return reply({error:"Wait five minutes after the last upload."},409);
-      const ids=rows.filter(r=>r.event===e.scope).map(r=>r.id).sort();
+      const ids=inventory.filter(r=>r.event===e.scope).map(r=>r.id).sort();
       if(await db("rpc/booth_storage_retire",{p_event:e.scope,p_ids:ids})!==true)
         return reply({error:"Session list changed. Refresh first."},409);
       try { await removeFiles(e.files,cloud); }
       catch {return reply({error:"Links expired. Some files may remain. Refresh and retry cleanup."},502);}
+      if(e.test) await db("booth_storage_tests?scope=eq."+e.scope,null,"DELETE");
       return reply({removed:e.files.length});
     }
+    const breakdown=await accountBreakdown(cloud,images.concat(raw),events).catch(()=>null);
     const u=await cloud("usage").catch(()=>null);
     const usage=u?{plan:u.plan,storage:u.storage?.usage,bandwidth:u.bandwidth?.usage,
       transformations:u.transformations?.usage,credits:u.credits?.usage,limit:u.credits?.limit,
       resources:u.resources,last:u.last_updated}:null;
     const nextExpiry=rows.reduce((v,r)=>{const t=Date.parse(r.expires);return t>Date.now()&&(!v||t<v)?t:v},0);
-    const report={events:events.map(({files,...rest})=>rest),usage,unmatched,nextExpiry,sampled:new Date().toISOString()};
+    const report={archivedDuplicates:duplicates.length,breakdown,events:events.map(({files,...rest})=>rest),usage,unmatched,nextExpiry,sampled:new Date().toISOString()};
     await db("booth_storage_cache?on_conflict=id",{id:1,sampled:report.sampled,fingerprint,report});
     return reply(report);
   } catch(e) {
