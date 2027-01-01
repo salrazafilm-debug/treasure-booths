@@ -1,0 +1,53 @@
+.tb-storage{--wine:#631a2b;--rule:#e1d6c9;--paper:#fffdf9;--muted:#705b52;color:#30221e;font:15px/1.5 "DM Sans Variable",system-ui,sans-serif;width:min(1100px,100%);margin:auto;padding:18px 0 50px;text-align:left}
+.tb-storage *{box-sizing:border-box}
+.tb-storage :is(h2,h3,p,dl,dd){margin:0}
+.tb-storage .ts-head,.tb-storage .ts-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.tb-storage h2{font:normal clamp(32px,4vw,50px)/1.15 Georgia,serif;color:var(--wine);letter-spacing:-1.5px}
+.tb-storage small,.tb-storage p,.tb-storage dt{display:block;font-size:13px;line-height:1.55;color:var(--muted)}
+.tb-storage p{margin:10px 0 18px}
+.tb-storage .ts-banner{background:#521325;color:#fff9ef;padding:26px 30px;display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;border-radius:16px 16px 0 0}
+.tb-storage .ts-banner small,.tb-storage .ts-head small{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+.tb-storage .ts-banner small{color:#f1c884}
+.tb-storage .ts-banner strong{font:normal 42px/1.25 Georgia;display:block}
+.tb-storage .ts-banner span{font-size:13px;color:#f5dbcf}
+.tb-storage .ts-banner b{display:block;margin-top:6px;font-size:18px}
+.tb-storage progress{appearance:none;display:block;width:100%;height:7px;border:none;border-radius:5px;overflow:hidden;margin:8px 0;background:#eaded4}
+.tb-storage progress::-webkit-progress-bar{background:#eaded4}
+.tb-storage progress::-webkit-progress-value{background:#93394b}
+.tb-storage .ts-banner progress::-webkit-progress-bar{background:#854155}
+.tb-storage .ts-banner progress::-webkit-progress-value{background:#f2c476}
+.tb-storage dl{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border:1px solid var(--rule);padding:18px 24px;gap:14px}
+.tb-storage dd{font-weight:650;font-size:19px;font-variant-numeric:tabular-nums}
+.tb-storage details{border:1px solid var(--rule);border-top:0;border-radius:0 0 16px 16px;background:var(--paper);padding:12px 24px}
+.tb-storage summary{cursor:pointer;color:var(--wine);font-weight:600}
+.tb-storage details dl{border:none;padding:14px 0 0}
+.tb-storage details p{margin-bottom:0}
+.tb-storage .ts-tools{margin:28px 0 16px}
+.tb-storage [hidden]{display:none!important}
+.tb-storage :is(button,select,input){width:auto;max-width:100%;background:var(--paper);padding:10px 14px;min-height:42px;border-radius:9px;font:inherit;font-size:14px;color:var(--wine);border:1px solid #cdbcae;box-shadow:none}
+.tb-storage input{flex:1;min-width:180px}
+.tb-storage button{cursor:pointer;font-weight:600}
+.tb-storage button:hover{background:#f7e8df}
+.tb-storage button:disabled{opacity:.6;cursor:default}
+.tb-storage .ts-list{border:1px solid var(--rule);border-radius:16px;background:var(--paper);overflow:hidden}
+.tb-storage h3{font:normal 24px Georgia;color:var(--wine)}
+.tb-storage .ts-list h3,.tb-storage .ts-list>p{padding:18px 24px}
+.tb-storage h3 span{font:14px system-ui;color:var(--muted);margin-left:8px}
+.tb-storage article{display:grid;grid-template-columns:minmax(0,2fr) minmax(100px,1fr) minmax(170px,1.3fr) auto;padding:18px 24px;align-items:center;gap:22px;border-top:1px solid var(--rule)}
+.tb-storage article strong{font-size:17px;overflow-wrap:anywhere;color:var(--wine)}
+.tb-storage .ts-alert,.tb-storage .ts-warning,.tb-storage [role=alert]{color:#932c1a}
+.tb-storage .ts-alert{background:#fff1df;padding:12px 18px}
+.tb-storage dialog{width:min(460px,94vw);background:var(--paper);color:#30221e;border:0;border-radius:18px;padding:28px;overflow-wrap:anywhere}
+.tb-storage dialog::backdrop{background:#240b15a6}
+.tb-storage dialog input{display:block;width:100%;margin-top:8px}
+.tb-storage button.ts-danger{background:var(--wine);color:white}
+@media(max-width:760px){
+.tb-storage .ts-banner{grid-template-columns:1fr;padding:20px;gap:16px}
+.tb-storage dl,.tb-storage article{grid-template-columns:1fr 1fr;padding:16px;gap:12px}
+.tb-storage article>div:first-child{grid-column:1/-1}
+.tb-storage .ts-tools input{flex-basis:100%}
+.tb-storage .ts-tools select{flex:1;width:45%;padding:8px}
+.tb-storage details{padding:14px}
+.tb-storage .ts-head{gap:8px}
+.tb-storage dd{font-size:16px}
+}

@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.booth-delivery]
 verify_jwt = false
+
+[functions.booth-storage]
+verify_jwt = false

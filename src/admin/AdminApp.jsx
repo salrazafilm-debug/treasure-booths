@@ -1,3 +1,4 @@
+import Storage from './Storage.jsx';
 import Booth from './Booth.jsx';
 import {LanguageGate} from '../contract/Language.jsx';
 import Invitation from './Invitation.jsx'
@@ -138,6 +139,8 @@ function Dashboard({ session }) {
   const [notice,notify]=useState('');
   const onSaved=async (next,message='')=>{await load();open(next);notify(message)};
   const [booth,setBooth]=useState(location.hash==='#booth');
+  const [storage,setStorage]=useState(location.hash==='#storage');
+  if(storage)return <Storage back={()=>{history.replaceState(null,'',location.pathname);setStorage(false)}}/>;
   if(booth)return <Booth back={()=>{history.replaceState(null,'',location.pathname);setBooth(false)}}/>;
   if(sample)return <>
     <div style={{position:'sticky',top:0,zIndex:10,background:'#fff7ec',padding:10,textAlign:'center',color:'#520f23'}}>
@@ -159,6 +162,7 @@ function Dashboard({ session }) {
         selected?<Detail key={id} b={selected} conflicts={conflicts} onBack={()=>open(null)} edit={()=>open(id,true)} onRefresh={load} onDeleted={()=>onSaved(null)} />:
         <>
           <div className="adm-heading" style={{flexWrap:'wrap'}}><h1>Bookings</h1><button className="adm-btn" onClick={()=>{history.replaceState(null,'','#booth');setBooth(true)}}>Live booth</button>
+            <button className="adm-btn" onClick={()=>{history.replaceState(null,'','#storage');setStorage(true)}}>Cloud storage</button>
           <div className="adm-row-btns"><button className="adm-btn" onClick={()=>setSample({
             client_name:'Isabella & Mateo',client_email:'test@example.com',event_date:new Date(Date.now()+90*86400000).toISOString().slice(0,10),
             event_time:'6:00 PM',event_type:'Wedding',venue_name:'The Grand Hall',venue_address:'Annapolis, MD',guest_count:160,
