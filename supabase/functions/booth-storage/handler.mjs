@@ -32,7 +32,7 @@ async function accountBreakdown(cloud,files,events) {
       assets++;bytes+=f.bytes;
       if(f.type==="authenticated" && known.has(f.resource_type+"/"+f.public_id))continue;
       const folder=(f.asset_folder||f.folder||f.public_id.split("/").slice(0,-1).join("/")||"Root").split("/").slice(0,2).join("/");
-      const key=[folder,f.resource_type,f.type].join(" · ");
+      const key=[folder,f.resource_type,f.type].join(" Â· ");
       const g=other.get(key)||{name:key,count:0,bytes:0};
       g.count++;g.bytes+=f.bytes;other.set(key,g);
     }

@@ -23,11 +23,11 @@ export function mountStorage(root,call,manage=false) {
   let busy=false,ended=false,data;
   function breakdown(b){
     if(!b)return "";
-    return `<details><summary>File inventory · ${num(b.assets)} assets · ${size(b.bytes)}</summary>
+    return `<details><summary>File inventory Â· ${num(b.assets)} assets Â· ${size(b.bytes)}</summary>
       <p>Files outside the booth galleries are listed below. Gallery cleanup never removes these folders.</p>
-      ${b.other.map(g=>`<div class="ts-line"><span>${esc(g.name)} · ${g.count} files</span><b>${size(g.bytes)}</b></div>`).join("")}
-      ${b.unlinked.length?`<p>${b.unlinked.length} unmatched booth files · ${size(b.unlinked.reduce((n,f)=>n+f.bytes,0))}</p>`:""}
-      ${data.archivedDuplicates?`<p>${data.archivedDuplicates} empty duplicate upload attempts archived · 0 B</p>`:""}</details>`;
+      ${b.other.map(g=>`<div class="ts-line"><span>${esc(g.name)} Â· ${g.count} files</span><b>${size(g.bytes)}</b></div>`).join("")}
+      ${b.unlinked.length?`<p>${b.unlinked.length} unmatched booth files Â· ${size(b.unlinked.reduce((n,f)=>n+f.bytes,0))}</p>`:""}
+      ${data.archivedDuplicates?`<p>${data.archivedDuplicates} empty duplicate upload attempts archived Â· 0 B</p>`:""}</details>`;
   }
   function render(){
     const all=data.events, u=data.usage;
@@ -59,7 +59,7 @@ export function mountStorage(root,call,manage=false) {
     const total=data.events.reduce((n,e)=>n+e.bytes,0);
     const cleanup=rows.filter(e=>(e.test||!e.active)&&e.latest<Date.now()-300000);
     $('.ts-list').innerHTML=`<h3>Event galleries <span>${rows.length}</span></h3>
-    ${manage&&cleanup.length?`<div class="ts-clean"><button type="button" id="ts-clean">Review cleanup · ${cleanup.length}</button><small>Only visible test runs and expired events</small></div>`:""}`+(rows.length?rows.map(e=>`
+    ${manage&&cleanup.length?`<div class="ts-clean"><button type="button" id="ts-clean">Review cleanup Â· ${cleanup.length}</button><small>Only visible test runs and expired events</small></div>`:""}`+(rows.length?rows.map(e=>`
       <article><div><strong>${esc(e.name)}</strong>${e.test?'<small class="ts-warning">Test run</small>':""}<small>#${e.scope.slice(0,8)} Â· ${e.sessions} sessions${e.alias&&e.alias!==e.name?' Â· '+esc(e.alias):''}</small>
       <small>${e.sheets} prints Â· ${e.originals} originals Â· ${e.letters} letters</small>
       ${e.pending+e.missing?`<small class="ts-warning">${e.pending} incomplete Â· ${e.missing} missing</small>`:''}</div>
@@ -89,7 +89,7 @@ export function mountStorage(root,call,manage=false) {
       e[key]=selected.reduce((v,g)=>v+g[key],0);
     const text=batch?"DELETE "+selected.length:"DELETE "+items.scope.slice(0,8);
     dialog.innerHTML=`<h3 id="ts-title">Delete ${esc(e.name)}?</h3>
-      ${batch?`<ul>${selected.map(g=>`<li>${esc(g.name)} · #${g.scope.slice(0,8)} · ${g.test?"Test run":"Expired"} · ${size(g.bytes)}</li>`).join("")}</ul>`:""}
+      ${batch?`<ul>${selected.map(g=>`<li>${esc(g.name)} Â· #${g.scope.slice(0,8)} Â· ${g.test?"Test run":"Expired"} Â· ${size(g.bytes)}</li>`).join("")}</ul>`:""}
       <p>Expire links for ${e.sessions} sessions and permanently remove ${e.sheets} prints, ${e.originals} originals and ${e.letters} private letters (${size(e.bytes)}) from Cloudinary. This cannot be undone here.</p>
       <p>${e.active} sessions still have active links. Local photos stay on the booth.</p>
       <form><label>Type <b>${text}</b> to confirm<input autocomplete="off" required></label>
